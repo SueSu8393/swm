@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}页面未找到 · {{ site.name }}{% endblock %}
+{% block body_class %}page-error{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/page.css') }}">
+{% endblock %}
+
+{% block main %}
+<main id="main" class="error-page">
+  <div class="error-page__panel panel reveal">
+    <p class="eyebrow">SIGNAL LOST · 页面未找到</p>
+    <h1 class="error-page__code">404</h1>
+    <p class="error-page__text">你访问的页面不在当前本体图谱中。可以返回首页，或从站点地图重新定位。</p>
+    <div class="error-page__actions">
+      <a class="btn btn--primary" href="/">返回首页</a>
+      <a class="btn btn--ghost" href="/sitemap">查看站点地图</a>
+    </div>
+  </div>
+</main>
+{% endblock %}

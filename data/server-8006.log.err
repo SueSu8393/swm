@@ -1,0 +1,5 @@
+INFO:     Started server process [28936]
+INFO:     Waiting for application startup.
+2026-12-12 16:10:51,499 INFO swm | SQLite 初始化完成：C:\Users\einst\Documents\source\swm\data\swm.db（7 个分组 / 35 个模块）
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8006 (Press CTRL+C to quit)

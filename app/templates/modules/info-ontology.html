@@ -1,0 +1,350 @@
+﻿{% extends "base.html" %}
+{% block title %}信息本体网 · 社会世界模型词表 · {{ site.name }}{% endblock %}
+{% block description %}信息本体网以《社会世界模型词表》页签 1 为数据源，用可下钻的十三层树形词表呈现 11,129 个词条节点与 7,595 条完整路径，支持检索、路径定位与词义注解浏览。{% endblock %}
+{% block body_class %}page-module page-vocab{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/page.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/info-ontology.css') }}?v=4">
+{% endblock %}
+
+{% block main %}
+<main id="main" class="vocab-page" data-page="info-ontology">
+
+  <nav class="crumbs" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span class="crumbs__sep">/</span>
+    <a href="/sitemap">{{ group.name }}</a>
+    <span class="crumbs__sep">/</span>
+    <span class="crumbs__current" aria-current="page">{{ module.title }}</span>
+  </nav>
+
+  {% if vocab %}
+  {% set meta = vocab %}
+  {% set max_nodes = (meta.levels | max(attribute='nodes')).nodes %}
+
+  <!-- =====================================================================
+       Hero · 社会世界模型词表
+       ===================================================================== -->
+  <section class="vocab-hero panel reveal" aria-labelledby="vocab-title">
+    <div class="vocab-hero__main">
+      <p class="eyebrow">
+        <span class="eyebrow__line"></span>INFORMATION ONTOLOGY NETWORK
+        <span class="vocab-hero__en">SWM · VOCABULARY / 13 LAYERS</span>
+      </p>
+      <h1 class="vocab-hero__title" id="vocab-title">
+        社会世界模型<span class="vocab-hero__accent">词表</span>
+      </h1>
+      <p class="vocab-hero__sub">把社会世界的静态结构与动态过程，组织成可下钻、可检索、可复用的十三层语义词表</p>
+      <p class="vocab-hero__desc">
+        词表以「社会世界模型」为根，向下展开社会底图、任务范式与信息表达三大分支，
+        覆盖主体、行为、客体、时间、空间，以及知识信息与事实信息的表达结构。
+        每个词条保留完整路径、层级编码与源表注解，既能按树浏览，也能按路径检索。
+      </p>
+      <ul class="vocab-hero__tags" aria-label="词表特征">
+        <li class="tag tag--violet">13 层层级</li>
+        <li class="tag tag--cyan">树形词表</li>
+        <li class="tag tag--teal">词义注解</li>
+        <li class="tag tag--amber">可检索 · 可定位</li>
+      </ul>
+      <p class="vocab-hero__links">
+        <a href="/ontology/swm-vocabulary.owl" target="_blank" rel="noopener">下载十三层词表 OWL ↗</a>
+        <span>·</span>
+        <a href="/module/swm-ontology">在 SWM 本体工作台查看 ></a>
+      </p>
+      <p class="vocab-hero__source">
+        <span class="dot dot--live" aria-hidden="true"></span>
+        <span>数据源：{{ meta.source_file }} · 页签 {{ meta.sheet_index }}《{{ meta.source_sheet }}》 · {{ meta.source_updated[:10] }}</span>
+      </p>
+    </div>
+
+    <aside class="vocab-hero__side" aria-label="词表统计">
+      <dl class="vocab-stats">
+        <div class="vocab-stat">
+          <dt>词条节点</dt>
+          <dd><b>{{ meta.node_total | num }}</b><span>NODES</span></dd>
+        </div>
+        <div class="vocab-stat">
+          <dt>独立词形</dt>
+          <dd><b>{{ meta.distinct_names | num }}</b><span>TERMS</span></dd>
+        </div>
+        <div class="vocab-stat">
+          <dt>完整路径</dt>
+          <dd><b>{{ meta.unique_paths | num }}</b><span>PATHS</span></dd>
+        </div>
+        <div class="vocab-stat">
+          <dt>层级深度</dt>
+          <dd><b>{{ meta.max_depth }}</b><span>LAYERS</span></dd>
+        </div>
+      </dl>
+      <div class="vocab-hero__ladder" aria-hidden="true">
+        {% for level in meta.levels %}
+        <span class="vocab-hero__tick lvl-{{ 'a' if level.level <= 3 else ('b' if level.level <= 7 else ('c' if level.level <= 10 else 'd')) }}" style="--w: {{ (16 + 84 * (level.nodes / max_nodes) ** 0.5) | round(1) }}%"></span>
+        {% endfor %}
+      </div>
+      <p class="vocab-hero__side-note">
+        源表 {{ meta.source_rows | num }} 行 · 含层级数据 {{ meta.data_rows | num }} 行 · 空行 {{ meta.empty_rows }} · 重复行 {{ meta.duplicate_rows }}
+      </p>
+    </aside>
+
+    <span class="vocab-hero__corner vocab-hero__corner--tl" aria-hidden="true"></span>
+    <span class="vocab-hero__corner vocab-hero__corner--br" aria-hidden="true"></span>
+  </section>
+
+  <!-- =====================================================================
+       结构总览
+       ===================================================================== -->
+  <section class="vocab-overview panel reveal" aria-labelledby="overview-title" style="--reveal-delay: 60ms">
+    <header class="vocab-section-head">
+      <div>
+        <p class="eyebrow"><span class="eyebrow__line"></span>01 · TAXONOMY STRUCTURE</p>
+        <h2 class="vocab-section-head__title" id="overview-title">词表结构总览</h2>
+        <p class="vocab-section-head__desc">左图按层级统计节点与叶子路径；右侧三大分支可点击进入词表浏览器。</p>
+      </div>
+      <span class="pill pill--sm"><b>{{ meta.level_count }}</b><span>层</span></span>
+    </header>
+
+    <div class="vocab-overview__grid">
+      <div class="vocab-chart" role="img" aria-label="十三层词表的节点数与叶子路径分布">
+        <div class="vocab-chart__head">
+          <span>节点 / 叶子路径分布</span>
+          <span class="vocab-chart__legend">
+            <i class="vocab-chart__key vocab-chart__key--node"></i>节点
+            <i class="vocab-chart__key vocab-chart__key--leaf"></i>叶子路径
+          </span>
+        </div>
+        <div class="vocab-chart__plot">
+          {% for level in meta.levels %}
+          <div class="vocab-chart__col lvl-{{ 'a' if level.level <= 3 else ('b' if level.level <= 7 else ('c' if level.level <= 10 else 'd')) }}"
+               title="第{{ level.level }}层：{{ level.nodes | num }} 个节点 / {{ level.names | num }} 个词形 / {{ level.leaves | num }} 条叶子路径">
+            <span class="vocab-chart__count">{{ level.nodes | num }}</span>
+            <span class="vocab-chart__track">
+              <span class="vocab-chart__bar" style="--h: {{ (6 + 90 * (level.nodes / max_nodes) ** 0.5) | round(1) }}%"></span>
+              <span class="vocab-chart__leaf" style="--h: {{ (2 + 90 * (level.leaves / max_nodes) ** 0.5) | round(1) }}%"></span>
+            </span>
+            <span class="vocab-chart__label">L{{ '%02d' % level.level }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="vocab-branches">
+        {% for branch in meta.branches %}
+        <button class="branch-card branch-card--{{ ['cyan', 'amber', 'violet'][loop.index0] }}" type="button"
+                data-branch-id="{{ branch.id }}" aria-label="浏览{{ branch.name }}分支">
+          <span class="branch-card__index">0{{ loop.index }}</span>
+          <span class="branch-card__body">
+            <span class="branch-card__name">{{ branch.name }}</span>
+            <span class="branch-card__meta">
+              <span><b>{{ branch.nodes | num }}</b> 节点</span>
+              <span><b>{{ branch.leaves | num }}</b> 路径</span>
+              <span>最深 <b>{{ branch.depth }}</b> 层</span>
+            </span>
+            <span class="branch-card__children">
+              {% for child in branch.children[:3] %}
+              <span class="branch-card__chip" title="{{ child.name }}">{{ child.name }}</span>
+              {% endfor %}
+              {% if branch.children | length > 3 %}
+              <span class="branch-card__chip branch-card__chip--more">+{{ branch.children | length - 3 }}</span>
+              {% endif %}
+            </span>
+          </span>
+          <span class="branch-card__go" aria-hidden="true">→</span>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <footer class="vocab-overview__foot">
+      <span>{{ meta.notes }} 个节点带词义注解</span>
+      <span class="vocab-overview__dot" aria-hidden="true"></span>
+      <span>{{ meta.placeholders }} 个「—」占位分组</span>
+      <span class="vocab-overview__dot" aria-hidden="true"></span>
+      <span>独立词形 {{ meta.distinct_names | num }} 个（跨层级复用）</span>
+    </footer>
+  </section>
+
+  <!-- =====================================================================
+       视图切换
+       ===================================================================== -->
+  <div class="vocab-viewbar panel reveal" style="--reveal-delay: 100ms">
+    <div class="vocab-views" role="tablist" aria-label="词表视图">
+      <button class="vocab-view is-active" type="button" role="tab" aria-selected="true" aria-controls="view-tree" data-view="tree">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h3v3H3zM10 3h3v3h-3zM10 10h3v3h-3zM6 5.5h4M11.5 6v4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        树形浏览
+      </button>
+      <button class="vocab-view" type="button" role="tab" aria-selected="false" aria-controls="view-paths" data-view="paths">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M3 8h10M3 12h10" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        路径总表
+      </button>
+    </div>
+    <p class="vocab-viewbar__status" id="vocab-status" aria-live="polite">
+      <span class="vocab-viewbar__pulse" aria-hidden="true"></span>
+      正在载入词表…
+    </p>
+  </div>
+
+  <noscript>
+    <p class="vocab-noscript">词表树、检索与路径总表需要启用 JavaScript；上方结构总览与统计已由服务端渲染。</p>
+  </noscript>
+
+  <!-- =====================================================================
+       树形浏览
+       ===================================================================== -->
+  <div class="vocab-workspace" id="view-tree" role="tabpanel" aria-label="树形浏览">
+    <aside class="vocab-browser panel" aria-label="词表浏览器">
+      <header class="vocab-panel-head">
+        <div>
+          <p class="eyebrow">02 · TERM BROWSER</p>
+          <h2 class="vocab-panel-head__title">词表浏览器</h2>
+        </div>
+        <span class="pill pill--sm"><b>{{ meta.node_total | num }}</b><span>节点</span></span>
+      </header>
+
+      <label class="vocab-search">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="m10.5 10.5 3 3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        <input type="search" id="vocab-search" placeholder="搜索词条、注解或路径…" autocomplete="off" aria-label="搜索词条">
+        <kbd title="按 / 聚焦搜索">/</kbd>
+      </label>
+
+      <div class="vocab-browser__tools">
+        <button class="vocab-mini" type="button" data-tree-action="expand2">展开两层</button>
+        <button class="vocab-mini" type="button" data-tree-action="collapse">全部收起</button>
+        <span class="vocab-browser__hint" id="tree-hint">点击节点展开或查看</span>
+      </div>
+
+      <div class="vocab-tree" id="vocab-tree" role="tree" aria-label="社会世界模型词表">
+        <div class="vocab-tree__skeleton" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <p class="vocab-tree__loading">正在构建词表树…</p>
+      </div>
+
+      <footer class="vocab-browser__foot">
+        <span>按 <kbd>/</kbd> 搜索</span>
+        <span>琥珀色圆点表示含词义注解</span>
+      </footer>
+    </aside>
+
+    <section class="vocab-detail panel" aria-label="词条详情">
+      <header class="vocab-panel-head">
+        <div>
+          <p class="eyebrow">03 · TERM CARD</p>
+          <h2 class="vocab-panel-head__title">词条详情</h2>
+        </div>
+        <div class="vocab-detail__actions">
+          <button class="vocab-mini" type="button" id="btn-copy-path" disabled>复制路径</button>
+        </div>
+      </header>
+
+      <div class="vocab-detail__body" id="vocab-detail" aria-live="polite">
+        <div class="vocab-detail__empty">
+          <span class="vocab-detail__empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48"><path d="M8 12h13v9H8zM27 27h13v9H27zM15 21v9h12M21 12v9M33 21v6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <h3>选择一个词条</h3>
+          <p>从左侧词表树或搜索结果中选择节点，查看完整路径、层级编码、子类结构与同名词条分布。</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- =====================================================================
+       路径总表
+       ===================================================================== -->
+  <section class="vocab-paths panel" id="view-paths" role="tabpanel" aria-label="路径总表" hidden>
+    <header class="vocab-section-head vocab-paths__head">
+      <div>
+        <p class="eyebrow"><span class="eyebrow__line"></span>04 · PATH INDEX</p>
+        <h2 class="vocab-section-head__title">完整路径总表</h2>
+        <p class="vocab-section-head__desc">{{ meta.unique_paths | num }} 条从根到叶的路径，对应源表有效数据行；点击任意路径可回到树形视图定位词条。</p>
+      </div>
+      <div class="vocab-paths__actions">
+        <label class="vocab-paths__search">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="m10.5 10.5 3 3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <input type="search" id="path-search" placeholder="筛选路径…" autocomplete="off" aria-label="筛选路径">
+        </label>
+        <button class="vocab-mini" type="button" id="btn-export-csv">导出 CSV</button>
+      </div>
+    </header>
+
+    <div class="vocab-paths__meta">
+      <span id="path-count">—</span>
+      <span class="vocab-paths__sep" aria-hidden="true"></span>
+      <span>列 L1–L13 对应源表第 1–13 层</span>
+    </div>
+
+    <div class="vocab-table-wrap">
+      <table class="vocab-table" id="vocab-path-table" aria-label="词表完整路径表">
+        <thead>
+          <tr>
+            <th scope="col" class="vocab-table__idx">#</th>
+            <th scope="col" class="vocab-table__row">源行</th>
+            {% for level in meta.levels %}
+            <th scope="col" title="{{ level.label }}">{{ level.label }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody id="path-tbody">
+          <tr><td colspan="15" class="vocab-table__empty">正在载入路径…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="vocab-pager" id="path-pager" aria-label="分页">
+      <span class="vocab-pager__summary" id="path-range">—</span>
+      <div class="vocab-pager__controls">
+        <button class="vocab-mini" type="button" id="path-prev" disabled>上一页</button>
+        <span class="vocab-pager__page" id="path-page">1 / 1</span>
+        <button class="vocab-mini" type="button" id="path-next" disabled>下一页</button>
+      </div>
+      <label class="vocab-pager__size">
+        每页
+        <select id="path-size">
+          <option value="20">20</option>
+          <option value="30" selected>30</option>
+          <option value="50">50</option>
+          <option value="100">100</option>
+        </select>
+        条
+      </label>
+    </footer>
+  </section>
+
+  <!-- =====================================================================
+       数据说明
+       ===================================================================== -->
+  <footer class="vocab-source panel reveal" style="--reveal-delay: 140ms">
+    <div class="vocab-source__head">
+      <span class="eyebrow"><span class="eyebrow__line"></span>DATA PROVENANCE</span>
+      <span class="vocab-source__updated">导入于 {{ meta.generated_at[:10] }}</span>
+    </div>
+    <p>
+      词表由 <code>scripts/import_vocab.py</code> 从源文件页签 {{ meta.sheet_index }}《{{ meta.source_sheet }}》解析生成：
+      按 13 个层级列自上而下还原纵向合并单元格中的父子关系，连续重复的名称合并为同一节点，
+      单元格中的「// 注解」「（详见表 X）」与换行说明拆分为词义注解。空行与只重复上一行的数据行不计入路径。
+    </p>
+    <p class="vocab-source__meta">
+      源表共 {{ meta.source_rows | num }} 行，其中表头与统计行 4 行、空行 {{ meta.empty_rows }} 行、重复行 {{ meta.duplicate_rows }} 行；
+      最终得到 {{ meta.node_total | num }} 个节点、{{ meta.distinct_names | num }} 个独立词形、{{ meta.unique_paths | num }} 条叶子路径。
+      源表第 2–3 行自带的同级去重 / 总数统计仍保留在 Excel 中，页面统计按解析后的树重新计算。
+    </p>
+  </footer>
+
+  {% else %}
+  <section class="vocab-missing panel">
+    <p class="eyebrow"><span class="eyebrow__line"></span>VOCABULARY NOT READY</p>
+    <h1>词表数据尚未导入</h1>
+    <p>请先运行以下命令，从 Excel 页签 1 生成 <code>data/vocab/swm_vocab.json</code>，然后刷新页面：</p>
+    <pre><code>python scripts/import_vocab.py</code></pre>
+    <p class="vocab-missing__hint">页面模板、API 与交互已就绪；导入后无需重启服务。</p>
+  </section>
+  {% endif %}
+
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/info-ontology.js') }}?v=3" defer></script>
+{% endblock %}
+

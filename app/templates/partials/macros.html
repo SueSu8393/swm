@@ -1,0 +1,33 @@
+{% macro flow_arrow(delay=0, tone='cyan') -%}
+<span class="flow__arrow flow__arrow--{{ tone }}" style="--arrow-delay: {{ delay }}ms" aria-hidden="true">
+  <svg viewBox="0 0 74 18" preserveAspectRatio="xMidYMid meet" focusable="false">
+    <path class="flow__track" d="M2 9H64"></path>
+    <path class="flow__beam" d="M2 9H64"></path>
+    <path class="flow__head" d="M56 2.2 70 9 56 15.8 Z"></path>
+  </svg>
+</span>
+{%- endmacro %}
+
+{% macro node(module, kind, index) -%}
+<a class="node node--{{ kind }}" href="{{ module.href }}" data-code="{{ module.code }}"
+   aria-label="打开「{{ module.title }}」模块页；{{ module.subtitle }}" style="--i: {{ index }}">
+  <span class="node__body">
+    <strong class="node__title">{{ module.title }}</strong>
+    <em class="node__en">{{ module.en_title }}</em>
+  </span>
+  <span class="node__go" aria-hidden="true">
+    <svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </span>
+  <span class="node__shine" aria-hidden="true"></span>
+</a>
+{%- endmacro %}
+
+{% macro mini_head(eyebrow, title, count='') -%}
+<header class="mini-head">
+  <div class="mini-head__copy">
+    <p class="eyebrow">{{ eyebrow }}</p>
+    <h2 class="mini-head__title">{{ title }}</h2>
+  </div>
+  {% if count %}<span class="pill pill--sm">{{ count }}</span>{% endif %}
+</header>
+{%- endmacro %}

@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% block title %}信息实体库 · {{ site.name }}{% endblock %}
+{% block description %}信息实体库沉淀九类可复用的本体资产：社会世界模型词典、行业本体、政府侧与市场监管领域本体、层级本体与区域本体，支持逐层下钻、全文检索与分页浏览。{% endblock %}
+{% block body_class %}page-module page-info-entity{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/page.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/info-entity.css') }}?v=1">
+{% endblock %}
+
+{% block main %}
+<main id="main" class="ie-page">
+
+  <nav class="crumbs" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span class="crumbs__sep">/</span>
+    <a href="/sitemap">{{ group.name }}</a>
+    <span class="crumbs__sep">/</span>
+    <span class="crumbs__current" aria-current="page">{{ module.title }}</span>
+  </nav>
+
+  <!-- =====================================================================
+       Hero · 本体资产总览
+       ===================================================================== -->
+  <section class="ie-hero panel panel--data reveal" aria-labelledby="ie-title">
+    <div class="ie-hero__main">
+      <p class="eyebrow">
+        <span class="eyebrow__line"></span>DKE · ENTITY REPOSITORY
+        <span class="ie-hero__en">09 ONTOLOGY DATASETS</span>
+      </p>
+      <h1 class="ie-hero__title" id="ie-title">信息实体库</h1>
+      <p class="ie-hero__sub">九类本体资产，一套可检索、可下钻的语义底座</p>
+      <p class="ie-hero__desc">
+        把《社会世界模型词表词典》中的词表、行业、领域、层级与区域本体统一收进实体库：
+        每个类目保留原始层级与定义，既能按树逐层浏览，也能按表检索定位。
+        除统计页签外，九个工作表全部入库，让同一份本体同时服务人读与机读。
+      </p>
+      <ul class="ie-hero__tags" aria-label="本体资产关键词">
+        <li class="tag tag--violet">13 级词表</li>
+        <li class="tag tag--cyan">1,382 个最小细分行业</li>
+        <li class="tag tag--teal">42,139 条区划</li>
+        <li class="tag">3 层定义</li>
+      </ul>
+      <div class="ie-hero__source" data-source>
+        <span class="dot dot--live"></span>
+        <span data-source-text>正在读取数据源…</span>
+      </div>
+    </div>
+
+    <aside class="ie-hero__side">
+      <div class="ie-atlas" aria-hidden="true">
+        <svg viewBox="0 0 360 300" role="img" aria-label="信息实体库的九类本体围绕社会世界模型构成语义网络">
+          <defs>
+            <radialGradient id="ieAtlasCore" cx="45%" cy="38%" r="70%">
+              <stop offset="0%" stop-color="#f2feff"/>
+              <stop offset="45%" stop-color="#67e8f9"/>
+              <stop offset="100%" stop-color="#7c3aed"/>
+            </radialGradient>
+            <linearGradient id="ieAtlasRing" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#22d3ee"/>
+              <stop offset="55%" stop-color="#a78bfa"/>
+              <stop offset="100%" stop-color="#2dd4bf"/>
+            </linearGradient>
+          </defs>
+          <ellipse class="ie-atlas__orbit ie-atlas__orbit--a" cx="180" cy="150" rx="140" ry="110"></ellipse>
+          <ellipse class="ie-atlas__orbit ie-atlas__orbit--b" cx="180" cy="150" rx="108" ry="84"></ellipse>
+          <ellipse class="ie-atlas__orbit ie-atlas__orbit--c" cx="180" cy="150" rx="74" ry="57"></ellipse>
+          <g class="ie-atlas__links">
+            <line x1="180" y1="150" x2="180" y2="46"></line>
+            <line x1="180" y1="150" x2="265" y2="70"></line>
+            <line x1="180" y1="150" x2="310" y2="132"></line>
+            <line x1="180" y1="150" x2="294" y2="202"></line>
+            <line x1="180" y1="150" x2="225" y2="248"></line>
+            <line x1="180" y1="150" x2="135" y2="248"></line>
+            <line x1="180" y1="150" x2="66" y2="202"></line>
+            <line x1="180" y1="150" x2="50" y2="132"></line>
+            <line x1="180" y1="150" x2="95" y2="70"></line>
+          </g>
+          <circle class="ie-atlas__core-halo" cx="180" cy="150" r="42"></circle>
+          <circle class="ie-atlas__core" cx="180" cy="150" r="30" fill="url(#ieAtlasCore)"></circle>
+          <text class="ie-atlas__core-label" x="180" y="148">SWM</text>
+          <text class="ie-atlas__core-sub" x="180" y="163">09 DATASETS</text>
+          <g class="ie-atlas__node" style="--i:0"><circle cx="180" cy="46" r="4.5"></circle><text x="180" y="32">词典</text></g>
+          <g class="ie-atlas__node" style="--i:1"><circle cx="265" cy="70" r="4.5"></circle><text x="281" y="65">行业</text></g>
+          <g class="ie-atlas__node" style="--i:2"><circle cx="310" cy="132" r="4.5"></circle><text x="318" y="136">政府侧</text></g>
+          <g class="ie-atlas__node" style="--i:3"><circle cx="294" cy="202" r="4.5"></circle><text x="302" y="219">市场监管</text></g>
+          <g class="ie-atlas__node" style="--i:4"><circle cx="225" cy="248" r="4.5"></circle><text x="229" y="268">软件服务</text></g>
+          <g class="ie-atlas__node" style="--i:5"><circle cx="135" cy="248" r="4.5"></circle><text x="131" y="268">商业银行</text></g>
+          <g class="ie-atlas__node" style="--i:6"><circle cx="66" cy="202" r="4.5"></circle><text x="58" y="219">层级</text></g>
+          <g class="ie-atlas__node" style="--i:7"><circle cx="50" cy="132" r="4.5"></circle><text x="42" y="136">区县级</text></g>
+          <g class="ie-atlas__node" style="--i:8"><circle cx="95" cy="70" r="4.5"></circle><text x="79" y="65">区县以下</text></g>
+          <circle class="ie-atlas__pulse" cx="180" cy="150" r="30"></circle>
+        </svg>
+      </div>
+      <dl class="ie-hero__stats">
+        <div><dt>本体数据源</dt><dd><b data-stat="datasets">–</b><span>类</span></dd></div>
+        <div><dt>词表节点</dt><dd><b data-stat="dictionary">–</b><span>个</span></dd></div>
+        <div><dt>行业节点</dt><dd><b data-stat="industry">–</b><span>个</span></dd></div>
+        <div><dt>领域 / 区域条目</dt><dd><b data-stat="entries">–</b><span>条</span></dd></div>
+      </dl>
+    </aside>
+  </section>
+
+  <!-- =====================================================================
+       数据集导航 + 工作区
+       ===================================================================== -->
+  <div class="ie-layout">
+    <aside class="ie-rail panel" aria-label="本体数据源导航">
+      <header class="ie-rail__head">
+        <div>
+          <p class="eyebrow">DATASETS</p>
+          <h2>本体数据源</h2>
+        </div>
+        <span class="pill pill--sm"><b data-rail-count>09</b><span>个</span></span>
+      </header>
+      <div class="ie-rail__list" role="tablist" aria-orientation="vertical" data-rail>
+        <span class="ie-rail__skeleton"></span>
+        <span class="ie-rail__skeleton"></span>
+        <span class="ie-rail__skeleton"></span>
+      </div>
+      <p class="ie-rail__note">
+        页签 1《社会世界模型词表》为统计页，仅保存本级/总数统计，不纳入实体库；
+        其余九个工作表按“树 / 表 / 链”三种视图呈现。
+      </p>
+    </aside>
+
+    <section class="ie-work panel" aria-labelledby="ie-work-title">
+      <header class="ie-work__head">
+        <div class="ie-work__heading">
+          <p class="eyebrow" data-work-eyebrow>LOADING DATASET</p>
+          <h2 class="ie-work__title" id="ie-work-title" data-work-title>正在读取信息实体库…</h2>
+          <p class="ie-work__desc" data-work-desc>正在连接 app/data/info_entity.db。</p>
+        </div>
+        <div class="ie-work__meta">
+          <span class="pill" data-work-count><b>–</b><span>条</span></span>
+          <span class="tag" data-work-mode>TREE</span>
+        </div>
+      </header>
+
+      <div class="ie-toolbar" data-toolbar>
+        <label class="ie-search">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.4"></circle><path d="m10.4 10.6 3.2 3.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg>
+          <input type="search" data-search placeholder="搜索名称 / 定义…" autocomplete="off" aria-label="搜索当前数据集" enterkeyhint="search">
+          <kbd class="ie-search__kbd" title="按 / 聚焦搜索">/</kbd>
+        </label>
+        <div class="ie-filters" data-filters aria-label="筛选条件"></div>
+        <span class="ie-toolbar__hint" data-toolbar-hint></span>
+      </div>
+
+      <div class="ie-stage" data-stage>
+        <div class="ie-loading" data-loading>
+          <span class="ie-loading__ring" aria-hidden="true"></span>
+          <p>正在读取本体数据…</p>
+        </div>
+
+        <div class="ie-tree-wrap" data-view="tree" hidden>
+          <div class="ie-tree-pane">
+            <div class="ie-tree-pane__head">
+              <span data-tree-caption>层级结构</span>
+              <div class="ie-tree-actions">
+                <button class="ie-mini" type="button" data-tree-expand>展开两层</button>
+                <button class="ie-mini" type="button" data-tree-collapse>全部收起</button>
+              </div>
+            </div>
+            <div class="ie-tree-scroll" data-tree role="tree" aria-label="本体层级树"></div>
+          </div>
+          <article class="ie-detail" data-detail aria-live="polite">
+            <div class="ie-detail__empty">选择左侧节点查看定义</div>
+          </article>
+        </div>
+
+        <div class="ie-table-wrap" data-view="table" hidden>
+          <div class="ie-table-scroll" data-table-scroll>
+            <table class="ie-table" data-table aria-label="本体明细表"></table>
+          </div>
+          <div class="ie-pager" data-pager></div>
+        </div>
+
+        <div class="ie-board-wrap" data-view="board" hidden>
+          <div class="ie-board" data-board></div>
+        </div>
+      </div>
+
+      <footer class="ie-work__foot">
+        <span data-work-foot>数据源：社会世界模型词表词典 · 20261201-V1</span>
+        <span class="ie-work__foot-note">除页签 1 外全部入库 · 统计口径以源表为准</span>
+      </footer>
+    </section>
+  </div>
+
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/info-entity.js') }}?v=1" defer></script>
+{% endblock %}

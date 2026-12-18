@@ -1,0 +1,1188 @@
+{% extends "base.html" %}
+{% block title %}数量化计算 · {{ site.name }}{% endblock %}
+{% block description %}数量化计算是领域知识工程八种生产方法的第五种：在任务范式下，以特定领域特定任务的业务模型为基础，通过梳理指标、搭建模型和设计算法等环节，组建任务所需的数学模型和数学算法的生产方法。{% endblock %}
+{% block body_class %}page-module page-m05{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/page.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/m05.css') }}?v=1">
+{% endblock %}
+
+{% block main %}
+<main id="main" class="m05-page">
+
+  <nav class="crumbs" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span class="crumbs__sep">/</span>
+    <a href="/sitemap">{{ group.name }}</a>
+    <span class="crumbs__sep">/</span>
+    <span class="crumbs__current" aria-current="page">{{ module.title }}</span>
+  </nav>
+
+  <!-- =====================================================================
+       Hero · 方法档案
+       ===================================================================== -->
+  <section class="m05-hero panel panel--methods reveal" aria-labelledby="m05-title">
+    <div class="m05-hero__main">
+      <p class="eyebrow">
+        <span class="eyebrow__line"></span>DKE · METHOD 05
+        <span class="m05-hero__en">QUANTITATIVE COMPUTING</span>
+      </p>
+      <h1 class="m05-hero__title" id="m05-title">数量化计算</h1>
+      <p class="m05-hero__sub">把定性认识抽象为数量关系，让判断可以被计算、被验证</p>
+      <p class="m05-hero__desc">
+        数量化计算是在任务范式下，以特定领域、特定任务的业务模型为基础，通过梳理指标、搭建模型和设计算法等环节，
+        组建任务所需的数学模型和数学算法的生产方法。它既计算数量，也计算关系：算术与统计回答「有多少」，
+        数理逻辑、集合论与因果相关回答「是否合规、如何变化」。
+      </p>
+      <ul class="m05-hero__tags" aria-label="方法关键词">
+        <li class="tag tag--teal">指标群</li>
+        <li class="tag tag--teal">数学模型</li>
+        <li class="tag">数学算法</li>
+        <li class="tag tag--violet">关系运算</li>
+        <li class="tag tag--gold">结构发现</li>
+      </ul>
+      <div class="m05-hero__actions">
+        <a class="btn btn--primary" href="#workbench">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          进入计算工作台
+        </a>
+        <button class="btn btn--ghost" type="button" data-open-config>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 1.6v2M8 12.4v2M1.6 8h2M12.4 8h2M3.5 3.5l1.4 1.4M11.1 11.1l1.4 1.4M12.5 3.5l-1.4 1.4M4.9 11.1l-1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          配置大模型
+        </button>
+      </div>
+      <div class="m05-hero__flow" aria-label="数量化计算路径">
+        <span><b>01</b>梳理指标</span>
+        <i>→</i>
+        <span><b>02</b>构建模型</span>
+        <i>→</i>
+        <span><b>03</b>设计算法</span>
+        <i>→</i>
+        <span><b>04</b>求解验证</span>
+      </div>
+    </div>
+
+    <aside class="m05-hero__side">
+      <div class="m05-graph" aria-hidden="true">
+        <svg viewBox="0 0 280 280" role="img" aria-label="指标、模型与算法围绕任务构成计算闭环">
+          <defs>
+            <radialGradient id="m05CoreFill" cx="38%" cy="30%" r="82%">
+              <stop offset="0%" stop-color="#fff9e8"/>
+              <stop offset="58%" stop-color="#fcd34d"/>
+              <stop offset="100%" stop-color="#d28a08"/>
+            </radialGradient>
+          </defs>
+          <circle class="m05-graph__orbit" cx="140" cy="140" r="112"></circle>
+          <circle class="m05-graph__orbit m05-graph__orbit--reverse" cx="140" cy="140" r="86"></circle>
+          <g class="m05-graph__link">
+            <line x1="140" y1="140" x2="140" y2="44"></line>
+            <line x1="140" y1="140" x2="56" y2="222"></line>
+            <line x1="140" y1="140" x2="224" y2="222"></line>
+          </g>
+          <g class="m05-graph__core">
+            <circle cx="140" cy="140" r="38"></circle>
+            <text x="140" y="134">任务</text>
+            <text x="140" y="148" class="m05-graph__core-sub">范式</text>
+          </g>
+          <g class="m05-graph__node">
+            <circle cx="140" cy="44" r="24"></circle>
+            <text x="140" y="48">指标</text>
+          </g>
+          <g class="m05-graph__node m05-graph__node--warm">
+            <circle cx="56" cy="222" r="24"></circle>
+            <text x="56" y="226">模型</text>
+          </g>
+          <g class="m05-graph__node m05-graph__node--warm">
+            <circle cx="224" cy="222" r="24"></circle>
+            <text x="224" y="226">算法</text>
+          </g>
+          <text x="140" y="262" class="m05-graph__formula">k=((n−n0)·ξ·i+C)/N</text>
+        </svg>
+        <p class="m05-graph__caption">MODEL GRAPH · 指标 → 模型 → 算法</p>
+      </div>
+      <dl class="m05-hero__stats">
+        <div><dt>生产环节</dt><dd><b>3</b><span>环节</span></dd></div>
+        <div><dt>模型类型</dt><dd><b>3</b><span>类型</span></dd></div>
+        <div><dt>指标取值</dt><dd><b>5</b><span>种值</span></dd></div>
+        <div><dt>算法特征</dt><dd><b>5</b><span>特征</span></dd></div>
+      </dl>
+    </aside>
+  </section>
+
+  <div class="module-layout">
+    <div class="m05-main">
+
+      <!-- =================================================================
+           定义与位置
+           ================================================================= -->
+      <section data-collapse class="m05-section" id="definition" aria-labelledby="m05-def-title">
+        <header class="m05-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>01 · DEFINITION</p>
+          <h2 class="m05-section__title" id="m05-def-title">先有定性，才有可计算的边界</h2>
+          <p class="m05-section__desc">
+            数量化计算是基于关联化分析定性基础上的定量分析：关联化分析找到要素与关系，
+            数量化计算把要素变成变量、把关系变成方程，再让数据进入方程求解。
+          </p>
+        </header>
+
+        <div class="m05-def-grid">
+          <article class="panel m05-def reveal">
+            <p class="m05-def__quote">
+              “数量化计算的主要手段和成果是数学模型和数学算法。”
+            </p>
+            <dl class="m05-facts">
+              <div>
+                <dt>任务边界</dt>
+                <dd>在任务范式下，以特定领域、特定任务的业务模型为基础，不脱离业务做无假设的数学游戏</dd>
+              </div>
+              <div>
+                <dt>计算对象</dt>
+                <dd>任务范式下的数量与关系：数量运算、数理逻辑与集合论的纯关系运算，以及指标间相互作用的动态计算</dd>
+              </div>
+              <div>
+                <dt>最终成果</dt>
+                <dd>指标群、数学模型（栈）与数学算法，把业务判断转化为可计算、可验证、可落地的数量关系</dd>
+              </div>
+              <div>
+                <dt>执行角色</dt>
+                <dd>数学建模工程师，与领域专家、知识工程师协同完成指标口径、模型假设与算法验证</dd>
+              </div>
+            </dl>
+            <p class="m05-def__foot">
+              数量化计算不仅要分析问题的现象、根源和症结，也要对方案涉及的资源配置做定量分析，
+              通过数学建模把元素数量化、仿真化，为软件化实现创造条件。
+            </p>
+          </article>
+
+          <article class="panel m05-contrast reveal">
+            <header class="m05-contrast__head">
+              <div>
+                <p class="eyebrow">TWO KINDS OF COMPUTATION</p>
+                <h3>数量运算 × 关系运算</h3>
+              </div>
+              <span class="pill pill--sm">数值 + 逻辑</span>
+            </header>
+            <div class="m05-contrast__cols">
+              <div class="m05-track m05-track--causal">
+                <h4>数量运算</h4>
+                <p>用算术、代数、统计描述规模、比例、趋势与成本收益，回答「有多少、差多少」。</p>
+                <ul>
+                  <li>典型：参保率、配料数量、预算执行、成本走势</li>
+                  <li>输入：可计量的指标与事实数据</li>
+                  <li>输出：数值、区间与趋势</li>
+                </ul>
+              </div>
+              <div class="m05-track m05-track--corr">
+                <h4>关系运算</h4>
+                <p>用数理逻辑、集合论与因果相关描述状态与规则，回答「是否合规、如何传导」。</p>
+                <ul>
+                  <li>典型：实时称量 vs 工艺规定 → 合规状态</li>
+                  <li>输入：状态、规则与指标间关系</li>
+                  <li>输出：判定、状态迁移与因果链</li>
+                </ul>
+              </div>
+            </div>
+            <p class="m05-contrast__note">
+              六味地黄丸配料监管中，工艺规定数量与实时称量数量之间是强相关关系，
+              两者共同通过逻辑「与」和「蕴含」决定合规状态：两个数量相符时合规状态为正常，否则为非正常。
+              这类模型没有复杂算术，却完成了对生产过程的精确判定。
+            </p>
+          </article>
+        </div>
+
+        <ul class="m05-principles">
+          <li class="m05-principle reveal">
+            <span class="m05-principle__index">01</span>
+            <h3>任务定边界</h3>
+            <p>先明确领域与任务范式，再决定建什么模型、算哪些指标，避免模型漂移。</p>
+          </li>
+          <li class="m05-principle reveal">
+            <span class="m05-principle__index">02</span>
+            <h3>指标有口径</h3>
+            <p>每个指标要说明单位、数据来源与五值，否则模型输入不可复现。</p>
+          </li>
+          <li class="m05-principle reveal">
+            <span class="m05-principle__index">03</span>
+            <h3>模型有假设</h3>
+            <p>假设条件决定模型适用边界，也决定结论能不能迁移到别的任务。</p>
+          </li>
+          <li class="m05-principle reveal">
+            <span class="m05-principle__index">04</span>
+            <h3>算法可验证</h3>
+            <p>算法要能复算、能对拍、能边界测试，结果才能进入决策。</p>
+          </li>
+        </ul>
+      </section>
+
+      <!-- =================================================================
+           指标群
+           ================================================================= -->
+      <section data-collapse class="m05-section" id="indicators" aria-labelledby="m05-ind-title">
+        <header class="m05-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>02 · INDICATORS</p>
+          <h2 class="m05-section__title" id="m05-ind-title">指标群：把领域属性变成可计算的变量</h2>
+          <p class="m05-section__desc">
+            指标就是本体库内对任务范式下各种元素属性信息的标引。只用单个指标只能反映总体某一方面的数量特征，
+            因此需要一组相对独立又相互联系的统计指标，形成指标群。
+          </p>
+        </header>
+
+        <div class="m05-values" aria-label="指标的五个值">
+          <article class="m05-value reveal">
+            <span class="m05-value__index">01</span>
+            <h3>现状值</h3>
+            <p>当前实际测到的水平，是模型的基线输入。</p>
+            <em>AS-IS</em>
+          </article>
+          <article class="m05-value reveal">
+            <span class="m05-value__index">02</span>
+            <h3>理想值</h3>
+            <p>理论上应达到或可达到的水平，用来标定上限。</p>
+            <em>IDEAL</em>
+          </article>
+          <article class="m05-value reveal">
+            <span class="m05-value__index">03</span>
+            <h3>问题值</h3>
+            <p>触发问题或预警的临界值，是诊断的敏感点。</p>
+            <em>THRESHOLD</em>
+          </article>
+          <article class="m05-value reveal">
+            <span class="m05-value__index">04</span>
+            <h3>目标值</h3>
+            <p>任务要求在期限内达成的值，是方案的目标约束。</p>
+            <em>TARGET</em>
+          </article>
+          <article class="m05-value reveal">
+            <span class="m05-value__index">05</span>
+            <h3>对标值</h3>
+            <p>同类地区、同类对象的参照水平，用于差距分析。</p>
+            <em>BENCHMARK</em>
+          </article>
+        </div>
+
+        <div class="m05-attrs">
+          <article class="panel m05-attr reveal">
+            <header class="m05-attr__head">
+              <div>
+                <p class="eyebrow">BASE ATTRIBUTE</p>
+                <h3>基础属性</h3>
+              </div>
+              <span class="pill pill--sm">对象固有</span>
+            </header>
+            <p>由对象本身决定、跨领域通用的属性，通常来自身份与登记信息。</p>
+            <ul class="m05-chips">
+              <li>姓名</li><li>性别</li><li>出生年月</li><li>籍贯</li><li>身份证号</li><li>头像</li>
+            </ul>
+            <p class="m05-attr__foot">例：自然人的基础属性就是身份证上的信息。</p>
+          </article>
+
+          <article class="panel m05-attr m05-attr--domain reveal">
+            <header class="m05-attr__head">
+              <div>
+                <p class="eyebrow">DOMAIN ATTRIBUTE</p>
+                <h3>领域属性</h3>
+              </div>
+              <span class="pill pill--sm">职责定义</span>
+            </header>
+            <p>根据主动系统部门的职责确定，同一对象在不同领域有不同指标。</p>
+            <ul class="m05-chips">
+              <li>总户数</li><li>总人口</li><li>性别比</li><li>出生率</li><li>死亡率</li><li>自然增长率</li>
+            </ul>
+            <p class="m05-attr__foot">例：统计局的职责决定自然人的人口统计属性。</p>
+          </article>
+        </div>
+
+        <div class="panel m05-index-example reveal">
+          <header class="m05-index-example__head">
+            <div>
+              <p class="eyebrow">EXAMPLE · 统计局口径</p>
+              <h3>自然人的领域指标群（节选）</h3>
+            </div>
+            <span class="pill pill--sm">11 个指标</span>
+          </header>
+          <div class="m05-table-wrap">
+            <table class="m05-table">
+              <thead>
+                <tr><th>指标</th><th>单位</th><th>所属要素</th><th>口径说明</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>总户数</td><td>户</td><td>主体</td><td>按户籍登记的户数汇总</td></tr>
+                <tr><td>总人口</td><td>人</td><td>主体</td><td>按常住或户籍口径统计的人口总量</td></tr>
+                <tr><td>性别比</td><td>以女性为 100</td><td>主体</td><td>男性人口与女性人口之比</td></tr>
+                <tr><td>迁入人口 / 迁出人口</td><td>人</td><td>空间</td><td>统计期内跨区域迁入、迁出的登记人口</td></tr>
+                <tr><td>出生人口 / 出生率</td><td>人 / ‰</td><td>时间</td><td>统计期内出生人数及其占总人口比重</td></tr>
+                <tr><td>死亡人口 / 死亡率</td><td>人 / ‰</td><td>时间</td><td>统计期内死亡人数及其占总人口比重</td></tr>
+                <tr><td>自然增长人口 / 自然增长率</td><td>人 / ‰</td><td>时间</td><td>出生减死亡的人数及其占比</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="m05-index-example__note">
+            同一组指标要说明「谁在用、按什么口径、多久采集一次」。指标群建立后，与主题化标引的本体库对齐，
+            才能让机器读懂数量特征，并通过 ICT 实现领域数字化。
+          </p>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           三环节
+           ================================================================= -->
+      <section data-collapse class="m05-section" id="pipeline" aria-labelledby="m05-pipeline-title">
+        <header class="m05-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>03 · PIPELINE</p>
+          <h2 class="m05-section__title" id="m05-pipeline-title">梳理指标 → 构建模型 → 设计算法</h2>
+          <p class="m05-section__desc">
+            三个环节前后承接：梳理指标为模型确定输入输出变量，构建模型把变量组织成方程，
+            研究算法为方程引入数据求解，并让模型真正数字化。
+          </p>
+        </header>
+
+        <div class="m05-pipeline">
+          <article class="panel m05-pipeline__step reveal" style="--tone: var(--cyan)">
+            <div class="m05-pipeline__top">
+              <span class="m05-pipeline__num">01</span>
+              <h3>梳理指标</h3>
+            </div>
+            <p>
+              根据主动系统与对象系统的五要素属性归纳指标，区分基础属性与领域属性，
+              为每个指标补齐现状值、理想值、问题值、目标值与对标值。
+            </p>
+            <div class="m05-pipeline__pre">
+              <span>输入</span>
+              <ul>
+                <li>五要素属性与部门职责</li>
+                <li>业务模型与已有统计口径</li>
+              </ul>
+            </div>
+            <div class="m05-pipeline__io">
+              <span>成果</span>
+              <strong>指标群 + 指标关系</strong>
+            </div>
+          </article>
+
+          <article class="panel m05-pipeline__step reveal" style="--tone: var(--teal)">
+            <div class="m05-pipeline__top">
+              <span class="m05-pipeline__num">02</span>
+              <h3>构建模型</h3>
+            </div>
+            <p>
+              用先验知识或数据探索确定变量与假设，按业务机制写出方程，形成可解释、可检验的数学模型；
+              多个模型可叠成模型栈。
+            </p>
+            <div class="m05-pipeline__pre">
+              <span>输入</span>
+              <ul>
+                <li>指标群与变量取值</li>
+                <li>理论、常识与业务规则</li>
+              </ul>
+            </div>
+            <div class="m05-pipeline__io">
+              <span>成果</span>
+              <strong>数学模型（栈）</strong>
+            </div>
+          </article>
+
+          <article class="panel m05-pipeline__step reveal" style="--tone: var(--gold)">
+            <div class="m05-pipeline__top">
+              <span class="m05-pipeline__num">03</span>
+              <h3>设计算法</h3>
+            </div>
+            <p>
+              为求参数或发现结构，确定数据结构与算法、选用语言、调试运行，并对结果做边界、单位和外部口径校验。
+            </p>
+            <div class="m05-pipeline__pre">
+              <span>输入</span>
+              <ul>
+                <li>模型方程与事实数据</li>
+                <li>规模、精度与算力约束</li>
+              </ul>
+            </div>
+            <div class="m05-pipeline__io">
+              <span>成果</span>
+              <strong>可运行算法 + 求解结果</strong>
+            </div>
+          </article>
+        </div>
+
+        <div class="m05-pipeline__loop reveal">
+          <span class="m05-flow__loop-icon" aria-hidden="true">↺</span>
+          <p>
+            <strong>前后承接</strong>：指标为模型提供确定输入、输出变量；模型为算法提供方程与参数；
+            算法把数据引入模型并给出可验证结果。若求解结果过不了校验，就回到模型修正假设，或回到指标修正口径。
+          </p>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           模型
+           ================================================================= -->
+      <section data-collapse class="m05-section" id="models" aria-labelledby="m05-models-title">
+        <header class="m05-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>04 · MODELS</p>
+          <h2 class="m05-section__title" id="m05-models-title">从数据里发现结构，用先验知识创建结构</h2>
+          <p class="m05-section__desc">
+            数学模型是对象系统结构的一种表达形式，最好能与对象系统同构：要素与变量一一对应，
+            要素之间的关系由算术、逻辑或集合运算表达出来。
+          </p>
+        </header>
+
+        <div class="m05-paths">
+          <article class="panel m05-path reveal">
+            <span class="m05-path__index">A</span>
+            <p class="eyebrow">DATA-DRIVEN</p>
+            <h3>利用数据探索结构</h3>
+            <p>
+              模型结构未知，让算法直接从数据中得到结构：时间序列外推、聚类、神经网络、
+              协同过滤中的隐语义模型，都属于结构发现。
+            </p>
+            <ul>
+              <li>适合：结构复杂、先验知识不足、数据充足</li>
+              <li>风险：可解释性弱，需要额外验证</li>
+              <li>例：电视节目推荐系统 LFM</li>
+            </ul>
+          </article>
+          <article class="panel m05-path m05-path--prior reveal">
+            <span class="m05-path__index">B</span>
+            <p class="eyebrow">KNOWLEDGE-DRIVEN</p>
+            <h3>利用先验知识创建结构</h3>
+            <p>
+              依据领域理论、常识与逻辑推理，把对象系统的运行机制写成变量与方程：
+              传染病动力学、CGE 一般均衡、配料合规逻辑，都属于结构验证或结构给定。
+            </p>
+            <ul>
+              <li>适合：机制清楚、规则明确、需要可解释</li>
+              <li>风险：假设过强时偏离现实</li>
+              <li>例：人口 CGE 模型、参保率模型</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="m05-model-types" aria-label="数学模型的三种类型">
+          <article class="m05-model-type reveal">
+            <span class="m05-model-type__tag">GENERAL</span>
+            <h3>通用模型</h3>
+            <p>遵循优化、时间演化、仿真、反馈与延迟等抽象原则建立，与具体领域无关，实例化后可跨领域复用。</p>
+          </article>
+          <article class="m05-model-type reveal">
+            <span class="m05-model-type__tag">PROFESSIONAL</span>
+            <h3>专业模型</h3>
+            <p>在一个或多个确定领域中，结合领域知识、专用理论与通用建模理念建立，如人口 CGE 模型。</p>
+          </article>
+          <article class="m05-model-type reveal">
+            <span class="m05-model-type__tag">APPLICATION</span>
+            <h3>应用模型</h3>
+            <p>针对一个特定领域的具体任务，充分利用该领域特定知识解决问题，如地震救援紧迫性评价模型。</p>
+          </article>
+        </div>
+
+        <div class="panel m05-case reveal" data-case>
+          <div class="m05-case__tabs" role="tablist" aria-label="数量化计算案例">
+            <button class="m05-case__tab is-active" type="button" role="tab" aria-selected="true"
+                    aria-controls="m05-case-epidemic" data-case-tab="epidemic">传染病 · 多视角建模</button>
+            <button class="m05-case__tab" type="button" role="tab" aria-selected="false"
+                    aria-controls="m05-case-herbs" data-case-tab="herbs">六味地黄丸 · 配料合规</button>
+            <button class="m05-case__tab" type="button" role="tab" aria-selected="false"
+                    aria-controls="m05-case-cge" data-case-tab="cge">人口 CGE · 方程模块</button>
+            <button class="m05-case__tab" type="button" role="tab" aria-selected="false"
+                    aria-controls="m05-case-quake" data-case-tab="quake">地震救援 · 熵权 TOPSIS</button>
+          </div>
+
+          <div class="m05-case__panel" id="m05-case-epidemic" role="tabpanel" data-case-panel="epidemic">
+            <p class="m05-case__lead">
+              从传染病传播的医学领域知识出发，先对传染病类型、患者群体与个体建立指标，抽取关键因素，
+              在一定假设下设定关键因素之间的关系，再选择建模技术。
+            </p>
+            <div class="m05-problem-grid">
+              <div class="m05-problem">
+                <b>群体视角 · 宏观</b>
+                <span>（偏）微分方程、动力学方法、Markov 链，描述人群状态转移与传播速度。</span>
+              </div>
+              <div class="m05-problem">
+                <b>个体视角 · 微观</b>
+                <span>元胞机、agent 方法，描述个体接触、行为与局部传播。</span>
+              </div>
+              <div class="m05-problem">
+                <b>中观视角</b>
+                <span>按人群分组、地区分块建模，在宏观与微观之间取折中。</span>
+              </div>
+              <div class="m05-problem">
+                <b>假设决定模型</b>
+                <span>同一视角下，假设条件不同，会得到不同类型的模型与不同结论。</span>
+              </div>
+            </div>
+            <div class="m05-case__flow" aria-label="传染病建模路径">
+              <span>领域知识</span><i>→</i>
+              <span>指标与关键因素</span><i>→</i>
+              <span>假设条件</span><i>→</i>
+              <span>微分方程 / Markov / Agent</span><i>→</i>
+              <span>参数估计与预测</span>
+            </div>
+            <p class="m05-case__verdict">
+              这类模型属于先验知识驱动的专业模型：结构来自流行病学机制，参数由疫情数据估计。
+              建模的关键不是公式复杂度，而是假设是否与任务匹配。
+            </p>
+          </div>
+
+          <div class="m05-case__panel" id="m05-case-herbs" role="tabpanel" data-case-panel="herbs" hidden>
+            <p class="m05-case__lead">
+              中药材价格上涨时，一些厂商会减少原有药材使用量。六味地黄丸配料监管任务要求保证山茱萸、牡丹皮、
+              山药等原料的数量合规。为每种原料建立两种状态的指标，再构造合规状态指标。
+            </p>
+            <div class="m05-formula-list">
+              <div class="m05-formula">
+                <span>工艺规定数量</span>
+                <code>q_std(原料)</code>
+              </div>
+              <div class="m05-formula">
+                <span>实时称量数量</span>
+                <code>q_now(原料)</code>
+              </div>
+              <div class="m05-formula">
+                <span>合规状态</span>
+                <code>ok = AND(q_now == q_std)</code>
+              </div>
+            </div>
+            <p class="m05-case__lead">
+              当实时称量数量符合工艺规定数量时，合规状态为正常；不相符时为非正常。
+              这一过程通过逻辑上的「与」和「蕴含」关系构造模型，属于纯关系运算。
+            </p>
+            <div class="m05-case__flow" aria-label="配料合规推理链">
+              <span>两种数量指标</span><i>→</i>
+              <span>强相关关系</span><i>→</i>
+              <span>逻辑与 / 蕴含</span><i>→</i>
+              <span>合规状态</span><i>→</i>
+              <span>预警与处置</span>
+            </div>
+            <p class="m05-case__verdict">
+              实时称量数量与规定数量之间存在强相关关系，两者与合规状态之间存在因果关系。
+              模型很轻，却把「配料是否合规」变成了机器可判定的状态指标。
+            </p>
+          </div>
+
+          <div class="m05-case__panel" id="m05-case-cge" role="tabpanel" data-case-panel="cge" hidden>
+            <p class="m05-case__lead">
+              人口 CGE（一般均衡）模型根据理论知识构建，是通用 CGE 模型实例化后的专业模型。
+              它描述经济结构、经济运行与各行为主体在预算约束下追求利润或效用最大化的行为。
+            </p>
+            <div class="m05-statline">
+              <div class="m05-stat"><b>3</b><span>组方程：供给 / 需求 / 均衡</span></div>
+              <div class="m05-stat"><b>7</b><span>模块：价格 / 生产 / 投资 / 收入 / 消费 / 贸易 / 均衡</span></div>
+              <div class="m05-stat"><b>6+</b><span>输入变量</span></div>
+              <div class="m05-stat"><b>5+</b><span>输出变量</span></div>
+            </div>
+            <div class="m05-formula-list">
+              <div class="m05-formula"><span>进口价格</span><code>PM = PWM · (1+tm) · EXR</code></div>
+              <div class="m05-formula"><span>出口价格</span><code>PE = PWE · (1−te) · EXR</code></div>
+              <div class="m05-formula"><span>复合商品价格</span><code>P = (PD·D + PM·M) / (D+M)</code></div>
+              <div class="m05-formula"><span>增加值价格</span><code>PVA = P·(1−tx) − Σ ai·PQi</code></div>
+            </div>
+            <p class="m05-case__verdict">
+              构建步骤是：确定输入输出变量 → 写出各模块方程 → 标定基年参数 → 求解均衡 → 做政策情景模拟。
+              方程模块多、变量多，必须依赖可计算的算法与数据，正是「模型栈」的典型形态。
+            </p>
+          </div>
+
+          <div class="m05-case__panel" id="m05-case-quake" role="tabpanel" data-case-panel="quake" hidden>
+            <p class="m05-case__lead">
+              某地区发生 5 级地震，多地区受灾被困。政府主管部门要识别不同聚集区对救援物资需求的紧急性，
+              制定最优化救援方案。为此构建 G×5 的评估矩阵，用熵权确定准则权重，用 TOPSIS 计算相对紧迫性。
+            </p>
+            <div class="m05-case__flow" aria-label="救灾紧迫性评价步骤">
+              <span>评估矩阵</span><i>→</i>
+              <span>标准化</span><i>→</i>
+              <span>熵权</span><i>→</i>
+              <span>正负理想解</span><i>→</i>
+              <span>相对紧迫性排序</span>
+            </div>
+            <div class="m05-formula-list">
+              <div class="m05-formula"><span>指标权重</span><code>w_n = (1−e_n) / Σ(1−e_n)</code></div>
+              <div class="m05-formula"><span>到正理想解距离</span><code>D_g+ = sqrt(Σ w_n·(r_gn − r_n+)²)</code></div>
+              <div class="m05-formula"><span>相对紧迫性</span><code>C_g = D_g− / (D_g+ + D_g−)</code></div>
+            </div>
+            <p class="m05-case__verdict">
+              这是应用模型：评估矩阵、熵权与 TOPSIS 都是成熟方法，但准则、上下限与数据来源由具体救灾任务决定。
+              算出的相对紧迫性索引，可以直接用于物资分配与配送排序。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           算法
+           ================================================================= -->
+      <section data-collapse class="m05-section" id="algorithms" aria-labelledby="m05-algo-title">
+        <header class="m05-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>05 · ALGORITHMS</p>
+          <h2 class="m05-section__title" id="m05-algo-title">算法：在有限步内把模型跑起来</h2>
+          <p class="m05-section__desc">
+            算法是有限步内解决一个问题的步骤集合。算法求解模型参数，模型因此完整；
+            也可以通过算法直接探索模型结构。两者的区别，是「结构验证」与「结构发现」。
+          </p>
+        </header>
+
+        <div class="m05-features" aria-label="算法的五大特征">
+          <article class="m05-feature reveal"><b>01</b><h3>有穷性</h3><p>有限步内结束，不能无限循环。</p></article>
+          <article class="m05-feature reveal"><b>02</b><h3>确定性</h3><p>相同输入得到相同输出，步骤无歧义。</p></article>
+          <article class="m05-feature reveal"><b>03</b><h3>输入</h3><p>有零个或多个输入，且输入有明确口径。</p></article>
+          <article class="m05-feature reveal"><b>04</b><h3>输出</h3><p>有一个或多个输出，结果可被检验。</p></article>
+          <article class="m05-feature reveal"><b>05</b><h3>有效性</h3><p>每一步都可执行，且能在有限时间内完成。</p></article>
+        </div>
+
+        <div class="m05-algo-paths">
+          <article class="panel m05-algo-path reveal">
+            <p class="eyebrow">STRUCTURE VERIFICATION</p>
+            <h3>结构验证 · 求参数</h3>
+            <p>模型结构已知，算法负责估计或求解参数。例如 logistics 回归中各种变量系数与常量的测算。</p>
+            <ul>
+              <li>输入：变量、样本与模型结构</li>
+              <li>输出：参数估计与置信区间</li>
+              <li>关键：可识别性与过拟合控制</li>
+            </ul>
+          </article>
+          <article class="panel m05-algo-path m05-algo-path--discover reveal">
+            <p class="eyebrow">STRUCTURE DISCOVERY</p>
+            <h3>结构发现 · 找结构</h3>
+            <p>模型结构未知，算法直接从数据中得到结构。例如 CNN 训练出的稀疏连接网络，是对数据内在结构的一种描述。</p>
+            <ul>
+              <li>输入：大规模数据与网络结构假设</li>
+              <li>输出：特征表示与预测模型</li>
+              <li>关键：泛化能力与可解释性</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="panel m05-sgd reveal">
+          <header class="m05-sgd__head">
+            <div>
+              <p class="eyebrow">CASE · RECOMMENDER + SGD</p>
+              <h3>电视节目推荐：从矩阵分解到随机梯度下降</h3>
+            </div>
+            <span class="pill pill--sm">结构发现</span>
+          </header>
+          <p>
+            某电视台的个性化节目推荐效果不佳。改进路径分两步：先优化现有协同过滤方法，再做组合推荐。
+            技术上采用隐语义模型 LFM，把用户—节目评分矩阵分解为两个低维矩阵。
+          </p>
+          <div class="m05-formula-list m05-formula-list--three">
+            <div class="m05-formula"><span>评分矩阵分解</span><code>R ≈ P · Q</code></div>
+            <div class="m05-formula"><span>目标函数</span><code>min (1/N)ΣL(ω,x_i) + λΩ(ω)</code></div>
+            <div class="m05-formula"><span>参数更新</span><code>ω ← ω − α·∂L/∂ω</code></div>
+          </div>
+          <div class="m05-sgd__steps">
+            <div><b>01</b><span>构建损失函数，加入正则化项控制过拟合，明确 min(L) 目标。</span></div>
+            <div><b>02</b><span>对损失函数求偏导，寻找驻点，得到参数递推公式。</span></div>
+            <div><b>03</b><span>用随机梯度下降迭代，避免全量梯度计算开销过大的问题。</span></div>
+            <div><b>04</b><span>选用语言与算法仓：Python、Java、R（如 sgd 包），调试并验证。</span></div>
+          </div>
+          <p class="m05-sgd__note">
+            算法与模型的区别在这里最清楚：模型描述「用户与节目之间是什么结构」，算法负责「如何从评分数据里把这个结构求出来」。
+          </p>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           互动算例
+           ================================================================= -->
+      <section data-collapse class="m05-section" id="calculator" aria-labelledby="m05-calc-title">
+        <header class="m05-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>06 · LIVE CALCULATION</p>
+          <h2 class="m05-section__title" id="m05-calc-title">把公式跑起来：参保率—参保意愿模型</h2>
+          <p class="m05-section__desc">
+            这是文档中农民工参保率模型的简化算例。拖动参数，观察参保率如何变化，
+            再对照敏感性排序理解「指标 → 模型 → 算法」如何闭环。算例仅用于方法演示，不代表真实统计口径。
+          </p>
+        </header>
+
+        <div class="panel m05-calculator reveal" data-calculator>
+          <div class="m05-calculator__formulas">
+            <div class="m05-calculator__formula">
+              <span>参保率 ①</span>
+              <code>k = ((n − n₀)·ξ·i + C) / N × 100%</code>
+            </div>
+            <div class="m05-calculator__formula">
+              <span>参保意愿 ②</span>
+              <code>ξ = 0（η &lt; η*）；ξ = (η + b/100) / (1 + b_max/100)（η ≥ η*）</code>
+            </div>
+          </div>
+
+          <div class="m05-calculator__body">
+            <div class="m05-calculator__inputs" aria-label="算例参数">
+              <label class="m05-range">
+                <span>自费参保人数 n <b data-calc-value="n">70</b><em>万人</em></span>
+                <input type="range" min="30" max="95" step="1" value="70" data-calc="n">
+              </label>
+              <label class="m05-range">
+                <span>无参保能力 n₀ <b data-calc-value="n0">20</b><em>万人</em></span>
+                <input type="range" min="0" max="30" step="1" value="20" data-calc="n0">
+              </label>
+              <label class="m05-range">
+                <span>替代率 η <b data-calc-value="eta">42</b><em>%</em></span>
+                <input type="range" min="0" max="80" step="1" value="42" data-calc="eta">
+              </label>
+              <label class="m05-range">
+                <span>方便程度 b <b data-calc-value="b">60</b><em>分</em></span>
+                <input type="range" min="0" max="100" step="1" value="60" data-calc="b">
+              </label>
+              <label class="m05-range">
+                <span>信息传导率 i <b data-calc-value="i">45</b><em>%</em></span>
+                <input type="range" min="0" max="100" step="1" value="45" data-calc="i">
+              </label>
+              <label class="m05-range">
+                <span>政府代缴 C <b data-calc-value="C">5</b><em>万人</em></span>
+                <input type="range" min="0" max="15" step="0.5" value="5" data-calc="C">
+              </label>
+              <p class="m05-range__note">固定参数：N = 100 万人，η* = 35%，b_max = 100 分。</p>
+            </div>
+
+            <div class="m05-calculator__result" aria-live="polite">
+              <div class="m05-calc-kpi">
+                <span>参保率 k</span>
+                <strong data-calc="k">16.5<em>%</em></strong>
+                <small data-calc="verdict">低于 20% 的问题值</small>
+              </div>
+              <div class="m05-calc-breakdown">
+                <div><span>参保意愿 ξ</span><b data-calc="xi">51%</b></div>
+                <div><span>可动员人数</span><b data-calc="mobilized">11.48 万人</b></div>
+                <div><span>已参保人数</span><b data-calc="insured">16.48 万人</b></div>
+                <div><span>意愿缺口</span><b data-calc="gap">49%</b></div>
+              </div>
+              <div class="m05-calc-sensitivity">
+                <p class="eyebrow">SENSITIVITY · 单因素 +10%</p>
+                <table class="m05-table m05-table--compact">
+                  <thead><tr><th>因子</th><th>参保率变化</th><th>弹性</th></tr></thead>
+                  <tbody data-calc="sensitivity"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <p class="m05-calculator__foot">
+            基线示例：n = 70 万、n₀ = 20 万、η = 42%、b = 60、i = 45%、C = 5 万、N = 100 万时，
+            k = ((70−20)×0.51×0.45 + 5) / 100 = 16.5%，与「参保率不足 20%」的方向一致。
+          </p>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           工作台
+           ================================================================= -->
+      <section class="m05-section m05-workbench" id="workbench" aria-labelledby="m05-workbench-title">
+        <header class="m05-section__head reveal">
+          <div>
+            <p class="eyebrow"><span class="eyebrow__line"></span>07 · WORKBENCH</p>
+            <h2 class="m05-section__title" id="m05-workbench-title">工作台 · 大模型辅助的一次完整数量化计算</h2>
+            <p class="m05-section__desc">
+              按四个步骤驱动一次计算：梳理指标群、构建数学模型、设计算法，最后用示例算例求解与校验。
+              每一步都可以人工复核、修改后再进入下一步；未配置大模型时自动使用内置案例。
+            </p>
+          </div>
+          <div class="m05-modelbar" data-modelbar>
+            <span class="m05-modelbar__dot" data-llm-dot></span>
+            <div class="m05-modelbar__text">
+              <strong data-llm-name>检测大模型配置…</strong>
+              <span data-llm-detail>支持任意 OpenAI 兼容接口</span>
+            </div>
+            <button class="btn btn--ghost m05-modelbar__btn" type="button" data-open-config>配置</button>
+          </div>
+        </header>
+
+        <div class="panel m05-wb reveal">
+          <ol class="m05-stepper" data-stepper aria-label="数量化计算环节">
+            <li>
+              <button class="m05-stepper__btn is-active" type="button" data-step-to="1" aria-current="step">
+                <span class="m05-stepper__num">01</span>
+                <span class="m05-stepper__label">梳理指标群</span>
+                <span class="m05-stepper__state" data-step-state="1">待生成</span>
+              </button>
+            </li>
+            <li>
+              <button class="m05-stepper__btn" type="button" data-step-to="2">
+                <span class="m05-stepper__num">02</span>
+                <span class="m05-stepper__label">构建数学模型</span>
+                <span class="m05-stepper__state" data-step-state="2">待生成</span>
+              </button>
+            </li>
+            <li>
+              <button class="m05-stepper__btn" type="button" data-step-to="3">
+                <span class="m05-stepper__num">03</span>
+                <span class="m05-stepper__label">设计算法</span>
+                <span class="m05-stepper__state" data-step-state="3">待生成</span>
+              </button>
+            </li>
+            <li>
+              <button class="m05-stepper__btn" type="button" data-step-to="4">
+                <span class="m05-stepper__num">04</span>
+                <span class="m05-stepper__label">求解与校验</span>
+                <span class="m05-stepper__state" data-step-state="4">待生成</span>
+              </button>
+            </li>
+          </ol>
+
+          <div class="m05-wb__body">
+            <div class="m05-wb__form">
+              <div class="m05-form-panel" data-form-step="1">
+                <div class="m05-form-panel__head">
+                  <p class="eyebrow">STEP 01</p>
+                  <h3>梳理指标群</h3>
+                  <p>依据五要素归纳可计算、可采集的指标，区分基础属性与领域属性，并补齐五值与数据来源。</p>
+                </div>
+                <div class="m05-form-row">
+                  <label class="m05-field">
+                    <span>领域</span>
+                    <input type="text" data-input="domain" value="社会保障" autocomplete="off">
+                  </label>
+                  <label class="m05-field">
+                    <span>任务范式</span>
+                    <input type="text" data-input="task" value="提高农民工社保参保率" autocomplete="off">
+                  </label>
+                </div>
+                <label class="m05-field">
+                  <span>对象系统</span>
+                  <input type="text" data-input="object_system" value="适龄农民（≥16 岁）" autocomplete="off">
+                </label>
+                <label class="m05-field">
+                  <span>指标素材</span>
+                  <textarea rows="7" data-input="material">我国农民工约 2.8 亿人，五险一金参保率不足 20%。参保率 k 指一个地区适龄农民（≥16 岁）中已参保人数与总人数的百分比。有参保能力且靠自己负担保费的人员为 n，其中无参保能力的人员为 n0；参保行为取决于参保意愿 xi 与新农保信息传导率 i；政府代缴、学生与军人等视为已参保人员 C。</textarea>
+                </label>
+                <label class="m05-field">
+                  <span>指标偏好</span>
+                  <select data-input="indicator_focus">
+                    <option value="混合：统计指标 + 逻辑指标" selected>混合 · 统计指标 + 逻辑指标</option>
+                    <option value="统计指标为主">统计指标 · 计数、比例、均值</option>
+                    <option value="逻辑指标为主">逻辑指标 · 状态、规则、合规</option>
+                    <option value="综合评价指标">综合评价 · 熵权 / TOPSIS</option>
+                  </select>
+                </label>
+                <div class="m05-form-inline">
+                  <button class="btn btn--ghost" type="button" data-sample-material="material">载入示例素材</button>
+                  <button class="btn btn--primary m05-run" type="button" data-run="1">
+                    <span>梳理指标群</span>
+                  </button>
+                </div>
+                <p class="m05-form-panel__hint">指标是本体属性的标引；一个指标不够描述总体，就用指标群。</p>
+              </div>
+
+              <div class="m05-form-panel" data-form-step="2" hidden>
+                <div class="m05-form-panel__head">
+                  <p class="eyebrow">STEP 02</p>
+                  <h3>构建数学模型</h3>
+                  <p>在指标群基础上确定变量、假设与方程，明确模型属于通用、专业还是应用模型。</p>
+                </div>
+                <label class="m05-field">
+                  <span>建模目标</span>
+                  <textarea rows="4" data-input="model_goal">建立参保率与参保意愿之间的数学模型，识别提高参保率的主要政策杠杆。</textarea>
+                </label>
+                <div class="m05-form-row">
+                  <label class="m05-field">
+                    <span>建模路径</span>
+                    <select data-input="model_path">
+                      <option value="自动" selected>自动判断</option>
+                      <option value="先验知识">先验知识 · 用机制写结构</option>
+                      <option value="数据探索">数据探索 · 用算法找结构</option>
+                      <option value="混合">混合 · 先验 + 数据</option>
+                    </select>
+                  </label>
+                  <label class="m05-field">
+                    <span>模型类型</span>
+                    <select data-input="model_type">
+                      <option value="自动" selected>自动判断</option>
+                      <option value="通用模型">通用模型</option>
+                      <option value="专业模型">专业模型</option>
+                      <option value="应用模型">应用模型</option>
+                    </select>
+                  </label>
+                </div>
+                <label class="m05-field">
+                  <span>补充假设</span>
+                  <textarea rows="4" data-input="assumptions">测算期内适龄农民总数稳定；参保决策先看是否划算、再看是否方便；未获知政策的人员不参保；政府代缴人员视为已参保。</textarea>
+                </label>
+                <div class="m05-form-note">
+                  <span class="dot dot--teal"></span>
+                  本环节会引用第一步的指标群；如尚未完成指标梳理，请先返回上一步。
+                </div>
+                <button class="btn btn--primary m05-run" type="button" data-run="2">
+                  <span>构建模型</span>
+                </button>
+                <p class="m05-form-panel__hint">模型要能回答：输入哪些指标、服从什么假设、输出什么结果。</p>
+              </div>
+
+              <div class="m05-form-panel" data-form-step="3" hidden>
+                <div class="m05-form-panel__head">
+                  <p class="eyebrow">STEP 03</p>
+                  <h3>设计算法</h3>
+                  <p>为模型求解设计算法：确定数据结构、步骤与终止条件，并给出复杂度、实现与评估方案。</p>
+                </div>
+                <div class="m05-form-row">
+                  <label class="m05-field">
+                    <span>求解目标</span>
+                    <select data-input="solve_goal">
+                      <option value="自动" selected>自动判断</option>
+                      <option value="参数估计">参数估计 · 求解系数</option>
+                      <option value="结构发现">结构发现 · 从数据找结构</option>
+                      <option value="优化求解">优化求解 · 求最优方案</option>
+                      <option value="仿真模拟">仿真模拟 · 情景推演</option>
+                      <option value="综合评价">综合评价 · 排序与分级</option>
+                    </select>
+                  </label>
+                  <label class="m05-field">
+                    <span>算法偏好</span>
+                    <select data-input="algorithm_focus">
+                      <option value="自动" selected>自动判断</option>
+                      <option value="梯度下降">梯度下降 / SGD</option>
+                      <option value="熵权 TOPSIS">熵权 TOPSIS</option>
+                      <option value="微分方程数值解">微分方程数值解</option>
+                      <option value="情景模拟">参数扫描 / 情景模拟</option>
+                    </select>
+                  </label>
+                </div>
+                <label class="m05-field">
+                  <span>数据条件</span>
+                  <textarea rows="5" data-input="data_condition">9 个参数，单机可算；需要支持参数扫描与单因素敏感性分析，结果要能导出并与 Excel 对拍。</textarea>
+                </label>
+                <div class="m05-form-inline">
+                  <button class="btn btn--ghost" type="button" data-sample-material="data_condition">载入示例条件</button>
+                  <button class="btn btn--primary m05-run" type="button" data-run="3">
+                    <span>设计算法</span>
+                  </button>
+                </div>
+                <p class="m05-form-panel__hint">算法五大特征：有穷性、确定性、输入、输出、有效性。</p>
+              </div>
+
+              <div class="m05-form-panel" data-form-step="4" hidden>
+                <div class="m05-form-panel__head">
+                  <p class="eyebrow">STEP 04</p>
+                  <h3>求解与校验</h3>
+                  <p>用一组可复算的参数驱动模型与算法，给出结果、敏感性与校验结论。</p>
+                </div>
+                <label class="m05-field">
+                  <span>算例情景</span>
+                  <input type="text" data-input="scenario" value="基线情景 · 以 100 万适龄农民为测算基数（示例口径）" autocomplete="off">
+                </label>
+                <label class="m05-field">
+                  <span>参数与数据</span>
+                  <textarea rows="5" data-input="parameters">N=100 万人，n=70 万人，n0=20 万人，eta=42%，b=60 分，i=45%，C=5 万人，eta*=35%，b_max=100 分。</textarea>
+                </label>
+                <label class="m05-field">
+                  <span>校验重点</span>
+                  <input type="text" data-input="check_focus" value="边界（n0=n、i=0）、结果范围、与「不足 20%」的披露口径一致" autocomplete="off">
+                </label>
+                <div class="m05-form-inline">
+                  <button class="btn btn--ghost" type="button" data-sample-material="parameters">载入示例参数</button>
+                  <button class="btn btn--primary m05-run" type="button" data-run="4">
+                    <span>求解并校验</span>
+                  </button>
+                </div>
+                <p class="m05-form-panel__hint">结果不是终点：敏感性排序与边界校验决定结论能不能用。</p>
+              </div>
+
+              <div class="m05-wb__nav">
+                <button class="btn btn--ghost" type="button" data-prev>上一步</button>
+                <button class="btn" type="button" data-next>下一步</button>
+              </div>
+            </div>
+
+            <div class="m05-wb__result" data-result aria-live="polite">
+              <div class="m05-result__empty">
+                <span class="m05-result__icon" aria-hidden="true">
+                  <svg viewBox="0 0 48 48"><path d="M12 36V20M20 36V12M28 36V24M36 36V16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M8 40h32" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".6"/></svg>
+                </span>
+                <strong>等待生成</strong>
+                <p>配置大模型后由模型生成；未配置时自动使用内置案例数据，方便先看完整效果。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           工程要点
+           ================================================================= -->
+      <section data-collapse class="m05-section" id="engineering" aria-labelledby="m05-eng-title">
+        <header class="m05-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>08 · ENGINEERING</p>
+          <h2 class="m05-section__title" id="m05-eng-title">把数量化计算做成可复用的工程</h2>
+        </header>
+
+        <div class="m05-eng">
+          <article class="panel m05-eng__card reveal">
+            <span class="m05-eng__index">01</span>
+            <h3>先指标，后模型</h3>
+            <p>指标口径不清时不要急着写方程；输入错了，模型算得再快也没有意义。</p>
+          </article>
+          <article class="panel m05-eng__card reveal">
+            <span class="m05-eng__index">02</span>
+            <h3>模型要能被证伪</h3>
+            <p>每个模型都要说明假设、适用边界与验证方式，能拿真实数据回测。</p>
+          </article>
+          <article class="panel m05-eng__card reveal">
+            <span class="m05-eng__index">03</span>
+            <h3>算法回到数据</h3>
+            <p>算法不是公式的堆叠，而是让数据进入模型、让结果通过校验的步骤。</p>
+          </article>
+        </div>
+
+        <div class="panel m05-next reveal">
+          <div>
+            <p class="eyebrow">NEXT METHOD</p>
+            <h3>06 结构化表达</h3>
+            <p>把量化后的模型与结论沉淀为智能体可消费的知识结构，让计算成果可读、可用、可校验。</p>
+          </div>
+          <a class="btn" href="/module/m06">继续 → 结构化表达</a>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ===================================================================
+         侧栏
+         =================================================================== -->
+    <aside class="module-side">
+      <div class="panel side-card reveal">
+        <header class="side-card__head">
+          <h2>同组模块</h2>
+          <span class="pill pill--sm">{{ siblings|length }}</span>
+        </header>
+        <ul class="side-list">
+          {% for sibling in siblings %}
+          <li>
+            <a class="side-list__item {% if sibling.code == module.code %}is-current{% endif %}" href="{{ sibling.href }}">
+              <span class="side-list__text">
+                <strong>{{ sibling.title }}</strong>
+                <em>{{ sibling.en_title }}</em>
+              </span>
+              <span class="side-list__go" aria-hidden="true">→</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="panel side-card m05-side-status reveal" data-side-status>
+        <header class="side-card__head">
+          <h2>工作台状态</h2>
+          <span class="pill pill--sm" data-side-badge>待开始</span>
+        </header>
+        <div class="m05-side-model">
+          <span class="m05-modelbar__dot" data-llm-dot></span>
+          <div>
+            <strong data-llm-name>检测中…</strong>
+            <span data-llm-detail>支持 OpenAI 兼容接口</span>
+          </div>
+        </div>
+        <ol class="m05-side-steps">
+          <li data-side-step="1"><i></i><span>梳理指标群</span><em data-side-value="1">未生成</em></li>
+          <li data-side-step="2"><i></i><span>构建数学模型</span><em data-side-value="2">未生成</em></li>
+          <li data-side-step="3"><i></i><span>设计算法</span><em data-side-value="3">未生成</em></li>
+          <li data-side-step="4"><i></i><span>求解与校验</span><em data-side-value="4">未生成</em></li>
+        </ol>
+        <div class="m05-side-count">
+          <span>已梳理指标</span>
+          <strong data-side-records>0</strong>
+          <span>个</span>
+        </div>
+        <button class="btn btn--ghost m05-side-reset" type="button" data-reset>重置流程</button>
+      </div>
+
+      <div class="panel side-card m05-role-card reveal">
+        <p class="eyebrow">ROLE</p>
+        <h2>数学建模工程师</h2>
+        <p>
+          数量化计算的执行角色。与领域专家、知识工程师协同，把业务模型抽象为指标、方程与算法，
+          再用真实数据完成求解与验证。
+        </p>
+        <ul>
+          <li>先对齐指标口径</li>
+          <li>再写明模型假设</li>
+          <li>最后用数据校验</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <nav class="module-pager" aria-label="模块翻页">
+    <a class="module-pager__link" href="/module/m04">
+      <span class="module-pager__dir">上一方法</span>
+      <strong>关联化分析</strong>
+      <em>RELATIONAL ANALYSIS</em>
+    </a>
+    <a class="module-pager__home" href="/">首页</a>
+    <a class="module-pager__link module-pager__link--next" href="/module/m06">
+      <span class="module-pager__dir">下一方法</span>
+      <strong>结构化表达</strong>
+      <em>STRUCTURED EXPRESSION</em>
+    </a>
+  </nav>
+</main>
+
+<!-- =====================================================================
+     大模型配置弹窗
+     ===================================================================== -->
+<dialog class="m05-dialog" id="m05-config-dialog" aria-labelledby="m05-config-title">
+  <div class="m05-dialog__panel" data-config-form>
+    <header class="m05-dialog__head">
+      <div>
+        <p class="eyebrow">MODEL GATEWAY</p>
+        <h2 id="m05-config-title">配置大模型</h2>
+        <p>支持任意 OpenAI 兼容的 <code>/chat/completions</code> 接口；配置保存在本机 SQLite，不会上传。</p>
+      </div>
+      <button class="m05-dialog__close" type="button" data-close-config aria-label="关闭配置弹窗">×</button>
+    </header>
+
+    <div class="m05-presets" data-presets aria-label="服务商预设"></div>
+
+    <div class="m05-dialog__grid">
+      <label class="m05-field">
+        <span>服务商</span>
+        <select data-config-field="provider"></select>
+      </label>
+      <label class="m05-field">
+        <span>模型名称</span>
+        <input type="text" data-config-field="model" placeholder="deepseek-chat" autocomplete="off">
+      </label>
+    </div>
+    <label class="m05-field">
+      <span>Base URL</span>
+      <input type="text" data-config-field="base_url" placeholder="https://api.deepseek.com/v1" autocomplete="off" spellcheck="false">
+    </label>
+    <label class="m05-field">
+      <span>API Key</span>
+      <input type="password" data-config-field="api_key" placeholder="留空表示保留已保存的 Key" autocomplete="off">
+      <em class="m05-field__hint" data-key-hint>尚未保存 Key</em>
+    </label>
+
+    <div class="m05-dialog__grid">
+      <label class="m05-field">
+        <span>温度 Temperature <b data-temp-value>0.3</b></span>
+        <input type="range" min="0" max="1.5" step="0.1" value="0.3" data-config-field="temperature">
+      </label>
+      <label class="m05-field">
+        <span>最大输出 Tokens</span>
+        <input type="number" min="256" max="16000" step="256" value="3072" data-config-field="max_tokens">
+      </label>
+    </div>
+
+    <label class="m05-check">
+      <input type="checkbox" data-config-field="clear_key">
+      清除已保存的 API Key
+    </label>
+
+    <div class="m05-dialog__result" data-config-result aria-live="polite"></div>
+
+    <footer class="m05-dialog__foot">
+      <p>也支持环境变量 <code>SWM_LLM_BASE_URL</code> / <code>SWM_LLM_MODEL</code> / <code>SWM_LLM_API_KEY</code>。</p>
+      <div>
+        <button class="btn btn--ghost" type="button" data-test-config>测试连接</button>
+        <button class="btn btn--primary" type="button" data-save-config>保存配置</button>
+      </div>
+    </footer>
+  </div>
+</dialog>
+
+<div class="m05-toast" id="m05-toast" role="status" aria-live="polite"></div>
+<noscript>
+  <p class="m05-noscript">工作台与互动算例需要启用 JavaScript；页面内容本身可以直接阅读。</p>
+</noscript>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/m05.js') }}?v=1" defer></script>
+{% endblock %}

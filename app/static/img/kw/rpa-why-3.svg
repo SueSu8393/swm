@@ -1,0 +1,31 @@
+<svg id="性价比" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="55" height="53" viewBox="0 0 55 53">
+  <defs>
+    <style>
+      .cls-1, .cls-2, .cls-3 {
+        fill-rule: evenodd;
+      }
+
+      .cls-1 {
+        opacity: 0.2;
+        fill: url(#linear-gradient);
+      }
+
+      .cls-2 {
+        fill: url(#linear-gradient-2);
+      }
+
+      .cls-3 {
+        fill: #fff;
+      }
+    </style>
+    <linearGradient id="linear-gradient" x1="25" y1="25.961" x2="57" y2="11.039" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2a72f5"/>
+      <stop offset="0.233" stop-color="#2a72f5"/>
+      <stop offset="1" stop-color="#e3c2ff"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-2" x1="2" y1="47.09" x2="56" y2="21.91" xlink:href="#linear-gradient"/>
+  </defs>
+  <path id="多边形_1" data-name="多边形 1" class="cls-1" d="M48.376,4L57,17.771l-7.379,14.5-16,.733L24.993,19.237l7.379-14.5Z" transform="translate(-2 -4)"/>
+  <path id="形状_1135_拷贝_2" data-name="形状 1135 拷贝 2" class="cls-2" d="M43.472,12H14.529A3.438,3.438,0,0,0,11.7,13.472l-9.112,13.2A3.29,3.29,0,0,0,2.9,30.8L26.485,55.919a3.467,3.467,0,0,0,5.031,0L55.1,30.8a3.29,3.29,0,0,0,.314-4.135L46.3,13.472A3.438,3.438,0,0,0,43.472,12h0Z" transform="translate(-2 -4)"/>
+  <path id="形状_1135" data-name="形状 1135" class="cls-3" d="M37.639,31.506a2.059,2.059,0,0,1,2.82-.167,1.955,1.955,0,0,1,.253,2.754l-0.073.083L30.5,45.092a2.058,2.058,0,0,1-2.924.078L27.5,45.092,17.36,34.176a1.955,1.955,0,0,1,.092-2.771,2.059,2.059,0,0,1,2.832.022l0.077,0.078L29,40.807l8.639-9.3h0Zm0,0" transform="translate(-2 -4)"/>
+</svg>

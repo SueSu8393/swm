@@ -1,0 +1,425 @@
+{% extends "base.html" %}
+{% block title %}{{ module.title }} · {{ site.name }}{% endblock %}
+{% block description %}K-APA 智能流程自动化平台，基于 RPA 与大模型构建，提供工具集、知识库、工作流等智能开发框架，将复杂流程转化为“对话即服务”的自然交互体验。支持信创环境、客户端、Web 及移动应用等多种开发场景。{% endblock %}
+{% block body_class %}page-module page-kapa{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/page.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/kw.css') }}?v=1">
+<noscript><style>.kw-mode[hidden] { display: block !important; }</style></noscript>
+{% endblock %}
+
+{% set source_url = 'https://www.kingsware.cn/tech-apa' %}
+{% set video = url_for('static', path='img/kw/hero.mp4') %}
+{% set poster = url_for('static', path='img/kw/hero-poster.jpg') %}
+
+{% block main %}
+<main id="main" class="kw-page">
+
+  <nav class="crumbs" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span class="crumbs__sep">/</span>
+    <a href="/sitemap">{{ group.name }}</a>
+    <span class="crumbs__sep">/</span>
+    <span class="crumbs__current" aria-current="page">{{ module.title }}</span>
+  </nav>
+
+  <!-- =====================================================================
+       Hero · 产品档案
+       ===================================================================== -->
+  <section class="kw-hero panel panel--kingsware reveal" aria-labelledby="kapa-title">
+    <div class="kw-hero__copy">
+      <p class="eyebrow">
+        <span class="eyebrow__line"></span>KINGSWARE · 核心技术与产品
+        <span class="kw-hero__en">K-APA AUTOMATION PLATFORM</span>
+      </p>
+      <h1 class="kw-hero__title" id="kapa-title">K-APA <em>智能流程自动化平台</em></h1>
+      <p class="kw-hero__claim">以自动化 <em>解放双手</em>，让资源发挥更大价值</p>
+      <p class="kw-hero__desc">
+        K-APA 智能流程自动化平台，基于 RPA 与大模型构建，提供工具集、知识库、工作流等智能开发框架，
+        将复杂流程转化为“对话即服务”的自然交互体验。支持信创环境、客户端、Web 及移动应用等多种开发场景，
+        让人人都能构建自己的企业级 AI 数字员工。
+      </p>
+
+      <ul class="kw-hero__tags" aria-label="核心能力">
+        <li class="kw-tag"><img src="{{ url_for('static', path='img/kw/kw-tech-1.png') }}" alt="" width="20" height="20">数据处理</li>
+        <li class="kw-tag"><img src="{{ url_for('static', path='img/kw/kw-tech-2.png') }}" alt="" width="20" height="20">生成报告</li>
+        <li class="kw-tag"><img src="{{ url_for('static', path='img/kw/kw-tech-3.png') }}" alt="" width="20" height="20">自动下载</li>
+        <li class="kw-tag"><img src="{{ url_for('static', path='img/kw/kw-tech-4.png') }}" alt="" width="20" height="20">检查核算</li>
+      </ul>
+
+      <div class="kw-hero__actions">
+        <a class="btn btn--primary" href="#modes">
+          查看四种运行模式
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="btn btn--ghost" href="{{ source_url }}" target="_blank" rel="noopener noreferrer">
+          访问官网原文
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 3h4v4M13 3 7 9M6 3.5H4.5A1.5 1.5 0 0 0 3 5v6.5A1.5 1.5 0 0 0 4.5 13H11a1.5 1.5 0 0 0 1.5-1.5V10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+
+      <p class="kw-hero__meta">
+        <span><b>GROUP</b>金智维 · 核心技术与产品</span>
+        <span><b>ROUTE</b>/module/kapa</span>
+        <span><b>来源</b>kingsware.cn/tech-apa</span>
+        <span><b>同组</b><a href="/module/rpa">RPA 技术 →</a></span>
+      </p>
+    </div>
+
+    <div class="kw-hero__media">
+      <div class="kw-media">
+        <div class="kw-media__bar" aria-hidden="true">
+          <span class="kw-media__dot"></span>
+          <span class="kw-media__dot"></span>
+          <span class="kw-media__dot kw-media__dot--amber"></span>
+          <span class="kw-media__label">K-APA · PRODUCT FILM</span>
+        </div>
+        <video src="{{ video }}" poster="{{ poster }}" data-kw-video muted loop playsinline autoplay
+               preload="metadata" aria-label="金智维 K-APA 智能流程自动化产品动画"></video>
+        <p class="kw-media__caption">
+          <i>AUTOMATION IN ACTION</i>
+          <span>LOOP · MUTED</span>
+        </p>
+      </div>
+      <p class="kw-hero__mediacap">产品动画：财务、办公、人力等场景中的重复任务，由 AI 数字员工接管执行。</p>
+    </div>
+  </section>
+
+  <div class="module-layout">
+    <div class="kw-main">
+
+      <!-- =================================================================
+           01 · 什么是 K-APA
+           ================================================================= -->
+      <section class="kw-section" id="overview" aria-labelledby="kapa-overview-title">
+        <header class="kw-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>01 · WHAT IS K-APA</p>
+          <h2 class="kw-section__title" id="kapa-overview-title">什么是<em>金智维 K-APA</em>？</h2>
+          <p class="kw-section__desc">
+            K-APA 是面向企业流程的智能流程自动化平台。它以 RPA 作为确定的执行手脚，以大模型作为理解与规划的头脑，
+            把规则、Agent 与人工协同编排为端到端的自动化流程。
+          </p>
+        </header>
+
+        <div class="kw-def panel reveal">
+          <div class="kw-def__body">
+            <p class="kw-def__lead">
+              K-APA 智能流程自动化平台，基于 <strong>RPA 与大模型</strong>构建，提供工具集、知识库、工作流等智能开发框架，
+              将复杂流程转化为“对话即服务”的自然交互体验。
+            </p>
+            <p class="kw-def__lead">
+              支持信创环境、客户端、Web 及移动应用等多种开发场景，让人人都能构建自己的企业级 AI 数字员工。
+            </p>
+            <p class="kw-def__note">
+              可以模仿和接管用户在电脑、手机等终端的操作和交互，可以智能理解和生成各种格式文档；
+              在不改造任何系统的前提下，快速、安全、合规地实现相关工作的智能自动化执行。
+            </p>
+          </div>
+
+          <dl class="kw-facts">
+            <div>
+              <dt>技术底座</dt>
+              <dd>RPA 执行引擎 + 大模型规划，工具集 / 知识库 / 工作流三类开发框架</dd>
+            </div>
+            <div>
+              <dt>交互方式</dt>
+              <dd>对话即服务：用自然语言描述需求，平台自主拆解规划并执行</dd>
+            </div>
+            <div>
+              <dt>开发环境</dt>
+              <dd>信创环境、客户端、Web 及移动应用</dd>
+            </div>
+            <div>
+              <dt>交付形态</dt>
+              <dd>可配置、可发布、可调优的企业级 AI 数字员工</dd>
+            </div>
+          </dl>
+        </div>
+
+        <ul class="kw-cap-grid" aria-label="K-APA 四类典型任务">
+          <li class="kw-cap reveal">
+            <span class="kw-cap__idx">01</span>
+            <span class="kw-cap__icon"><img src="{{ url_for('static', path='img/kw/kw-tech-1.png') }}" alt="" width="26" height="26"></span>
+            <h3>数据处理</h3>
+            <p>跨系统采集、清洗、比对与回填数据，让数据在业务流程中自动流转。</p>
+          </li>
+          <li class="kw-cap reveal">
+            <span class="kw-cap__idx">02</span>
+            <span class="kw-cap__icon"><img src="{{ url_for('static', path='img/kw/kw-tech-2.png') }}" alt="" width="26" height="26"></span>
+            <h3>生成报告</h3>
+            <p>按模板汇总业务结果，自动生成报表、简报与格式文档。</p>
+          </li>
+          <li class="kw-cap reveal">
+            <span class="kw-cap__idx">03</span>
+            <span class="kw-cap__icon"><img src="{{ url_for('static', path='img/kw/kw-tech-3.png') }}" alt="" width="26" height="26"></span>
+            <h3>自动下载</h3>
+            <p>自动登录、查询与下载，替代重复的界面点击与文件搬运。</p>
+          </li>
+          <li class="kw-cap reveal">
+            <span class="kw-cap__idx">04</span>
+            <span class="kw-cap__icon"><img src="{{ url_for('static', path='img/kw/kw-tech-4.png') }}" alt="" width="26" height="26"></span>
+            <h3>检查核算</h3>
+            <p>按规则逐项校验与核算，异常自动标记、告警并回写结果。</p>
+          </li>
+        </ul>
+      </section>
+
+      <!-- =================================================================
+           02 · 运行模式
+           ================================================================= -->
+      <section class="kw-section" id="modes" aria-labelledby="kapa-modes-title">
+        <header class="kw-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>02 · HOW IT RUNS</p>
+          <h2 class="kw-section__title" id="kapa-modes-title">了解 K-APA <em>如何运作</em></h2>
+          <p class="kw-section__desc">
+            平台提供四种运行模式，覆盖从零基础对话开发、大模型自主规划，到脚本复用与可视化工作流编排的全部场景；
+            同一份业务经验，可以被不同角色以不同方式构建。
+          </p>
+        </header>
+
+        <div data-kw-tabs>
+          <div class="kw-tabs" role="tablist" aria-label="K-APA 运行模式">
+            <button class="kw-tab" type="button" role="tab" id="kapa-tab-1" aria-controls="kapa-mode-1" aria-selected="true"><b>01</b>对话即开发模式</button>
+            <button class="kw-tab" type="button" role="tab" id="kapa-tab-2" aria-controls="kapa-mode-2" aria-selected="false" tabindex="-1"><b>02</b>自主规划模式</button>
+            <button class="kw-tab" type="button" role="tab" id="kapa-tab-3" aria-controls="kapa-mode-3" aria-selected="false" tabindex="-1"><b>03</b>对话生成脚本模式</button>
+            <button class="kw-tab" type="button" role="tab" id="kapa-tab-4" aria-controls="kapa-mode-4" aria-selected="false" tabindex="-1"><b>04</b>工作流模式</button>
+          </div>
+
+          <div class="kw-modes">
+            <div class="kw-mode" role="tabpanel" id="kapa-mode-1" aria-labelledby="kapa-tab-1" tabindex="0">
+              <div class="kw-mode__body">
+                <p class="kw-mode__kicker">MODE 01 · CONVERSATIONAL DEVELOPMENT</p>
+                <h3 class="kw-mode__title">自然交互</h3>
+                <p class="kw-mode__sub">零基础也能快速构建流程</p>
+                <ul class="kw-list">
+                  <li>交互式建模：通过自然语言操作浏览器、文档、办公软件及 OCR 文本提取</li>
+                  <li>零代码开发：场景固化即调用，无需 Python 或 RPA 基础，保障任务 100% 执行</li>
+                  <li>中文脚本编辑器，同步支持多语言，两种设计模式自由切换</li>
+                  <li>新手也能轻松设计、编辑与优化自动化流程</li>
+                </ul>
+                <p class="kw-mode__foot">适合业务人员：把日常经验直接对话成可执行流程。</p>
+              </div>
+              <figure class="kw-shot">
+                <img src="{{ url_for('static', path='img/kw/kapa-mode-1.png') }}" alt="K-APA 对话即开发模式界面：公积金助手通过对话确认并执行封存流程" width="911" height="571" loading="lazy">
+              </figure>
+            </div>
+
+            <div class="kw-mode" role="tabpanel" id="kapa-mode-2" aria-labelledby="kapa-tab-2" tabindex="0" hidden>
+              <div class="kw-mode__body">
+                <p class="kw-mode__kicker">MODE 02 · AUTONOMOUS PLANNING</p>
+                <h3 class="kw-mode__title">智能规划执行</h3>
+                <p class="kw-mode__sub">灵活调用与协同</p>
+                <ul class="kw-list">
+                  <li>可视化建模：大模型自主规划路径，自动匹配 RPA 流程并调度多 Agent 协同</li>
+                  <li>参数回填：自动生成表单控件，实时推送状态、动态填充参数并反馈结果</li>
+                  <li>支持自主决策与固定工作流，适应企业级复杂场景</li>
+                </ul>
+                <p class="kw-mode__foot">适合复杂流程：由大模型规划路径，RPA 保证每一步执行到位。</p>
+              </div>
+              <figure class="kw-shot">
+                <img src="{{ url_for('static', path='img/kw/kapa-mode-2.png') }}" alt="K-APA 自主规划模式界面：流程图由多个节点组成，参数回填面板实时展示执行进度" width="909" height="582" loading="lazy">
+              </figure>
+            </div>
+
+            <div class="kw-mode" role="tabpanel" id="kapa-mode-3" aria-labelledby="kapa-tab-3" tabindex="0" hidden>
+              <div class="kw-mode__body">
+                <p class="kw-mode__kicker">MODE 03 · SCRIPT GENERATION</p>
+                <h3 class="kw-mode__title">一句话生成脚本</h3>
+                <p class="kw-mode__sub">便捷共享与复用</p>
+                <ul class="kw-list">
+                  <li>脚本式建模：支持将流程封装为业务场景与 RPA 脚本</li>
+                  <li>场景共享：支持多人共享场景，配置参数可直接作为流程输入调用</li>
+                </ul>
+                <p class="kw-mode__foot">适合团队复用：一次沉淀，多人调用，把场景变成可共享的资产。</p>
+              </div>
+              <figure class="kw-shot">
+                <img src="{{ url_for('static', path='img/kw/kapa-mode-3.png') }}" alt="K-APA 脚本模式界面：管理中心展示查询、浏览器自动化、OCR 识别等可复用场景" width="931" height="577" loading="lazy">
+              </figure>
+            </div>
+
+            <div class="kw-mode" role="tabpanel" id="kapa-mode-4" aria-labelledby="kapa-tab-4" tabindex="0" hidden>
+              <div class="kw-mode__body">
+                <p class="kw-mode__kicker">MODE 04 · WORKFLOW ORCHESTRATION</p>
+                <h3 class="kw-mode__title">灵活编排</h3>
+                <p class="kw-mode__sub">兼顾业务与开发需求</p>
+                <ul class="kw-list">
+                  <li>工具扩展：通过可视化配置完成多数功能，支持本地、第三方及私有化工具与知识库接入</li>
+                  <li>操作简便：可视化流程编排，支持多节点构建场景，界面友好易用</li>
+                </ul>
+                <p class="kw-mode__foot">适合开发者：以工作流方式把工具、知识与人工审核节点串成端到端流程。</p>
+              </div>
+              <figure class="kw-shot">
+                <img src="{{ url_for('static', path='img/kw/kapa-mode-4.png') }}" alt="K-APA 工作流模式界面：智能体列表中编排工具调用与场景封装" width="1055" height="739" loading="lazy">
+              </figure>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           03 · 为什么选择
+           ================================================================= -->
+      <section class="kw-section" id="why" aria-labelledby="kapa-why-title">
+        <header class="kw-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>03 · WHY K-APA</p>
+          <h2 class="kw-section__title" id="kapa-why-title">为什么选择<em>金智维 K-APA</em></h2>
+          <p class="kw-section__desc">
+            提供 AI 数字员工配置—发布—调优一站式工具链，覆盖自动化全生命周期，开箱即用，
+            低门槛构建多模态业务场景。
+          </p>
+        </header>
+
+        <div class="kw-why-grid">
+          <article class="kw-why reveal">
+            <span class="kw-why__icon"><img src="{{ url_for('static', path='img/kw/kapa-why-1.svg') }}" alt="" width="26" height="26"></span>
+            <h3>多轮对话</h3>
+            <ul class="kw-list">
+              <li>像聊天一样描述需求，平台自主规划全流程</li>
+              <li>智能匹配组件并生成合规参数，支持可视化拖拽调整</li>
+              <li>无需改造系统，快速接入企业业务，输出稳定可控</li>
+            </ul>
+          </article>
+
+          <article class="kw-why reveal">
+            <span class="kw-why__icon"><img src="{{ url_for('static', path='img/kw/kapa-why-2.svg') }}" alt="" width="26" height="26"></span>
+            <h3>工具增强</h3>
+            <ul class="kw-list">
+              <li>融合大模型实现人机对话、意图理解与规划</li>
+              <li>支持界面、安卓、浏览器自动化及 RPA 引擎</li>
+              <li>可扩展本地工具，模仿并接管用户端操作与文档交互</li>
+            </ul>
+          </article>
+
+          <article class="kw-why reveal">
+            <span class="kw-why__icon"><img src="{{ url_for('static', path='img/kw/kapa-why-3.svg') }}" alt="" width="26" height="26"></span>
+            <h3>知识构建</h3>
+            <ul class="kw-list">
+              <li>集成多类业务知识库，纳管本地文档私有知识</li>
+              <li>无接口非侵入对接业务系统，以问答形式反馈实时数据</li>
+              <li>增强智能客服、知识库方案，支持实时查询与一站式业务办理</li>
+            </ul>
+          </article>
+
+          <article class="kw-why reveal">
+            <span class="kw-why__icon"><img src="{{ url_for('static', path='img/kw/kapa-why-4.svg') }}" alt="" width="26" height="26"></span>
+            <h3>场景复用</h3>
+            <ul class="kw-list">
+              <li>无需从零开发，存量 RPA 流程一键封装为 AI 工具</li>
+              <li>系统自动同步前后端数据，集成过程仅需 5 分钟</li>
+              <li>极大提升集成效率与资产复用性</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+    </div>
+
+    <aside class="module-side kw-side">
+      <div class="panel side-card reveal">
+        <header class="side-card__head">
+          <h2>页面导航</h2>
+          <span class="pill pill--sm">04</span>
+        </header>
+        <nav class="kw-anchor" aria-label="页内导航">
+          <ul>
+            <li><a href="#overview"><i>01</i>什么是 K-APA</a></li>
+            <li><a href="#modes"><i>02</i>四种运行模式</a></li>
+            <li><a href="#why"><i>03</i>选择理由</a></li>
+            <li><a href="#numbers"><i>04</i>能力数据</a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="panel side-card reveal">
+        <header class="side-card__head">
+          <h2>同组模块</h2>
+          <span class="pill pill--sm">{{ siblings|length }}</span>
+        </header>
+        <ul class="side-list">
+          {% for sibling in siblings %}
+          <li>
+            <a class="side-list__item {% if sibling.code == module.code %}is-current{% endif %}" href="{{ sibling.href }}">
+              <span class="side-list__text">
+                <strong>{{ sibling.title }}</strong>
+                <em>{{ sibling.en_title }}</em>
+              </span>
+              <span class="side-list__go" aria-hidden="true">→</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="panel side-card kw-source reveal">
+        <header class="side-card__head">
+          <h2>内容来源</h2>
+          <span class="pill pill--sm">WEB</span>
+        </header>
+        <p>本页内容整理自金智维官网「核心技术与产品 · 智能流程自动化」。</p>
+        <a class="kw-source__link" href="{{ source_url }}" target="_blank" rel="noopener noreferrer">
+          <span>查看官网原文</span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 3h4v4M13 3 7 9M6 3.5H4.5A1.5 1.5 0 0 0 3 5v6.5A1.5 1.5 0 0 0 4.5 13H11a1.5 1.5 0 0 0 1.5-1.5V10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <p class="kw-source__url">https://www.kingsware.cn/tech-apa</p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- =====================================================================
+       能力数据
+       ===================================================================== -->
+  <section class="kw-stats panel reveal" id="numbers" aria-label="金智维能力数据">
+    <div class="kw-stats__lead">
+      <p>KINGSWARE IN NUMBERS</p>
+      <strong>国家级专精特新“小巨人”企业，中国市场份额第一</strong>
+    </div>
+    <ul class="kw-stats__list">
+      <li class="kw-stat"><b>1600<span>+</span></b><span>客户认证</span></li>
+      <li class="kw-stat"><b>200<span>万+</span></b><span>AI 数字员工</span></li>
+      <li class="kw-stat"><b>200<span>+</span></b><span>已获知识产权认证</span></li>
+      <li class="kw-stat"><b>120<span>+</span></b><span>全球 500 强客户</span></li>
+    </ul>
+  </section>
+
+  <!-- =====================================================================
+       行动区
+       ===================================================================== -->
+  <section class="kw-cta panel reveal" aria-labelledby="kapa-cta-title">
+    <div>
+      <p class="eyebrow"><span class="eyebrow__line"></span>04 · GET STARTED</p>
+      <h2 class="kw-cta__title" id="kapa-cta-title">数智转型 <em>先人一步</em></h2>
+      <p class="kw-cta__desc">金智维为企业数字化转型提供一站式全生命周期服务，从场景梳理到数字员工上线按需交付。咨询电话 0756-3337989。</p>
+    </div>
+    <div class="kw-cta__actions">
+      <a class="btn btn--primary" href="https://www.kingsware.cn/form" target="_blank" rel="noopener noreferrer">
+        申请试用
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a class="btn btn--ghost" href="https://www.kingsware.cn/contact" target="_blank" rel="noopener noreferrer">联系我们</a>
+    </div>
+  </section>
+
+  <p class="kw-note">
+    内容整理自金智维官网（kingsware.cn），用于平台内能力说明展示；页面表述与数据以官网为准。
+  </p>
+
+  <nav class="module-pager" aria-label="模块翻页">
+    <a class="module-pager__link" href="/module/data-asset">
+      <span class="module-pager__dir">上一模块</span>
+      <strong>数据</strong>
+      <em>DATA ASSETS</em>
+    </a>
+    <a class="module-pager__home" href="/">首页</a>
+    <a class="module-pager__link module-pager__link--next" href="/module/rpa">
+      <span class="module-pager__dir">下一模块</span>
+      <strong>RPA 技术</strong>
+      <em>RPA TECHNOLOGY</em>
+    </a>
+  </nav>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/kw.js') }}?v=1" defer></script>
+{% endblock %}

@@ -1,0 +1,31 @@
+<svg id="rpa商城" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="60" height="60" viewBox="0 0 60 60">
+  <defs>
+    <style>
+      .cls-1, .cls-2, .cls-3 {
+        fill-rule: evenodd;
+      }
+
+      .cls-1 {
+        opacity: 0.2;
+        fill: url(#linear-gradient);
+      }
+
+      .cls-2 {
+        fill: url(#linear-gradient-2);
+      }
+
+      .cls-3 {
+        fill: #fff;
+      }
+    </style>
+    <linearGradient id="linear-gradient" x1="18" y1="46.492" x2="63" y2="25.508" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2a72f5"/>
+      <stop offset="0.233" stop-color="#2a72f5"/>
+      <stop offset="1" stop-color="#e3c2ff"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-2" x1="3" y1="37.158" x2="53" y2="13.842" xlink:href="#linear-gradient"/>
+  </defs>
+  <path id="形状_1120_拷贝_2" data-name="形状 1120 拷贝 2" class="cls-1" d="M60.746,18.857A6.8,6.8,0,0,0,54,12H27a6.8,6.8,0,0,0-6.751,6.856L18,53.141A6.8,6.8,0,0,0,24.751,60h31.5A6.806,6.806,0,0,0,63,53.141Z" transform="translate(-3)"/>
+  <path id="形状_1120" data-name="形状 1120" class="cls-2" d="M50.5,7.285A7.391,7.391,0,0,0,43,0H13A7.394,7.394,0,0,0,5.5,7.285L3,43.712A7.4,7.4,0,0,0,10.5,51h35A7.4,7.4,0,0,0,53,43.712Z" transform="translate(-3)"/>
+  <path id="形状_1120_拷贝" data-name="形状 1120 拷贝" class="cls-3" d="M40.992,11.044a13,13,0,0,1-26,0V11.007l3.195,0.006v0.04a9.8,9.8,0,0,0,19.6,0V11.016l3.2-.015v0.043Zm0,0" transform="translate(-3)"/>
+</svg>

@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# 数据与运行产物
+data/*.db
+data/*.db-wal
+data/*.db-shm
+*.log
+
+# 参考素材
+.ref/
+
+# 编辑器
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

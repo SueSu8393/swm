@@ -1,0 +1,1166 @@
+{% extends "base.html" %}
+{% block title %}逻辑化存储 · {{ site.name }}{% endblock %}
+{% block description %}逻辑化存储是领域知识工程八种生产方法的第三种：以预置信息资源库和本体库为基础，对信息与承载信息的数据做标准化分类，建立信息数据交错映射关系，并对未来任务需要保存的数据提出可验收的性能指标。{% endblock %}
+{% block body_class %}page-module page-m03{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/page.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/m03.css') }}">
+{% endblock %}
+
+{% block main %}
+<main id="main" class="m03-page">
+
+  <nav class="crumbs" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span class="crumbs__sep">/</span>
+    <a href="/sitemap">{{ group.name }}</a>
+    <span class="crumbs__sep">/</span>
+    <span class="crumbs__current" aria-current="page">{{ module.title }}</span>
+  </nav>
+
+  <!-- =====================================================================
+       Hero · 方法档案
+       ===================================================================== -->
+  <section class="m03-hero panel panel--methods reveal" aria-labelledby="m03-title">
+    <div class="m03-hero__main">
+      <p class="eyebrow">
+        <span class="eyebrow__line"></span>DKE · METHOD 03
+        <span class="m03-hero__en">LOGICAL STORAGE</span>
+      </p>
+      <h1 class="m03-hero__title" id="m03-title">逻辑化存储</h1>
+      <p class="m03-hero__sub">以本体为骨架，把信息翻译成数据，把数据翻译成可验收的存储参数</p>
+      <p class="m03-hero__desc">
+        逻辑化存储是在任务范式下，以形式化搜集的预置信息资源库和主题化标引的本体库为基础，
+        通过对两个库内的信息以及承载信息的数据类型进行标准化分类，建立信息数据交错映射关系，
+        对未来任务运行过程中所需要保存的数据提出性能指标要求的工程方法。
+      </p>
+      <ul class="m03-hero__tags" aria-label="方法关键词">
+        <li class="tag tag--teal">任务范式</li>
+        <li class="tag tag--teal">预置信息资源库</li>
+        <li class="tag">本体库</li>
+        <li class="tag">交错映射</li>
+        <li class="tag tag--gold">可验收性能指标</li>
+      </ul>
+      <div class="m03-hero__actions">
+        <a class="btn btn--primary" href="#workbench">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          进入映射工作台
+        </a>
+        <button class="btn btn--ghost" type="button" data-open-config>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 1.6v2M8 12.4v2M1.6 8h2M12.4 8h2M3.5 3.5l1.4 1.4M11.1 11.1l1.4 1.4M12.5 3.5l-1.4 1.4M4.9 11.1l-1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          配置大模型
+        </button>
+      </div>
+    </div>
+
+    <aside class="m03-hero__side">
+      <div class="m03-seal" aria-hidden="true">
+        <span class="m03-seal__ring m03-seal__ring--a"></span>
+        <span class="m03-seal__ring m03-seal__ring--b"></span>
+        <span class="m03-seal__layer m03-seal__layer--1"></span>
+        <span class="m03-seal__layer m03-seal__layer--2"></span>
+        <span class="m03-seal__layer m03-seal__layer--3"></span>
+        <strong>03</strong>
+        <em>LOGICAL<br>STORAGE</em>
+      </div>
+      <dl class="m03-hero__stats">
+        <div><dt>方法成果</dt><dd><b>2</b><span>类</span></dd></div>
+        <div><dt>实施环节</dt><dd><b>2</b><span>个</span></dd></div>
+        <div><dt>存储技术</dt><dd><b>7</b><span>类</span></dd></div>
+        <div><dt>数据格式</dt><dd><b>26</b><span>种</span></dd></div>
+      </dl>
+    </aside>
+  </section>
+
+  <div class="module-layout">
+    <div class="m03-main">
+
+      <!-- =================================================================
+           定义与位置
+           ================================================================= -->
+      <section data-collapse class="m03-section" id="method" aria-labelledby="m03-method-title">
+        <header class="m03-section__head reveal">
+          <div>
+            <p class="eyebrow"><span class="eyebrow__line"></span>01 · DEFINITION</p>
+            <h2 class="m03-section__title" id="m03-method-title">以本体为骨架，把信息翻译成数据</h2>
+            <p class="m03-section__desc">
+              逻辑化存储不从数据库开始，而从任务需要保存的信息开始：先把信息和数据各自标准化分类，
+              再建立两者之间一对一、一对多、多对多的承载关系，最后才谈用什么技术、达到什么参数。
+            </p>
+          </div>
+          <span class="pill pill--teal">两个库 → 一张映射表 → 一组存储参数</span>
+        </header>
+
+        <div class="m03-def-grid">
+          <article class="panel m03-def reveal">
+            <p class="m03-def__quote">
+              “数据是信息的载体，这种承载关系是客观存在的；没有数据，事实信息和知识就无法被表达、传递和记录。”
+            </p>
+            <dl class="m03-facts">
+              <div>
+                <dt>输入</dt>
+                <dd>形式化搜集形成的预置信息资源库 + 主题化标引形成的本体库</dd>
+              </div>
+              <div>
+                <dt>核心动作</dt>
+                <dd>信息标准化分类 → 数据标准化分类 → 建立交错映射关系</dd>
+              </div>
+              <div>
+                <dt>产出物</dt>
+                <dd>信息数据交错映射关系表、数据存储技术要求</dd>
+              </div>
+              <div>
+                <dt>判定标准</dt>
+                <dd>每条信息都能找到承载数据，每项参数都能写进采购与验收文件</dd>
+              </div>
+            </dl>
+            <p class="m03-def__foot">
+              逻辑化存储对象不只是现有两个库中的信息资源：当涉及未来的信息资源时，
+              也会按照预设的逻辑结构进行存储，从而支撑后续的关联化分析与数量化计算。
+            </p>
+          </article>
+
+          <article class="panel m03-stack reveal" aria-labelledby="m03-stack-title">
+            <header class="m03-stack__head">
+              <div>
+                <p class="eyebrow">FIVE LAYERS</p>
+                <h3 id="m03-stack-title">逻辑化存储的五层结构</h3>
+              </div>
+              <span class="pill pill--sm">由语义到物理</span>
+            </header>
+            <ol class="m03-stack__list">
+              <li>
+                <span class="m03-stack__num">05</span>
+                <div class="m03-stack__body">
+                  <strong>性能指标</strong>
+                  <em>运维成本 · 稳定性 · 性能 · 安全，逐条可度量</em>
+                </div>
+                <b>验收</b>
+              </li>
+              <li>
+                <span class="m03-stack__num">04</span>
+                <div class="m03-stack__body">
+                  <strong>存储技术</strong>
+                  <em>七类数据库技术按数据形态选型</em>
+                </div>
+                <b>选型</b>
+              </li>
+              <li>
+                <span class="m03-stack__num">03</span>
+                <div class="m03-stack__body">
+                  <strong>数据</strong>
+                  <em>26 种文件格式、载体设备与产品软件</em>
+                </div>
+                <b>承载</b>
+              </li>
+              <li>
+                <span class="m03-stack__num">02</span>
+                <div class="m03-stack__body">
+                  <strong>映射</strong>
+                  <em>一对一 · 一对多 · 多对多，双向可追溯</em>
+                </div>
+                <b>交错</b>
+              </li>
+              <li>
+                <span class="m03-stack__num">01</span>
+                <div class="m03-stack__body">
+                  <strong>信息</strong>
+                  <em>预置信息资源库与本体库中的信息对象</em>
+                </div>
+                <b>语义</b>
+              </li>
+            </ol>
+            <p class="m03-stack__note">
+              越往下越接近物理存储，越往上越接近业务语义；逻辑化存储的价值在于让两层始终对得上。
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           两类成果
+           ================================================================= -->
+      <section data-collapse class="m03-section" id="outputs" aria-labelledby="m03-outputs-title">
+        <header class="m03-section__head reveal">
+          <div>
+            <p class="eyebrow"><span class="eyebrow__line"></span>02 · DELIVERABLES</p>
+            <h2 class="m03-section__title" id="m03-outputs-title">两类成果：一张映射表，一份技术要求</h2>
+            <p class="m03-section__desc">
+              映射表回答「什么信息由什么数据承载」，技术要求回答「用什么技术承载、至少达到什么参数」。
+              两者合起来，才是逻辑化存储完整的交付物。
+            </p>
+          </div>
+        </header>
+
+        <div class="m03-outputs">
+          <article class="panel m03-output m03-output--map reveal">
+            <header class="m03-output__head">
+              <span class="m03-output__index">成果 01</span>
+              <div>
+                <h3>信息数据交错映射关系表</h3>
+                <p>信息分类、数据分类，以及两者之间一对一、一对多、多对多的承载关系。</p>
+              </div>
+              <span class="pill pill--sm">1:1 · 1:N · N:N</span>
+            </header>
+            <div class="m03-table-wrap">
+              <table class="m03-table m03-table--compact">
+                <thead>
+                  <tr><th>信息项</th><th>数据</th><th>格式</th><th>关系</th><th>分级</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>冷藏车温度</td><td>车载温度时序表</td><td><code>.sql</code></td><td><span class="m03-rel m03-rel--n">1:N</span></td><td>核心</td></tr>
+                  <tr><td>保温箱温度</td><td>保温箱温度日志</td><td><code>.log</code></td><td><span class="m03-rel m03-rel--one">1:1</span></td><td>核心</td></tr>
+                  <tr><td>温度风险预警</td><td>车载温度时序表</td><td><code>.sql</code></td><td><span class="m03-rel m03-rel--nn">N:N</span></td><td>核心</td></tr>
+                  <tr><td>批次清单</td><td>批次清单文件</td><td><code>.csv</code></td><td><span class="m03-rel m03-rel--one">1:1</span></td><td>重要</td></tr>
+                  <tr><td>产品合规资料</td><td>产品资料电子书</td><td><code>.lrx</code></td><td><span class="m03-rel m03-rel--one">1:1</span></td><td>一般</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="m03-output__foot">
+              数据分类参考公开的「文件类型查询数据库」：文本、图书、数据等 26 种格式、54812 条记录。
+              例如扩展名 <code>.LRX</code> 对应索尼便携式阅读器与 <em>Sony Reader Library</em>。
+            </p>
+          </article>
+
+          <article class="panel m03-output m03-output--req reveal">
+            <header class="m03-output__head">
+              <span class="m03-output__index">成果 02</span>
+              <div>
+                <h3>数据存储技术要求</h3>
+                <p>根据映射关系与数据形态选择存储技术，再提出可验收的最低参数。</p>
+              </div>
+              <span class="pill pill--sm">4 个维度</span>
+            </header>
+            <div class="m03-req-mini">
+              <div class="m03-req-dim">
+                <strong>运维成本</strong>
+                <span>部署形态、年度成本、扩容方式</span>
+              </div>
+              <div class="m03-req-dim">
+                <strong>稳定性</strong>
+                <span>可用性、副本切换、断链续传</span>
+              </div>
+              <div class="m03-req-dim">
+                <strong>性能</strong>
+                <span>写入吞吐、查询延迟、压缩比、保留期</span>
+              </div>
+              <div class="m03-req-dim">
+                <strong>安全</strong>
+                <span>加密、访问控制、备份恢复</span>
+              </div>
+            </div>
+            <div class="m03-req-sample">
+              <div><span>写入吞吐</span><b>≥ 3000 点/秒</b></div>
+              <div><span>查询延迟</span><b>单批 ≤ 5 秒 · P95 ≤ 2 秒</b></div>
+              <div><span>数据保留期</span><b>≥ 3 年，超期转冷存储</b></div>
+            </div>
+            <p class="m03-output__foot">
+              只有根据数据库技术提出具体技术参数，才能有效识别和研判数据存储实现的可行性；
+              这也是知识产品实现的重要基础，是贯穿任务全过程的数字化支撑。
+            </p>
+          </article>
+        </div>
+
+        <div class="m03-relations reveal" aria-label="三种映射关系">
+          <article class="m03-relation m03-relation--one">
+            <span class="m03-relation__mark">1:1</span>
+            <div>
+              <h4>一对一</h4>
+              <p>一条箱内温度读数对应一行 <code>.log</code> 日志，停电后按时间戳补齐。</p>
+            </div>
+          </article>
+          <article class="m03-relation m03-relation--n">
+            <span class="m03-relation__mark">1:N</span>
+            <div>
+              <h4>一对多</h4>
+              <p>一个运输批次对应多条多点位温度序列，按批次号聚合回溯。</p>
+            </div>
+          </article>
+          <article class="m03-relation m03-relation--nn">
+            <span class="m03-relation__mark">N:N</span>
+            <div>
+              <h4>多对多</h4>
+              <p>多类环境信息与多种格式数据相互关联，同一预警可被多条序列触发。</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           七类存储技术
+           ================================================================= -->
+      <section data-collapse class="m03-section" id="engines" aria-labelledby="m03-engines-title">
+        <header class="m03-section__head reveal">
+          <div>
+            <p class="eyebrow"><span class="eyebrow__line"></span>03 · STORAGE ENGINES</p>
+            <h2 class="m03-section__title" id="m03-engines-title">七类存储技术，先分类再选型</h2>
+            <p class="m03-section__desc">
+              常见的数据存储技术也就是数据库技术可分为七类。选型不是比谁更新，而是看数据形态、
+              写入节奏、查询方式与运维能力是否匹配。
+            </p>
+          </div>
+          <span class="pill">7 类 · 30+ 代表产品</span>
+        </header>
+
+        <div class="m03-engines">
+          <article class="panel m03-engine reveal" style="--engine-accent:#22d3ee">
+            <header class="m03-engine__head">
+              <span class="m03-engine__num">01</span>
+              <span class="m03-engine__tag">RELATIONAL</span>
+            </header>
+            <h3>关系数据库</h3>
+            <p>采用关系模型组织数据，事务与约束能力强，适合主数据、台账与映射关系表。</p>
+            <ul class="m03-engine__products">
+              <li>Oracle</li><li>DB2</li><li>MySQL</li><li>SQL Server</li><li>Access</li>
+            </ul>
+            <p class="m03-engine__fit"><span class="dot dot--cyan"></span>适配：结构化、强一致、需要 SQL 关联的数据</p>
+          </article>
+
+          <article class="panel m03-engine reveal" style="--engine-accent:#67e8f9">
+            <header class="m03-engine__head">
+              <span class="m03-engine__num">02</span>
+              <span class="m03-engine__tag">KEY-VALUE</span>
+            </header>
+            <h3>键值存储数据库</h3>
+            <p>用简单的键值方法存储数据，读写延迟低，适合缓存、会话与实时状态。</p>
+            <ul class="m03-engine__products">
+              <li>Redis</li><li>ROMA</li><li>Memcached</li>
+            </ul>
+            <p class="m03-engine__fit"><span class="dot dot--cyan"></span>适配：最新温度值、预警状态、设备在线状态</p>
+          </article>
+
+          <article class="panel m03-engine reveal" style="--engine-accent:#2dd4bf">
+            <header class="m03-engine__head">
+              <span class="m03-engine__num">03</span>
+              <span class="m03-engine__tag">DOCUMENT</span>
+            </header>
+            <h3>面向文档的数据库</h3>
+            <p>可存放并获取文档，支持 XML、JSON、BSON 等格式，字段演进灵活。</p>
+            <ul class="m03-engine__products">
+              <li>MongoDB</li><li>CouchDB</li>
+            </ul>
+            <p class="m03-engine__fit"><span class="dot dot--teal"></span>适配：设备上报报文、半结构化抽检记录</p>
+          </article>
+
+          <article class="panel m03-engine reveal" style="--engine-accent:#34d399">
+            <header class="m03-engine__head">
+              <span class="m03-engine__num">04</span>
+              <span class="m03-engine__tag">TIME-SERIES</span>
+            </header>
+            <h3>时序数据库</h3>
+            <p>主要处理带时间标签的数据，按时间分区、压缩与连续聚合，写入吞吐高。</p>
+            <ul class="m03-engine__products">
+              <li>TimescaleDB</li><li>KairosDB</li><li>CrateDB</li><li>InfluxDB</li><li>Kudu</li>
+            </ul>
+            <p class="m03-engine__fit"><span class="dot dot--green"></span>适配：温湿度连续监测、冷链全过程曲线</p>
+          </article>
+
+          <article class="panel m03-engine reveal" style="--engine-accent:#a78bfa">
+            <header class="m03-engine__head">
+              <span class="m03-engine__num">05</span>
+              <span class="m03-engine__tag">GRAPH</span>
+            </header>
+            <h3>图形数据库</h3>
+            <p>存储图形关系的数据库，善于多跳关联与路径推理，和本体结构天然契合。</p>
+            <ul class="m03-engine__products">
+              <li>GDB</li><li>Neo4j</li><li>FlockDB</li><li>AllegroGraph</li><li>GraphDB</li>
+            </ul>
+            <p class="m03-engine__fit"><span class="dot dot--violet"></span>适配：本体库、交错映射关系与关联推理</p>
+          </article>
+
+          <article class="panel m03-engine reveal" style="--engine-accent:#fbbf24">
+            <header class="m03-engine__head">
+              <span class="m03-engine__num">06</span>
+              <span class="m03-engine__tag">SPATIAL</span>
+            </header>
+            <h3>空间数据库</h3>
+            <p>某区域内关于一定空间要素特征的数据集合，是 GIS 在物理介质上的空间数据总和。</p>
+            <ul class="m03-engine__products">
+              <li>ArcGIS</li><li>PostGIS</li>
+            </ul>
+            <p class="m03-engine__fit"><span class="dot dot--gold"></span>适配：产地、冷库位置与冷链运输路径</p>
+          </article>
+
+          <article class="panel m03-engine reveal" style="--engine-accent:#60a5fa">
+            <header class="m03-engine__head">
+              <span class="m03-engine__num">07</span>
+              <span class="m03-engine__tag">FILE SYSTEM</span>
+            </header>
+            <h3>分布式文件系统</h3>
+            <p>文件系统管理的物理存储资源通过计算机网络与节点相连，适合大文件与长期归档。</p>
+            <ul class="m03-engine__products">
+              <li>GFS</li><li>HDFS</li><li>Lustre</li><li>Ceph</li><li>GridFS</li>
+            </ul>
+            <p class="m03-engine__fit"><span class="dot dot--blue"></span>适配：原始日志、曲线截图、签收单归档</p>
+          </article>
+
+          <article class="panel m03-engine m03-engine--rule reveal">
+            <header class="m03-engine__head">
+              <span class="m03-engine__num">RULE</span>
+              <span class="m03-engine__tag">HOW TO CHOOSE</span>
+            </header>
+            <h3>选型三步法</h3>
+            <ol class="m03-engine__rules">
+              <li><b>01</b>先看数据形态：时间序列、文档、图谱还是大文件。</li>
+              <li><b>02</b>再看访问模式：高频写入、低延迟点查还是批量回溯。</li>
+              <li><b>03</b>最后看运维：团队熟悉度、既有基础设施与成本边界。</li>
+            </ol>
+            <p class="m03-engine__fit"><span class="dot dot--teal"></span>七类技术可以组合使用，不必一次只选一种</p>
+          </article>
+        </div>
+
+        <div class="panel m03-format-note reveal">
+          <div class="m03-format-note__main">
+            <p class="eyebrow">DATA CLASSIFICATION</p>
+            <h3>数据分类从「文件类型」开始</h3>
+            <p>
+              参考「文件类型查询数据库」的分类标准，可以把数据分为文本文件格式、图书文件格式、
+              数据文件格式等 26 种格式，共 54812 条数据；每一类都记录所涉及的产品或设备，
+              让「格式—产品—设备」三者可以互相追溯。
+            </p>
+          </div>
+          <dl class="m03-format-note__stats">
+            <div><dt>格式</dt><dd>26 <span>种</span></dd></div>
+            <div><dt>记录</dt><dd>54812 <span>条</span></dd></div>
+            <div><dt>示例</dt><dd><code>.LRX</code></dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           实施流程
+           ================================================================= -->
+      <section data-collapse class="m03-section" id="flow" aria-labelledby="m03-flow-title">
+        <header class="m03-section__head reveal">
+          <div>
+            <p class="eyebrow"><span class="eyebrow__line"></span>04 · PROCESS</p>
+            <h2 class="m03-section__title" id="m03-flow-title">两个环节，四个步骤</h2>
+            <p class="m03-section__desc">
+              环节一设计数据信息映射关系，包含信息分类与数据分类两个小步骤；
+              环节二提出数据存储性能要求，包含提出存储技术与最低参数要求两个步骤。
+            </p>
+          </div>
+        </header>
+
+        <div class="m03-flow">
+          <article class="panel m03-stage reveal">
+            <header class="m03-stage__head">
+              <span class="m03-stage__badge">环节一</span>
+              <div>
+                <h3>设计数据信息映射关系</h3>
+                <p>梳理任务中需要存储的信息及其对应的数据格式。</p>
+              </div>
+              <span class="m03-stage__en">MAP RELATIONS</span>
+            </header>
+            <ol class="m03-stage__steps">
+              <li>
+                <span class="m03-stage__step">STEP 01</span>
+                <h4>信息分类</h4>
+                <p>按任务范式把需要保存的信息分为若干层级类目，明确产生频率与责任人。</p>
+                <em>小步产出：信息分类表</em>
+              </li>
+              <li>
+                <span class="m03-stage__step">STEP 02</span>
+                <h4>数据分类</h4>
+                <p>把承载信息的数据按文件格式、载体设备与产品软件归类，明确扩展名。</p>
+                <em>小步产出：数据分类表 + 交错映射关系</em>
+              </li>
+            </ol>
+            <footer class="m03-stage__foot">
+              <span class="dot dot--teal"></span>成果：信息数据交错映射关系表
+            </footer>
+          </article>
+
+          <div class="m03-flow__link" aria-hidden="true">
+            <span></span>
+            <b>映射表</b>
+            <em>→</em>
+          </div>
+
+          <article class="panel m03-stage reveal">
+            <header class="m03-stage__head">
+              <span class="m03-stage__badge m03-stage__badge--gold">环节二</span>
+              <div>
+                <h3>提出数据存储性能要求</h3>
+                <p>根据映射关系与现有存储设备，明确可实现、可验收的技术参数。</p>
+              </div>
+              <span class="m03-stage__en">SPECIFY STORAGE</span>
+            </header>
+            <ol class="m03-stage__steps">
+              <li>
+                <span class="m03-stage__step">STEP 03</span>
+                <h4>提出存储技术</h4>
+                <p>按数据形态在七类数据库技术中选型，给出候选、推荐与取舍理由。</p>
+                <em>小步产出：技术选型建议</em>
+              </li>
+              <li>
+                <span class="m03-stage__step">STEP 04</span>
+                <h4>最低参数要求</h4>
+                <p>从运维成本、稳定性、性能、安全四个维度写出最低值与目标值。</p>
+                <em>小步产出：数据存储技术要求</em>
+              </li>
+            </ol>
+            <footer class="m03-stage__foot">
+              <span class="dot dot--gold"></span>成果：数据存储技术要求
+            </footer>
+          </article>
+        </div>
+
+        <p class="m03-flow__note">
+          未来任务运行中产生的新数据，也要按这里预设的逻辑结构存储：
+          先归类到信息，再找到数据格式，最后落到已验证的存储技术参数上。
+        </p>
+      </section>
+
+      <!-- =================================================================
+           实例：鲜虫草温湿度监管
+           ================================================================= -->
+      <section data-collapse class="m03-section" id="case" aria-labelledby="m03-case-title">
+        <header class="m03-section__head reveal">
+          <div>
+            <p class="eyebrow"><span class="eyebrow__line"></span>05 · CASE</p>
+            <h2 class="m03-section__title" id="m03-case-title">实例：鲜冬虫夏草的温湿度监管</h2>
+            <p class="m03-section__desc">
+              温度是影响冬虫夏草质量与新鲜程度的重要因素，鲜虫草的保存温度是零下 3 度到零下 10 度。
+              任务要覆盖跑山人从牧民手中收购、冷链运输，直到直营商交付消费者的全过程。
+            </p>
+          </div>
+          <span class="pill pill--amber"><b>-3℃ ~ -10℃</b><span>保存区间</span></span>
+        </header>
+
+        <div class="panel m03-case reveal">
+          <div class="m03-case__tabs" role="tablist" aria-label="鲜虫草实例视图">
+            <button class="m03-case__tab is-active" type="button" role="tab" aria-selected="true" data-case-tab="info">信息分类</button>
+            <button class="m03-case__tab" type="button" role="tab" aria-selected="false" data-case-tab="data">数据分类</button>
+            <button class="m03-case__tab" type="button" role="tab" aria-selected="false" data-case-tab="map">交错映射关系</button>
+            <button class="m03-case__tab" type="button" role="tab" aria-selected="false" data-case-tab="req">存储技术要求</button>
+          </div>
+
+          <!-- 信息分类 -->
+          <div class="m03-case__panel" data-case-panel="info">
+            <div class="m03-info-grid">
+              <article class="m03-info-col">
+                <header>
+                  <span class="m03-info-col__lv">L1 · 冷链环境信息</span>
+                  <h3>温度与湿度</h3>
+                </header>
+                <div class="m03-info-group">
+                  <h4>温度信息</h4>
+                  <ul>
+                    <li><strong>保温箱温度</strong><span>每 5 分钟</span></li>
+                    <li><strong>冷库温度</strong><span>每 1 分钟</span></li>
+                    <li><strong>冷藏车温度</strong><span>每 30 秒</span></li>
+                  </ul>
+                </div>
+                <div class="m03-info-group">
+                  <h4>湿度信息</h4>
+                  <ul>
+                    <li><strong>冷库相对湿度</strong><span>每 1 分钟</span></li>
+                    <li><strong>箱内露点</strong><span>每 5 分钟</span></li>
+                  </ul>
+                </div>
+              </article>
+
+              <article class="m03-info-col">
+                <header>
+                  <span class="m03-info-col__lv">L1 · 对象与批次信息</span>
+                  <h3>虫草批次</h3>
+                </header>
+                <div class="m03-info-group">
+                  <h4>批次信息</h4>
+                  <ul>
+                    <li><strong>批次号</strong><span>贯穿全流程</span></li>
+                    <li><strong>产地与采集日期</strong><span>每批</span></li>
+                    <li><strong>重量与等级</strong><span>每批</span></li>
+                    <li><strong>包装与规格</strong><span>每批</span></li>
+                  </ul>
+                </div>
+                <p class="m03-info-tip">批次号是时序数据的分区键，也是映射关系表的主线。</p>
+              </article>
+
+              <article class="m03-info-col">
+                <header>
+                  <span class="m03-info-col__lv">L1 · 过程与主体信息</span>
+                  <h3>流转主体</h3>
+                </header>
+                <div class="m03-info-group">
+                  <h4>主体与作业</h4>
+                  <ul>
+                    <li><strong>跑山人</strong><span>每批</span></li>
+                    <li><strong>冷库管理员</strong><span>每次作业</span></li>
+                    <li><strong>直营商与消费者</strong><span>每单</span></li>
+                  </ul>
+                </div>
+                <p class="m03-info-tip">主体信息决定权限与责任边界，必须与批次、单据关联。</p>
+              </article>
+
+              <article class="m03-info-col m03-info-col--risk">
+                <header>
+                  <span class="m03-info-col__lv">L1 · 风险与预警信息</span>
+                  <h3>温度风险预警</h3>
+                </header>
+                <div class="m03-info-group">
+                  <h4>预警与处置</h4>
+                  <ul>
+                    <li><strong>超温预警</strong><span>每次事件</span></li>
+                    <li><strong>断链预警</strong><span>每次事件</span></li>
+                    <li><strong>预警处置记录</strong><span>每次事件</span></li>
+                  </ul>
+                </div>
+                <p class="m03-info-tip">预警是任务交付物，必须能回溯到原始温度点位。</p>
+              </article>
+            </div>
+            <p class="m03-case__note">
+              信息分类聚焦来源于不同生产数据渠道的温度信息，如保温箱、冷库、冷藏车的温度信息；
+              共 4 个一级类、5 个二级类目、15 个信息项。
+            </p>
+          </div>
+
+          <!-- 数据分类 -->
+          <div class="m03-case__panel" data-case-panel="data" hidden>
+            <div class="m03-table-wrap">
+              <table class="m03-table">
+                <thead>
+                  <tr><th>数据名称</th><th>格式</th><th>分类</th><th>载体</th><th>设备 / 软件</th><th>说明</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>保温箱温度日志</strong></td><td><code>.log</code></td><td>文本文件格式</td><td>文本文件</td><td>便携式温度记录仪</td><td>每 5 分钟追加一行，断电后按时间戳续写</td></tr>
+                  <tr><td><strong>车载温度时序表</strong></td><td><code>.sql</code></td><td>数据文件格式</td><td>时序数据表</td><td>车载网关 / TimescaleDB</td><td>按批次与时间分区，承载多点位温度点</td></tr>
+                  <tr><td><strong>冷库环境报文</strong></td><td><code>.json</code></td><td>数据文件格式</td><td>设备报文</td><td>冷库网关 / MQTT Broker</td><td>温湿度一体上报，含设备编号与信号强度</td></tr>
+                  <tr><td><strong>批次清单</strong></td><td><code>.csv</code></td><td>数据文件格式</td><td>清单文件</td><td>直营商 PDA</td><td>收购与交接时导出，供入库校验与对账</td></tr>
+                  <tr><td><strong>电子签收单</strong></td><td><code>.pdf</code></td><td>文档文件格式</td><td>电子单据</td><td>电子签章系统</td><td>消费者签收凭证，与批次号绑定</td></tr>
+                  <tr><td><strong>温湿度曲线截图</strong></td><td><code>.png</code></td><td>图像文件格式</td><td>图像文件</td><td>监管平台图表导出</td><td>监管抽查与预警复盘的可视化证据</td></tr>
+                  <tr><td><strong>产品资料电子书</strong></td><td><code>.lrx</code></td><td>图书文件格式</td><td>电子书</td><td>索尼便携式阅读器 / Sony Reader Library</td><td>对应文件类型查询数据库中的 .LRX 记录</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="m03-case__note">
+              温度的测量一般由温度传感器将电流信号转为数字信号，这种数字信号可以被文本文件格式、
+              数据文件格式等多种数据承载，例如 <code>.log</code> 与 <code>.sql</code>。
+            </p>
+          </div>
+
+          <!-- 映射关系 -->
+          <div class="m03-case__panel" data-case-panel="map" hidden>
+            <div class="m03-map-tools">
+              <div class="m03-map-filters" role="group" aria-label="按映射关系筛选">
+                <button class="m03-map-filter is-active" type="button" data-map-filter="all">全部 10</button>
+                <button class="m03-map-filter" type="button" data-map-filter="1:1">一对一</button>
+                <button class="m03-map-filter" type="button" data-map-filter="1:N">一对多</button>
+                <button class="m03-map-filter" type="button" data-map-filter="N:N">多对多</button>
+              </div>
+              <span class="m03-map-tools__hint">筛选只影响下方映射表</span>
+            </div>
+            <div class="m03-table-wrap">
+              <table class="m03-table m03-table--map" data-map-table>
+                <thead>
+                  <tr><th>信息项</th><th>信息分类</th><th>数据</th><th>格式</th><th>关系</th><th>频率</th><th>分级</th><th>载体设备</th></tr>
+                </thead>
+                <tbody>
+                  <tr data-relation="1:1"><td><strong>保温箱温度</strong></td><td>冷链环境 / 温度</td><td>保温箱温度日志</td><td><code>.log</code></td><td><span class="m03-rel m03-rel--one">1:1</span></td><td>每 5 分钟</td><td><span class="m03-grade m03-grade--core">核心</span></td><td>便携式温度记录仪</td></tr>
+                  <tr data-relation="1:N"><td><strong>冷藏车温度</strong></td><td>冷链环境 / 温度</td><td>车载温度时序表</td><td><code>.sql</code></td><td><span class="m03-rel m03-rel--n">1:N</span></td><td>每 30 秒</td><td><span class="m03-grade m03-grade--core">核心</span></td><td>冷藏车车载网关</td></tr>
+                  <tr data-relation="1:N"><td><strong>冷库温度</strong></td><td>冷链环境 / 温度</td><td>冷库环境报文</td><td><code>.json</code></td><td><span class="m03-rel m03-rel--n">1:N</span></td><td>每 1 分钟</td><td><span class="m03-grade m03-grade--core">核心</span></td><td>冷库网关</td></tr>
+                  <tr data-relation="1:N"><td><strong>冷库相对湿度</strong></td><td>冷链环境 / 湿度</td><td>冷库环境报文</td><td><code>.json</code></td><td><span class="m03-rel m03-rel--n">1:N</span></td><td>每 1 分钟</td><td><span class="m03-grade m03-grade--key">重要</span></td><td>冷库网关</td></tr>
+                  <tr data-relation="1:N"><td><strong>批次号</strong></td><td>对象与批次 / 批次</td><td>车载温度时序表</td><td><code>.sql</code></td><td><span class="m03-rel m03-rel--n">1:N</span></td><td>每批</td><td><span class="m03-grade m03-grade--core">核心</span></td><td>产地冷库管理系统</td></tr>
+                  <tr data-relation="1:1"><td><strong>批次清单</strong></td><td>对象与批次 / 批次</td><td>批次清单文件</td><td><code>.csv</code></td><td><span class="m03-rel m03-rel--one">1:1</span></td><td>每批</td><td><span class="m03-grade m03-grade--key">重要</span></td><td>直营商 PDA</td></tr>
+                  <tr data-relation="1:N"><td><strong>流转主体与签收</strong></td><td>过程与主体 / 主体</td><td>电子签收单</td><td><code>.pdf</code></td><td><span class="m03-rel m03-rel--n">1:N</span></td><td>每单</td><td><span class="m03-grade m03-grade--normal">一般</span></td><td>电子签章系统</td></tr>
+                  <tr data-relation="N:N"><td><strong>温度风险预警</strong></td><td>风险与预警 / 预警</td><td>车载温度时序表</td><td><code>.sql</code></td><td><span class="m03-rel m03-rel--nn">N:N</span></td><td>每次事件</td><td><span class="m03-grade m03-grade--core">核心</span></td><td>监管平台规则引擎</td></tr>
+                  <tr data-relation="N:N"><td><strong>温湿度曲线截图</strong></td><td>风险与预警 / 预警</td><td>温湿度曲线截图</td><td><code>.png</code></td><td><span class="m03-rel m03-rel--nn">N:N</span></td><td>每次复盘</td><td><span class="m03-grade m03-grade--normal">一般</span></td><td>监管平台</td></tr>
+                  <tr data-relation="1:1"><td><strong>产品合规资料</strong></td><td>过程与主体 / 主体</td><td>产品资料电子书</td><td><code>.lrx</code></td><td><span class="m03-rel m03-rel--one">1:1</span></td><td>每版本</td><td><span class="m03-grade m03-grade--normal">一般</span></td><td>索尼便携式阅读器</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="m03-case__note">
+              数据作为信息的载体，没有对应的数据，就无法将事实信息和知识进行表达、传递和记录。
+              在具体任务中建立数据与信息的交错映射关系，也就建立了信息与产品和设备等客体的关系。
+            </p>
+          </div>
+
+          <!-- 存储技术要求 -->
+          <div class="m03-case__panel" data-case-panel="req" hidden>
+            <div class="m03-tech-pick">
+              <div class="m03-tech-pick__main">
+                <p class="eyebrow">RECOMMENDED</p>
+                <h3>TimescaleDB · 时序数据库</h3>
+                <p>
+                  温度数据类型较多，时序数据库适合存储运输过程中实时产生的温度数据。
+                  TimescaleDB 是目前市面上唯一的开源且完全支持 SQL 的时序数据库，
+                  它在 PostgreSQL 数据库的基础上进行开发，本质上是一个 PostgreSQL 插件。
+                </p>
+              </div>
+              <div class="m03-tech-pick__score">
+                <strong>94</strong>
+                <span>适配分</span>
+              </div>
+            </div>
+            <div class="m03-req-grid">
+              <article class="m03-req-card">
+                <header><span class="dot dot--cyan"></span><h4>运维成本</h4></header>
+                <ul>
+                  <li><strong>部署形态</strong><span>单节点 + 1 备节点 → 3 节点集群</span></li>
+                  <li><strong>年度运维成本</strong><span>≤ 20 万元 → ≤ 15 万元</span></li>
+                </ul>
+              </article>
+              <article class="m03-req-card">
+                <header><span class="dot dot--teal"></span><h4>稳定性</h4></header>
+                <ul>
+                  <li><strong>服务可用性</strong><span>≥ 99.9% → ≥ 99.95%</span></li>
+                  <li><strong>副本与切换</strong><span>≥ 1 副本 / 60 秒 → 2 副本 / 30 秒</span></li>
+                  <li><strong>断链续传</strong><span>离线 72 小时不丢点 → 本地缓存 7 天</span></li>
+                </ul>
+              </article>
+              <article class="m03-req-card">
+                <header><span class="dot dot--green"></span><h4>性能</h4></header>
+                <ul>
+                  <li><strong>写入吞吐</strong><span>≥ 3000 点/秒 → ≥ 5000 点/秒</span></li>
+                  <li><strong>查询延迟</strong><span>单批 ≤ 5 秒 → P95 ≤ 2 秒</span></li>
+                  <li><strong>压缩比</strong><span>≥ 3:1 → ≥ 8:1</span></li>
+                  <li><strong>数据保留期</strong><span>≥ 1 年 → ≥ 3 年</span></li>
+                </ul>
+              </article>
+              <article class="m03-req-card">
+                <header><span class="dot dot--gold"></span><h4>安全</h4></header>
+                <ul>
+                  <li><strong>加密</strong><span>TLS 1.2 + 静态加密 → TLS 1.3 + 国密可选</span></li>
+                  <li><strong>访问控制</strong><span>角色权限 + 审计 → RBAC + 180 天留存</span></li>
+                  <li><strong>备份恢复</strong><span>每日全量 → 全量 + 15 分钟增量</span></li>
+                </ul>
+              </article>
+            </div>
+            <p class="m03-case__note">
+              可根据虫草运输过程中温度数据存储任务需求，在 TimescaleDB 数据库的选型过程中，
+              提出关于运维成本、稳定性、性能、安全等方面的技术要求。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           工作台
+           ================================================================= -->
+      <section class="m03-section m03-workbench" id="workbench" aria-labelledby="m03-workbench-title">
+        <header class="m03-section__head reveal">
+          <div>
+            <p class="eyebrow"><span class="eyebrow__line"></span>06 · WORKBENCH</p>
+            <h2 class="m03-section__title" id="m03-workbench-title">工作台 · 大模型辅助的一次完整映射</h2>
+            <p class="m03-section__desc">
+              按两个环节、四个步骤驱动一次逻辑化存储：信息分类 → 数据分类与映射 → 存储技术选型 → 最低参数与可行性。
+              每一步都可以人工复核、修改后再进入下一步，最终得到映射关系表与存储技术要求。
+            </p>
+          </div>
+          <div class="m03-modelbar" data-modelbar>
+            <span class="m03-modelbar__dot" data-llm-dot></span>
+            <div class="m03-modelbar__text">
+              <strong data-llm-name>检测大模型配置…</strong>
+              <span data-llm-detail>支持任意 OpenAI 兼容接口</span>
+            </div>
+            <button class="btn btn--ghost m03-modelbar__btn" type="button" data-open-config>配置</button>
+          </div>
+        </header>
+
+        <div class="panel m03-wb reveal">
+          <ol class="m03-stepper" data-stepper aria-label="逻辑化存储环节">
+            <li>
+              <button class="m03-stepper__btn is-active" type="button" data-step-to="1" aria-current="step">
+                <span class="m03-stepper__num">01</span>
+                <span class="m03-stepper__group">环节一</span>
+                <span class="m03-stepper__label">信息分类</span>
+                <span class="m03-stepper__state" data-step-state="1">待生成</span>
+              </button>
+            </li>
+            <li>
+              <button class="m03-stepper__btn" type="button" data-step-to="2">
+                <span class="m03-stepper__num">02</span>
+                <span class="m03-stepper__group">环节一</span>
+                <span class="m03-stepper__label">数据分类与映射</span>
+                <span class="m03-stepper__state" data-step-state="2">待生成</span>
+              </button>
+            </li>
+            <li>
+              <button class="m03-stepper__btn" type="button" data-step-to="3">
+                <span class="m03-stepper__num">03</span>
+                <span class="m03-stepper__group">环节二</span>
+                <span class="m03-stepper__label">存储技术选型</span>
+                <span class="m03-stepper__state" data-step-state="3">待生成</span>
+              </button>
+            </li>
+            <li>
+              <button class="m03-stepper__btn" type="button" data-step-to="4">
+                <span class="m03-stepper__num">04</span>
+                <span class="m03-stepper__group">环节二</span>
+                <span class="m03-stepper__label">最低参数与可行性</span>
+                <span class="m03-stepper__state" data-step-state="4">待生成</span>
+              </button>
+            </li>
+          </ol>
+
+          <div class="m03-wb__body">
+            <div class="m03-wb__form">
+              <div class="m03-form-panel" data-form-step="1">
+                <div class="m03-form-panel__head">
+                  <p class="eyebrow">STEP 01 · 环节一</p>
+                  <h3>信息分类</h3>
+                  <p>按任务范式梳理需要长期保存的信息，输出分级信息类目与产生频率。</p>
+                </div>
+                <div class="m03-form-row">
+                  <label class="m03-field">
+                    <span>领域</span>
+                    <input type="text" data-input="domain" value="中药材冷链" autocomplete="off">
+                  </label>
+                  <label class="m03-field">
+                    <span>任务范式</span>
+                    <input type="text" data-input="task" value="鲜冬虫夏草温湿度监管与温度风险预警" autocomplete="off">
+                  </label>
+                </div>
+                <label class="m03-field">
+                  <span>任务场景</span>
+                  <textarea rows="3" data-input="scenario">跑山人从牧民手中收购鲜虫草，经产地冷库、冷链干线、城市冷库，由直营商交付消费者。</textarea>
+                </label>
+                <label class="m03-field">
+                  <span>信息渠道线索</span>
+                  <textarea rows="3" data-input="channels">保温箱温度记录仪、冷库温湿度传感器、冷藏车车载网关、直营商电子签收单。</textarea>
+                </label>
+                <div class="m03-form-row">
+                  <label class="m03-field">
+                    <span>分类粒度</span>
+                    <select data-input="granularity">
+                      <option value="精简">精简 · 3–4 类</option>
+                      <option value="标准" selected>标准 · 4–6 类</option>
+                      <option value="详尽">详尽 · 6–8 类</option>
+                    </select>
+                  </label>
+                  <div class="m03-field m03-field--action">
+                    <span>快速开始</span>
+                    <button class="btn btn--ghost" type="button" data-sample-brief>载入鲜虫草示例任务</button>
+                  </div>
+                </div>
+                <button class="btn btn--primary m03-run" type="button" data-run="1">
+                  <span>生成信息分类</span>
+                </button>
+                <p class="m03-form-panel__hint">信息分类要能回答：这条信息为什么必须保存、多久产生一次、由谁负责。</p>
+              </div>
+
+              <div class="m03-form-panel" data-form-step="2" hidden>
+                <div class="m03-form-panel__head">
+                  <p class="eyebrow">STEP 02 · 环节一</p>
+                  <h3>数据分类与映射</h3>
+                  <p>为每类信息找到承载数据与载体设备，并标注一对一、一对多或多对多关系。</p>
+                </div>
+                <label class="m03-field">
+                  <span>数据格式线索</span>
+                  <textarea rows="3" data-input="data_hints">温度传感器 .log 日志、车载时序数据 .sql、批次清单 .csv、设备上报 .json、电子签收单 .pdf。</textarea>
+                </label>
+                <label class="m03-field">
+                  <span>载体与设备线索</span>
+                  <textarea rows="2" data-input="carrier_hints">便携式温度记录仪、冷库网关、冷藏车车载终端、直营商 PDA、索尼便携式阅读器。</textarea>
+                </label>
+                <label class="m03-field">
+                  <span>映射重点</span>
+                  <select data-input="relation_focus">
+                    <option value="三种关系都要覆盖" selected>三种关系都要覆盖</option>
+                    <option value="以一对多为主">以一对多为主</option>
+                    <option value="以一对一为主">以一对一为主</option>
+                    <option value="以多对多为主">以多对多为主</option>
+                  </select>
+                </label>
+                <div class="m03-form-note">
+                  <span class="dot dot--teal"></span>
+                  映射关系基于上一步的信息分类生成；没有对应的数据，信息就无法被存储和表达。
+                </div>
+                <button class="btn btn--primary m03-run" type="button" data-run="2">
+                  <span>生成数据分类与映射表</span>
+                </button>
+                <p class="m03-form-panel__hint">数据名称要与格式表对应，每条映射都要能回答由什么设备产生。</p>
+              </div>
+
+              <div class="m03-form-panel" data-form-step="3" hidden>
+                <div class="m03-form-panel__head">
+                  <p class="eyebrow">STEP 03 · 环节二</p>
+                  <h3>存储技术选型</h3>
+                  <p>根据映射关系、数据量级与查询模式，在七类数据库技术中给出候选与推荐。</p>
+                </div>
+                <div class="m03-form-row">
+                  <label class="m03-field">
+                    <span>数据量级</span>
+                    <input type="text" data-input="volume" value="单批约 20 万条温度点，全年约 8 亿条" autocomplete="off">
+                  </label>
+                  <label class="m03-field">
+                    <span>写入频率</span>
+                    <input type="text" data-input="write_rate" value="峰值 5000 点/秒" autocomplete="off">
+                  </label>
+                </div>
+                <div class="m03-form-row">
+                  <label class="m03-field">
+                    <span>查询模式</span>
+                    <input type="text" data-input="query_mode" value="按批次与时间窗回溯，超温事件即席查询" autocomplete="off">
+                  </label>
+                  <label class="m03-field">
+                    <span>部署环境</span>
+                    <input type="text" data-input="deploy" value="本地数据中心容器化部署" autocomplete="off">
+                  </label>
+                </div>
+                <div class="m03-form-note">
+                  <span class="dot dot--gold"></span>
+                  候选技术会覆盖至少三类数据库；推荐项必须来自候选中。
+                </div>
+                <button class="btn btn--primary m03-run" type="button" data-run="3">
+                  <span>生成技术选型</span>
+                </button>
+                <p class="m03-form-panel__hint">选型不是比谁更新，而是看数据形态、写入节奏、查询方式与运维能力是否匹配。</p>
+              </div>
+
+              <div class="m03-form-panel" data-form-step="4" hidden>
+                <div class="m03-form-panel__head">
+                  <p class="eyebrow">STEP 04 · 环节二</p>
+                  <h3>最低参数与可行性</h3>
+                  <p>对推荐技术写出可验收的最低值与目标值，并给出可行性结论与风险。</p>
+                </div>
+                <div class="m03-form-row">
+                  <label class="m03-field">
+                    <span>运维预算</span>
+                    <input type="text" data-input="budget" value="年度运维预算 20 万元以内" autocomplete="off">
+                  </label>
+                  <label class="m03-field">
+                    <span>稳定性等级</span>
+                    <input type="text" data-input="stability" value="99.9%" autocomplete="off">
+                  </label>
+                </div>
+                <div class="m03-form-row">
+                  <label class="m03-field">
+                    <span>安全合规</span>
+                    <input type="text" data-input="security" value="三级等保 + 审计留痕" autocomplete="off">
+                  </label>
+                  <label class="m03-field">
+                    <span>数据保留期</span>
+                    <select data-input="retention">
+                      <option value="1 年">1 年</option>
+                      <option value="3 年" selected>3 年</option>
+                      <option value="5 年">5 年</option>
+                      <option value="长期归档">长期归档</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="m03-form-note">
+                  <span class="dot dot--gold"></span>
+                  四个维度都要有可度量的数字；存在 fail 时结论会判定为需要返工。
+                </div>
+                <button class="btn btn--primary m03-run" type="button" data-run="4">
+                  <span>生成技术要求与结论</span>
+                </button>
+                <p class="m03-form-panel__hint">参数要能直接写进采购与验收文件；最低值是底线，目标值是优化方向。</p>
+              </div>
+
+              <div class="m03-wb__nav">
+                <button class="btn btn--ghost" type="button" data-prev>上一步</button>
+                <button class="btn" type="button" data-next>下一步</button>
+              </div>
+            </div>
+
+            <div class="m03-wb__result" data-result aria-live="polite">
+              <div class="m03-result__empty">
+                <span class="m03-result__icon" aria-hidden="true">
+                  <svg viewBox="0 0 48 48"><ellipse cx="24" cy="12" rx="14" ry="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 12v10c0 2.8 6.3 5 14 5s14-2.2 14-5V12" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 22v10c0 2.8 6.3 5 14 5s14-2.2 14-5V22" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+                </span>
+                <strong>等待生成</strong>
+                <p>配置大模型后由模型生成；未配置时自动使用内置样例数据，方便先看完整效果。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           工程要点
+           ================================================================= -->
+      <section data-collapse class="m03-section" id="engineering" aria-labelledby="m03-eng-title">
+        <header class="m03-section__head reveal">
+          <div>
+            <p class="eyebrow"><span class="eyebrow__line"></span>07 · ENGINEERING</p>
+            <h2 class="m03-section__title" id="m03-eng-title">两个要点，让存储不返工</h2>
+          </div>
+        </header>
+
+        <div class="m03-eng">
+          <article class="panel m03-eng__card reveal">
+            <span class="m03-eng__index">01</span>
+            <h3>先预置，再承接未来</h3>
+            <p>现有两个库中的信息资源按特定逻辑结构存储；未来任务产生的新信息资源，也按预设逻辑结构入库。</p>
+          </article>
+          <article class="panel m03-eng__card reveal">
+            <span class="m03-eng__index">02</span>
+            <h3>映射是客观关系</h3>
+            <p>信息与数据相互映射不是人为约定，而是承载关系本身；映射表是数字世界表达事实与知识的入口。</p>
+          </article>
+          <article class="panel m03-eng__card reveal">
+            <span class="m03-eng__index">03</span>
+            <h3>参数要可验收</h3>
+            <p>只有落到最低参数与目标参数，存储可行性才能被识别和研判，后续关联化分析与数量化计算才有底座。</p>
+          </article>
+        </div>
+
+        <div class="panel m03-next reveal">
+          <div>
+            <p class="eyebrow">NEXT METHOD</p>
+            <h3>04 关联化分析</h3>
+            <p>存储结构就位后，在实体与关系网络中识别关键链路、异常模式与业务机会。</p>
+          </div>
+          <a class="btn" href="/module/m04">继续 → 关联化分析</a>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ===================================================================
+         侧栏
+         =================================================================== -->
+    <aside class="module-side">
+      <div class="panel side-card reveal">
+        <header class="side-card__head">
+          <h2>同组模块</h2>
+          <span class="pill pill--sm">{{ siblings|length }}</span>
+        </header>
+        <ul class="side-list">
+          {% for sibling in siblings %}
+          <li>
+            <a class="side-list__item {% if sibling.code == module.code %}is-current{% endif %}" href="{{ sibling.href }}">
+              <span class="side-list__text">
+                <strong>{{ sibling.title }}</strong>
+                <em>{{ sibling.en_title }}</em>
+              </span>
+              <span class="side-list__go" aria-hidden="true">→</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="panel side-card m03-side-status reveal" data-side-status>
+        <header class="side-card__head">
+          <h2>工作台状态</h2>
+          <span class="pill pill--sm" data-side-badge>待开始</span>
+        </header>
+        <div class="m03-side-model">
+          <span class="m03-modelbar__dot" data-llm-dot></span>
+          <div>
+            <strong data-llm-name>检测中…</strong>
+            <span data-llm-detail>支持 OpenAI 兼容接口</span>
+          </div>
+        </div>
+        <ol class="m03-side-steps">
+          <li data-side-step="1"><i></i><span>信息分类</span><em data-side-value="1">未生成</em></li>
+          <li data-side-step="2"><i></i><span>数据分类与映射</span><em data-side-value="2">未生成</em></li>
+          <li data-side-step="3"><i></i><span>存储技术选型</span><em data-side-value="3">未生成</em></li>
+          <li data-side-step="4"><i></i><span>最低参数与可行性</span><em data-side-value="4">未生成</em></li>
+        </ol>
+        <div class="m03-side-count">
+          <span>已生成映射关系</span>
+          <strong data-side-mappings>0</strong>
+          <span>条</span>
+        </div>
+        <button class="btn btn--ghost m03-side-reset" type="button" data-reset>重置流程</button>
+      </div>
+
+      <div class="panel side-card m03-role-card reveal">
+        <p class="eyebrow">ROLE</p>
+        <h2>逻辑架构师</h2>
+        <p>
+          利用逻辑化存储方法的工程角色。把任务需要的信息翻译成数据，把数据翻译成存储技术与可验收参数。
+        </p>
+        <ul>
+          <li>以本体为骨架组织关系</li>
+          <li>让信息与数据双向可追溯</li>
+          <li>用参数约束存储可行性</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <nav class="module-pager" aria-label="模块翻页">
+    <a class="module-pager__link" href="/module/m02">
+      <span class="module-pager__dir">上一方法</span>
+      <strong>主题化标引</strong>
+      <em>THEMATIC INDEXING</em>
+    </a>
+    <a class="module-pager__home" href="/">首页</a>
+    <a class="module-pager__link module-pager__link--next" href="/module/m04">
+      <span class="module-pager__dir">下一方法</span>
+      <strong>关联化分析</strong>
+      <em>RELATIONAL ANALYSIS</em>
+    </a>
+  </nav>
+</main>
+
+<!-- =====================================================================
+     大模型配置弹窗
+     ===================================================================== -->
+<dialog class="m03-dialog" id="m03-config-dialog" aria-labelledby="m03-config-title">
+  <div class="m03-dialog__panel" data-config-form>
+    <header class="m03-dialog__head">
+      <div>
+        <p class="eyebrow">MODEL GATEWAY</p>
+        <h2 id="m03-config-title">配置大模型</h2>
+        <p>支持任意 OpenAI 兼容的 <code>/chat/completions</code> 接口；配置保存在本机 SQLite，不会上传，与 m01 工作台共用。</p>
+      </div>
+      <button class="m03-dialog__close" type="button" data-close-config aria-label="关闭配置弹窗">×</button>
+    </header>
+
+    <div class="m03-presets" data-presets aria-label="服务商预设"></div>
+
+    <div class="m03-dialog__grid">
+      <label class="m03-field">
+        <span>服务商</span>
+        <select data-config-field="provider"></select>
+      </label>
+      <label class="m03-field">
+        <span>模型名称</span>
+        <input type="text" data-config-field="model" placeholder="deepseek-chat" autocomplete="off">
+      </label>
+    </div>
+    <label class="m03-field">
+      <span>Base URL</span>
+      <input type="text" data-config-field="base_url" placeholder="https://api.deepseek.com/v1" autocomplete="off" spellcheck="false">
+    </label>
+    <label class="m03-field">
+      <span>API Key</span>
+      <input type="password" data-config-field="api_key" placeholder="留空表示保留已保存的 Key" autocomplete="off">
+      <em class="m03-field__hint" data-key-hint>尚未保存 Key</em>
+    </label>
+
+    <div class="m03-dialog__grid">
+      <label class="m03-field">
+        <span>温度 Temperature <b data-temp-value>0.3</b></span>
+        <input type="range" min="0" max="1.5" step="0.1" value="0.3" data-config-field="temperature">
+      </label>
+      <label class="m03-field">
+        <span>最大输出 Tokens</span>
+        <input type="number" min="256" max="16000" step="256" value="3072" data-config-field="max_tokens">
+      </label>
+    </div>
+
+    <label class="m03-check">
+      <input type="checkbox" data-config-field="clear_key">
+      清除已保存的 API Key
+    </label>
+
+    <div class="m03-dialog__result" data-config-result aria-live="polite"></div>
+
+    <footer class="m03-dialog__foot">
+      <p>也支持环境变量 <code>SWM_LLM_BASE_URL</code> / <code>SWM_LLM_MODEL</code> / <code>SWM_LLM_API_KEY</code>。</p>
+      <div>
+        <button class="btn btn--ghost" type="button" data-test-config>测试连接</button>
+        <button class="btn btn--primary" type="button" data-save-config>保存配置</button>
+      </div>
+    </footer>
+  </div>
+</dialog>
+
+<div class="m03-toast" id="m03-toast" role="status" aria-live="polite"></div>
+<noscript>
+  <p class="m03-noscript">工作台需要启用 JavaScript；页面内容本身可以直接阅读。</p>
+</noscript>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/m03.js') }}" defer></script>
+{% endblock %}

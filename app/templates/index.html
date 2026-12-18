@@ -1,0 +1,457 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import flow_arrow, node, mini_head %}
+
+{% block title %}{{ site.name }} · {{ site.subtitle }}{% endblock %}
+{% block body_class %}page-home{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/home.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/dke.css') }}">
+{% endblock %}
+
+{% block main %}
+<main id="main" class="dashboard">
+  <h1 class="sr-only">金智维应用智能体原生平台 · 首页</h1>
+
+
+  <div class="dash-grid">
+
+    <!-- ================= 左侧导航栏 ================= -->
+    <aside class="side-rail reveal" aria-label="平台导航与产品生产闭环">
+      <div class="side-rail__identity">
+        <a class="dke-card" href="/module/dke-method">
+          <span class="dke-card__mark">DKE</span>
+          <span class="dke-card__copy">
+            <strong>生产法</strong>
+            <em>领域知识工程</em>
+          </span>
+          <span class="dke-card__go" aria-hidden="true">→</span>
+        </a>
+
+        <a class="swm-card" href="/module/swm-ontology">
+          <span class="swm-orb">
+            <span class="swm-orb__spin" aria-hidden="true"></span>
+            <strong>SWM</strong>
+            <em>本体建模</em>
+          </span>
+          <span class="swm-card__meta">SOCIAL WORLD MODEL</span>
+        </a>
+      </div>
+
+      <section class="prod-rail panel" aria-labelledby="prod-rail-title">
+        <header class="prod-rail__head">
+          <div>
+            <p class="eyebrow">PRODUCTION</p>
+            <h2 id="prod-rail-title">产品生产闭环智能体</h2>
+          </div>
+          <span class="pill pill--sm">{{ production|length }} 环节</span>
+        </header>
+        <ol class="prod-list">
+          {% for module in production %}
+          <li class="prod-step">
+            <a class="prod-step__card" href="{{ module.href }}" data-code="{{ module.code }}"
+               aria-label="打开「{{ module.title }}」模块页；{{ module.subtitle }}">
+              <span class="prod-step__body">
+                <strong>{{ module.title }}</strong>
+                <em>{{ module.en_title }}</em>
+              </span>
+              <span class="prod-step__go" aria-hidden="true">→</span>
+            </a>
+            {% if not loop.last %}
+            <span class="prod-step__connector" aria-hidden="true">
+              <i class="prod-step__chevron"></i>
+              <i class="prod-step__chevron prod-step__chevron--delay"></i>
+            </span>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ol>
+        <p class="flow-scroll-hint prod-scroll-hint" aria-hidden="true"><span>←</span> 左右滑动查看全部环节 <span>→</span></p>
+      </section>
+
+      <div class="side-stats" aria-label="平台概况">
+        <div><strong>{{ '%02d'|format(stats.methods) }}</strong><span>生产方法</span></div>
+        <div><strong>{{ '%02d'|format(stats.modules) }}</strong><span>导航模块</span></div>
+        <div><strong data-stat="visits_today">{{ stats.visits_today }}</strong><span>今日访问</span></div>
+      </div>
+    </aside>
+
+    <!-- ================= 主内容 ================= -->
+    <div class="dash-main">
+
+      <!-- 02 商务闭环 -->
+      <section class="panel panel--commerce compact reveal" style="--reveal-delay: 60ms">
+        <canvas class="commerce-net" id="commerce-net" aria-hidden="true"></canvas>
+        <header class="panel__head">
+          <div class="panel__heading">
+            <p class="eyebrow">COMMERCE LOOP · PRODUCT BUSINESS</p>
+            <h2 class="panel__title">产品商务闭环智能体</h2>
+            <p class="panel__desc">{{ groups.commerce.description }}</p>
+          </div>
+          <div class="panel__aside">
+            <span class="pill pill--teal"><b>{{ commerce|length }}</b><span>个环节</span></span>
+            <span class="panel__hint">触达 → 复购 · 闭环增长</span>
+          </div>
+        </header>
+
+        <div class="flow flow--commerce">
+          {% for module in commerce %}
+            {{ node(module, "commerce", loop.index0) }}
+            {% if not loop.last %}{{ flow_arrow(loop.index0 * 110, "teal") }}{% endif %}
+          {% endfor %}
+        </div>
+        <p class="flow-scroll-hint flow-scroll-hint--teal" aria-hidden="true"><span>←</span> 左右滑动查看全部环节 <span>→</span></p>
+
+        <div class="loopback" aria-hidden="true">
+          <span class="loopback__line"></span>
+          <span class="loopback__badge">
+            <svg viewBox="0 0 20 20"><path d="M4 10a6 6 0 1 0 2.2-4.7M4 4v3.4h3.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            {{ copy.loop_badge }}
+          </span>
+          <span class="loopback__line loopback__line--rev"></span>
+        </div>
+      </section>
+
+      <!-- 03 八种生产方法（居中主视觉） -->
+      <section class="panel panel--methods methods-center reveal" style="--reveal-delay: 120ms">
+          <header class="panel__head panel__head--center">
+            <div class="panel__heading">
+              <p class="eyebrow">DKE · 8 METHODS</p>
+              <h2 class="panel__title">领域知识工程八种生产方法智能体</h2>
+              <p class="panel__desc">{{ groups.methods.description }}</p>
+            </div>
+            <a class="methods-action" href="/module/social-physical-alignment" aria-label="社会物理实体态对齐，八法完成后生成智能体">
+              <span class="methods-action__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="5" cy="18" r="2.2" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="19" cy="18" r="2.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M12 7.4v4.1M6.9 16.3l3.6-3.5M17.1 16.3l-3.6-3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+              </span>
+              <span class="methods-action__copy">
+                <strong>社会物理实体态对齐</strong>
+                <em>ALIGN · GENERATE AGENT</em>
+              </span>
+              <span class="methods-action__go" aria-hidden="true">→</span>
+            </a>
+          </header>
+
+          <div class="ring-wrap">
+            <div class="ring" style="--ring-width: {{ ring.width }}; --ring-height: {{ ring.height }};">
+              <svg class="ring__svg" viewBox="0 0 {{ ring.width }} {{ ring.height }}" aria-hidden="true" focusable="false">
+                <defs>
+                  <linearGradient id="ringStroke" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.75"></stop>
+                    <stop offset="46%" stop-color="#2dd4bf" stop-opacity="0.28"></stop>
+                    <stop offset="100%" stop-color="#a78bfa" stop-opacity="0.55"></stop>
+                  </linearGradient>
+                  <radialGradient id="ringHalo" cx="50%" cy="50%" r="50%">
+                    <stop offset="55%" stop-color="#0e7490" stop-opacity="0"></stop>
+                    <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.1"></stop>
+                  </radialGradient>
+                  <filter id="ringGlow" x="-60%" y="-60%" width="220%" height="220%">
+                    <feGaussianBlur stdDeviation="4" result="blur"></feGaussianBlur>
+                    <feMerge>
+                      <feMergeNode in="blur"></feMergeNode>
+                      <feMergeNode in="SourceGraphic"></feMergeNode>
+                    </feMerge>
+                  </filter>
+                </defs>
+
+                <ellipse class="ring__halo" cx="{{ ring.cx }}" cy="{{ ring.cy }}" rx="330" ry="220"></ellipse>
+                <ellipse class="ring__dash ring__dash--outer" cx="{{ ring.cx }}" cy="{{ ring.cy }}" rx="312" ry="205"></ellipse>
+                <ellipse class="ring__dash" cx="{{ ring.cx }}" cy="{{ ring.cy }}" rx="{{ ring.rx }}" ry="{{ ring.ry }}"></ellipse>
+                <ellipse class="ring__dash ring__dash--inner" cx="{{ ring.cx }}" cy="{{ ring.cy }}" rx="196" ry="118"></ellipse>
+
+                <g class="ring__segments">
+                  {% for segment in ring.segments %}
+                  <path class="ring__segment-base" d="{{ segment.d }}"></path>
+                  <path class="ring__segment-flow" d="{{ segment.d }}" style="--seg-i: {{ segment.index }}"></path>
+                  {% endfor %}
+                </g>
+
+                <g class="ring__arrows">
+                  {% for arrow in ring.arrows %}
+                  <path class="ring__arrow" d="M -6 -5.5 L 7 0 L -6 5.5 Z"
+                        style="--a-i: {{ arrow.index }}"
+                        transform="translate({{ arrow.x }} {{ arrow.y }}) rotate({{ arrow.rotation }})" filter="url(#ringGlow)"></path>
+                  {% endfor %}
+                </g>
+              </svg>
+
+              <div class="ring__core">
+                <canvas class="ring__net" id="ring-net" aria-hidden="true"></canvas>
+                <span class="ring__core-label">FOCUS</span>
+                <strong>{{ copy.methods_focus.title }}</strong>
+                <span class="ring__core-line">{{ copy.methods_focus.line1 }}</span>
+                <span class="ring__core-line">{{ copy.methods_focus.line2 }}</span>
+              </div>
+
+              {% for module in ring.nodes %}
+              <a class="ring-node" href="{{ module.href }}" data-code="{{ module.code }}"
+                 style="left: {{ module.left }}%; top: {{ module.top }}%; --i: {{ loop.index0 }}"
+                 aria-label="打开「{{ module.title }}」模块页；{{ module.subtitle }}">
+                <span class="ring-node__index">{{ module.meta.phase }}</span>
+                <span class="ring-node__text">
+                  <strong>{{ module.title }}</strong>
+                  <em>{{ module.en_title }}</em>
+                </span>
+              </a>
+              {% endfor %}
+            </div>
+
+            <div class="ring-fallback" aria-label="八种生产方法">
+              <div class="ring-fallback__focus">
+                <span class="ring-fallback__focus-label">FOCUS</span>
+                <strong>{{ copy.methods_focus.title }}</strong>
+                <em>{{ copy.methods_focus.line1 }} · {{ copy.methods_focus.line2 }}</em>
+              </div>
+              {% for module in methods %}
+              <a class="ring-fallback__item" href="{{ module.href }}" data-code="{{ module.code }}">
+                <span class="ring-fallback__index">{{ module.meta.phase }}</span>
+                <span class="ring-fallback__text">
+                  <strong>{{ module.title }}</strong>
+                  <em>{{ module.en_title }}</em>
+                </span>
+              </a>
+              {% endfor %}
+            </div>
+          </div>
+
+          <p class="panel__foot">
+            <span class="dot dot--teal"></span>
+            八种生产方法围绕「目标用户 — 需求 / 当期交付 — 产品」循环运转，知识在闭环中持续增值。
+          </p>
+        </section>
+
+
+      <!-- 03.5 初始化就绪：新增运行层入口 -->
+      {% set dke = dke_overview.featured %}
+      <section class="dke-home panel reveal" style="--reveal-delay: 160ms" aria-labelledby="dke-home-title">
+        <div class="dke-home__halo" aria-hidden="true"></div>
+        <div class="dke-home__copy">
+          <p class="eyebrow">INITIALIZATION READINESS · DKE × SWM</p>
+          <div class="dke-home__heading">
+            <h2 id="dke-home-title">初始化就绪</h2>
+            <span class="dke-home__new">新增 · 第一阶段</span>
+          </div>
+          <p class="dke-home__lead">先就绪，再生产。以项目为边界，把<strong>预置信息构件</strong>与<strong>领域工程师／数字人</strong>两本账，变成可核验、可冻结的初始化基线。</p>
+          <div class="dke-home__actions">
+            <a class="btn btn--primary dke-home__cta" href="/dke{% if dke %}?project={{ dke.id }}{% endif %}">进入项目工作台 <span aria-hidden="true">→</span></a>
+            <a class="dke-home__ghost" href="/dke/library{% if dke %}?project={{ dke.id }}{% endif %}">预置构件中心 · 十八库</a>
+            <span class="dke-home__path">两本账 <i>→</i> 就绪门禁 <i>→</i> 基线快照 <i>↺</i> 反馈回写</span>
+          </div>
+        </div>
+        {% if dke %}
+        <div class="dke-home__status">
+          <header>
+            <div>
+              <span class="dke-home__projectlabel">示例试点 · 当前项目</span>
+              <strong>{{ dke.name }}</strong>
+            </div>
+            <span class="dke-home__state">{{ dke.state.label }}</span>
+          </header>
+          <div class="dke-home__ledgers">
+            <div class="dke-home__ledger {% if dke.readiness.object.ready %}is-ready{% endif %}">
+              <span>客体账 · 预置构件</span>
+              <strong>{{ dke.readiness.object.verified_resources }}<small> 条已核验</small></strong>
+              <p>{{ dke.readiness.object.covered_libraries|length }}/{{ dke.readiness.object.required_libraries|length }} 必需库 · {{ dke.readiness.object.theme_covered|length }}/7 主题要素</p>
+            </div>
+            <div class="dke-home__ledger {% if dke.readiness.subject.ready %}is-ready{% endif %}">
+              <span>主体账 · 工程师与数字人</span>
+              <strong>{{ dke.readiness.subject.capabilities_covered|length }}<small>/4 基础能力</small></strong>
+              <p>自然人 {{ dke.readiness.subject.natural_verified }} · 数字角色 {{ dke.readiness.subject.digital_verified }}</p>
+            </div>
+          </div>
+          <footer>
+            <span class="dke-home__gate"><i></i>{% if dke.readiness.released %}基线快照 #{{ dke.readiness.snapshot.id }} 已冻结{% elif dke.readiness.formal_ready %}两轴就绪 · 待批准冻结{% else %}距离正式放行还有 {{ dke.readiness.blockers|length }} 项阻塞{% endif %}</span>
+            <span class="dke-home__hint">示例范围已建，两本账待补证</span>
+          </footer>
+        </div>
+        {% else %}
+        <div class="dke-home__status dke-home__status--empty">
+          <strong>尚未创建初始化项目</strong><p>新建项目，锁定四全底图与任务边界，然后开始积累两本账。</p>
+          <a class="btn btn--primary" href="/dke">创建第一个项目 →</a>
+        </div>
+        {% endif %}
+      </section>
+
+      <!-- 04-06 底座：横向短标签 -->
+      <section class="foundation" aria-label="平台底座">
+        <article class="panel panel--data reveal" style="--reveal-delay: 40ms">
+          {{ mini_head("DATA FOUNDATION", "信息与数据底座", data_modules|length ~ " 类") }}
+          <div class="data-chips">
+            {% for module in data_modules %}
+            <a class="data-chip" href="{{ module.href }}" data-code="{{ module.code }}" title="{{ module.title }}">
+              <span>{{ module.title }}</span><i aria-hidden="true">→</i>
+            </a>
+            {% endfor %}
+          </div>
+          <p class="mini-foot"><span class="dot dot--violet"></span>数据资源积累是知识积累的起点。</p>
+        </article>
+
+        <article class="panel panel--kingsware reveal" style="--reveal-delay: 80ms">
+          {{ mini_head("KINGSWARE NATIVE", "金智维", kingsware|length ~ " 项能力") }}
+          <div class="kw-chips">
+            {% for module in kingsware %}
+            <a class="kw-chip" href="{{ module.href }}" data-code="{{ module.code }}" title="{{ module.title }}">
+              {{ module.meta.short_title or module.title }}
+            </a>
+            {% endfor %}
+          </div>
+          <p class="mini-foot"><span class="dot dot--gold"></span>既有能力基座。</p>
+        </article>
+
+        <article class="panel panel--ai reveal" style="--reveal-delay: 120ms">
+          {{ mini_head("GLOBAL AI INFRASTRUCTURE", "全球 AI 基础设施", foundation|length ~ " 类资源") }}
+          <div class="ai-groups">
+            {% for module in foundation %}
+            <div class="ai-group">
+              <div class="ai-group__head">
+                <a class="ai-group__title" href="{{ module.href }}" data-code="{{ module.code }}"><i class="dot {{ 'dot--cyan' if loop.index == 1 else 'dot--violet' }}"></i>{{ module.title }}</a>
+                <a class="ai-group__link" href="{{ module.href }}" data-code="{{ module.code }}">全部 {{ module.meta.chips|length }} 项 →</a>
+              </div>
+              <div class="chips">
+                {% for chip in module.meta.chips[:4] %}
+                <span class="chip chip--mini">{{ chip }}</span>
+                {% endfor %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          <p class="mini-foot"><span class="dot dot--blue"></span>统一接入 · 多模型路由。</p>
+        </article>
+      </section>
+
+      <!-- 07 项目运营指标 -->
+      <section class="panel project-panel reveal" aria-labelledby="project-title">
+        <header class="panel__head">
+          <div class="panel__heading">
+            <p class="eyebrow">PROJECT OPERATIONS · 项目运营</p>
+            <h2 class="panel__title" id="project-title">项目运营指标</h2>
+            <p class="panel__desc">一期交付项目的成本、预算与进度概览，数据更新于 {{ project.today }}。</p>
+          </div>
+          <div class="panel__aside">
+            <span class="pill"><b>{{ project.team_size }}</b><span>人团队</span></span>
+            <span class="panel__hint">{{ project.name }}</span>
+          </div>
+        </header>
+
+        <div class="kpi-grid">
+          <article class="kpi kpi--labor">
+            <header class="kpi__head">
+              <span class="kpi__icon">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 9.2a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM13.6 9.2a2.4 2.4 0 1 0 0-4.8M2.4 17c0-2.6 2-4.6 4.6-4.6s4.6 2 4.6 4.6M13 12.7c2.4.2 4.2 2.1 4.2 4.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+              </span>
+              <span class="kpi__label">人力成本</span>
+              <span class="kpi__delta is-up">▲ {{ project.labor_delta }}%</span>
+            </header>
+            <strong class="kpi__value">{{ project.labor_display }}</strong>
+            <p class="kpi__meta">本月 {{ project.labor_monthly_display }} · 占已用预算 {{ project.labor_share }}%</p>
+            <div class="kpi__bar"><i style="width: {{ project.labor_share }}%"></i></div>
+          </article>
+
+          <article class="kpi kpi--hardware">
+            <header class="kpi__head">
+              <span class="kpi__icon">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.8" y="3.4" width="14.4" height="5.4" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="2.8" y="11.2" width="14.4" height="5.4" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5.6 6.1h.1M5.6 13.9h.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </span>
+              <span class="kpi__label">硬件成本</span>
+              <span class="kpi__delta is-down">▼ {{ project.hardware_delta|abs }}%</span>
+            </header>
+            <strong class="kpi__value">{{ project.hardware_display }}</strong>
+            <p class="kpi__meta">GPU · 存储 · 带宽 · 占已用预算 {{ project.hardware_share }}%</p>
+            <div class="kpi__bar kpi__bar--violet"><i style="width: {{ project.hardware_share }}%"></i></div>
+          </article>
+
+          <article class="kpi kpi--deadline">
+            <header class="kpi__head">
+              <span class="kpi__icon">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4.4" width="14" height="12.4" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3 8.2h14M6.8 2.8v3M13.2 2.8v3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+              </span>
+              <span class="kpi__label">项目到期时间</span>
+              <span class="kpi__delta is-warn">{{ project.deadline_label }}</span>
+            </header>
+            <strong class="kpi__value">{{ project.end_display }}</strong>
+            <p class="kpi__meta">{{ project.start_display }} 启动 · 一期验收 · 计划周期已过 {{ project.schedule_pct }}%</p>
+            <div class="kpi__timeline">
+              <span>启动</span>
+              <div class="kpi__timeline-track"><i style="width: {{ project.schedule_pct }}%"></i></div>
+              <span>到期</span>
+            </div>
+          </article>
+
+          <article class="kpi kpi--progress">
+            <header class="kpi__head">
+              <span class="kpi__icon">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="10" cy="10" r="3" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+              </span>
+              <span class="kpi__label">交付进度</span>
+              <span class="kpi__delta is-up">+6pct 本周</span>
+            </header>
+            <strong class="kpi__value">{{ project.progress }}%</strong>
+            <p class="kpi__meta">{{ project.milestones_done }} / {{ project.milestones_total }} 个里程碑已完成</p>
+            <div class="kpi__bar kpi__bar--teal"><i style="width: {{ project.progress }}%"></i></div>
+          </article>
+        </div>
+
+        <div class="project-lower">
+          <div class="cost-card">
+            <header class="cost-card__head">
+              <div>
+                <p class="eyebrow">COST TREND · 6 MONTHS</p>
+                <h3>近 6 个月成本走势</h3>
+              </div>
+              <div class="cost-legend">
+                <span class="is-labor"><i></i>人力</span>
+                <span class="is-hardware"><i></i>硬件</span>
+                <em>单位：千元</em>
+              </div>
+            </header>
+            <div class="cost-chart">
+              {% for item in project.chart %}
+              <div class="cost-chart__group">
+                <div class="cost-chart__bars">
+                  <i class="cost-chart__bar cost-chart__bar--labor" style="--h: {{ item.labor_h }}%"
+                     title="{{ item.label }} 人力 ¥{{ item.labor }}K" aria-label="{{ item.label }} 人力 {{ item.labor }} 千元"></i>
+                  <i class="cost-chart__bar cost-chart__bar--hardware" style="--h: {{ item.hardware_h }}%"
+                     title="{{ item.label }} 硬件 ¥{{ item.hardware }}K" aria-label="{{ item.label }} 硬件 {{ item.hardware }} 千元"></i>
+                </div>
+                <span class="cost-chart__label">{{ item.label }}</span>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="budget-card">
+            <header class="cost-card__head">
+              <div>
+                <p class="eyebrow">BUDGET · 预算执行</p>
+                <h3>预算使用</h3>
+              </div>
+              <span class="budget-card__tag">一期</span>
+            </header>
+            <div class="budget-body">
+              <div class="budget-ring" style="--pct: {{ project.budget_pct }}">
+                <div class="budget-ring__inner">
+                  <strong>{{ project.budget_pct }}%</strong>
+                  <span>已执行</span>
+                </div>
+              </div>
+              <ul class="budget-list">
+                <li><span>总预算</span><b>{{ project.budget_total_display }}</b></li>
+                <li><span>已使用</span><b class="is-used">{{ project.budget_used_display }}</b></li>
+                <li><span>剩余</span><b class="is-left">{{ project.budget_remaining_display }}</b></li>
+              </ul>
+            </div>
+            <div class="budget-track"><i style="width: {{ project.budget_pct }}%"></i></div>
+            <p class="budget-note"><span class="dot dot--amber"></span>人力占已用预算 {{ project.labor_share }}%，硬件占 {{ project.hardware_share }}%。</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/commerce-net.js') }}" defer></script>
+<script src="{{ url_for('static', path='js/ring-net.js') }}" defer></script>
+{% endblock %}

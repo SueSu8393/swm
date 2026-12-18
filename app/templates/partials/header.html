@@ -1,0 +1,24 @@
+{% set path = request.url.path %}
+<header class="site-header" data-site-header>
+  <div class="site-header__inner">
+    <a class="brand" href="/" aria-label="{{ site.brand_name }} · {{ site.name }} 首页">
+      <span class="brand__tile">
+        <canvas class="brand__cube" id="brand-cube" aria-hidden="true"></canvas>
+        <img class="brand__logo" src="{{ url_for('static', path='img/logo.svg') }}" alt="金智维 Logo" width="30" height="30">
+      </span>
+      <span class="brand__text">
+        <span class="brand__name">{{ site.brand_name }}</span>
+        <span class="brand__sub">{{ site.name }}</span>
+      </span>
+    </a>
+
+    <nav class="site-nav" aria-label="主导航">
+      <a class="site-nav__link {% if path == '/' %}is-active{% endif %}" href="/">
+        <span>首页</span><em>HOME</em>
+      </a>
+      <a class="site-nav__link {% if path.startswith('/dke') %}is-active{% endif %}" href="/dke">
+        <span>初始化就绪</span><em>READINESS</em>
+      </a>
+    </nav>
+  </div>
+</header>

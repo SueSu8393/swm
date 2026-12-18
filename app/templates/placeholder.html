@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ module.title }} · {{ site.name }}{% endblock %}
+{% block description %}{{ module.description }}{% endblock %}
+{% block body_class %}page-module{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/page.css') }}">
+{% endblock %}
+
+{% block main %}
+<main id="main" class="module-page">
+
+  <nav class="crumbs" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span class="crumbs__sep">/</span>
+    <a href="/sitemap">{{ group.name }}</a>
+    <span class="crumbs__sep">/</span>
+    <span class="crumbs__current" aria-current="page">{{ module.title }}</span>
+  </nav>
+
+  <h1 class="sr-only">{{ module.title }}</h1>
+
+  <div class="module-layout">
+    <section class="blank-panel panel reveal" style="--reveal-delay: 100ms" aria-label="页面内容区域">
+      <div class="blank-panel__stage">
+        <div class="blank-panel__grid" aria-hidden="true"></div>
+        <div class="blank-panel__scan" aria-hidden="true"></div>
+        <div class="blank-panel__center">
+          <span class="blank-panel__icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48"><path d="M8 14V8h6M34 8h6v6M40 34v6h-6M14 40H8v-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M18 24h12M24 18v12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".5"/></svg>
+          </span>
+          <p class="eyebrow">WORK IN PROGRESS</p>
+          <h2 class="blank-panel__title">页面内容待接入</h2>
+          <p class="blank-panel__text">路由、导航与基础样式已就绪，主体区域保持空白，等待后续开发。</p>
+          <span class="blank-panel__state"><i></i>BLANK CANVAS · 0%</span>
+        </div>
+        <span class="blank-panel__corner blank-panel__corner--tl" aria-hidden="true"></span>
+        <span class="blank-panel__corner blank-panel__corner--tr" aria-hidden="true"></span>
+        <span class="blank-panel__corner blank-panel__corner--bl" aria-hidden="true"></span>
+        <span class="blank-panel__corner blank-panel__corner--br" aria-hidden="true"></span>
+      </div>
+
+    </section>
+
+    <aside class="module-side">
+      <div class="panel side-card reveal" style="--reveal-delay: 160ms">
+        <header class="side-card__head">
+          <h2>同组模块</h2>
+          <span class="pill pill--sm">{{ siblings|length }}</span>
+        </header>
+        <ul class="side-list">
+          {% for sibling in siblings %}
+          <li>
+            <a class="side-list__item {% if sibling.code == module.code %}is-current{% endif %}" href="{{ sibling.href }}">
+              <span class="side-list__text">
+                <strong>{{ sibling.title }}</strong>
+                <em>{{ sibling.en_title }}</em>
+              </span>
+              <span class="side-list__go" aria-hidden="true">→</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+    </aside>
+  </div>
+
+</main>
+{% endblock %}

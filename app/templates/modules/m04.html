@@ -1,0 +1,890 @@
+{% extends "base.html" %}
+{% block title %}关联化分析 · {{ site.name }}{% endblock %}
+{% block description %}关联化分析是领域知识工程八种生产方法的第四种：在任务范式下，以实例以及实例的类为分析对象，通过因果分析与相关性分析，细分和解析两系统五要素，找到问题现象背后的根源与症结，最终建立满足任务所需的业务模型。{% endblock %}
+{% block body_class %}page-module page-m04{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/page.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/m04.css') }}?v=4">
+{% endblock %}
+
+{% block main %}
+<main id="main" class="m04-page">
+
+  <nav class="crumbs" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span class="crumbs__sep">/</span>
+    <a href="/sitemap">{{ group.name }}</a>
+    <span class="crumbs__sep">/</span>
+    <span class="crumbs__current" aria-current="page">{{ module.title }}</span>
+  </nav>
+
+  <!-- =====================================================================
+       Hero · 方法档案
+       ===================================================================== -->
+  <section class="m04-hero panel panel--methods reveal" aria-labelledby="m04-title">
+    <div class="m04-hero__main">
+      <p class="eyebrow">
+        <span class="eyebrow__line"></span>DKE · METHOD 04
+        <span class="m04-hero__en">RELATIONAL ANALYSIS</span>
+      </p>
+      <h1 class="m04-hero__title" id="m04-title">关联化分析</h1>
+      <p class="m04-hero__sub">在关系网络中发现问题与机会，找到能落地的因果关系</p>
+      <p class="m04-hero__desc">
+        关联化分析是知识工程师在任务范式下，以实例以及实例的类为分析对象，以解决问题、达成目标为出发点，
+        通过因果分析与相关性分析两种方法，细分和解析两系统五要素以及状态、诉求、问题、目标、方案、效果等要素，
+        最终建立满足任务所需的业务模型的工程方法。它是工程方法中对知识信息进行的定性分析，是分析问题的第一步。
+      </p>
+      <ul class="m04-hero__tags" aria-label="方法关键词">
+        <li class="tag tag--teal">因果分析</li>
+        <li class="tag tag--teal">相关性分析</li>
+        <li class="tag">两系统五要素</li>
+        <li class="tag tag--violet">业务模型</li>
+        <li class="tag tag--gold">定性分析</li>
+      </ul>
+      <div class="m04-hero__actions">
+        <a class="btn btn--primary" href="#workbench">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          进入分析工作台
+        </a>
+        <button class="btn btn--ghost" type="button" data-open-config>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 1.6v2M8 12.4v2M1.6 8h2M12.4 8h2M3.5 3.5l1.4 1.4M11.1 11.1l1.4 1.4M12.5 3.5l-1.4 1.4M4.9 11.1l-1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          配置大模型
+        </button>
+      </div>
+      <div class="m04-hero__flow" aria-label="分析路径">
+        <span><b>01</b>实例筛选</span>
+        <i>→</i>
+        <span><b>02</b>实例分析</span>
+        <i>→</i>
+        <span><b>03</b>类分析</span>
+        <i>→</i>
+        <span><b>04</b>业务模型</span>
+      </div>
+    </div>
+
+    <aside class="m04-hero__side">
+      <div class="m04-graph" aria-hidden="true">
+        <svg viewBox="0 0 280 280" role="img" aria-label="关系示意图：以问题为中心，连接现象、根源、症结、方案与效果">
+          <defs>
+            <radialGradient id="m04CoreFill" cx="38%" cy="30%" r="82%">
+              <stop offset="0%" stop-color="#e8feff"/>
+              <stop offset="58%" stop-color="#67e8f9"/>
+              <stop offset="100%" stop-color="#0e9fb5"/>
+            </radialGradient>
+          </defs>
+          <circle class="m04-graph__orbit" cx="140" cy="140" r="112"></circle>
+          <circle class="m04-graph__orbit m04-graph__orbit--reverse" cx="140" cy="140" r="86"></circle>
+          <g class="m04-graph__link">
+            <line x1="140" y1="140" x2="140" y2="30"></line>
+            <line x1="140" y1="140" x2="250" y2="100"></line>
+            <line x1="140" y1="140" x2="220" y2="234"></line>
+            <line x1="140" y1="140" x2="60" y2="234"></line>
+            <line x1="140" y1="140" x2="30" y2="100"></line>
+          </g>
+          <g class="m04-graph__core">
+            <circle cx="140" cy="140" r="36"></circle>
+            <text x="140" y="140">问题</text>
+          </g>
+          <g class="m04-graph__node">
+            <circle cx="140" cy="30" r="21"></circle>
+            <text x="140" y="30">现象</text>
+          </g>
+          <g class="m04-graph__node m04-graph__node--warm">
+            <circle cx="250" cy="100" r="21"></circle>
+            <text x="250" y="100">根源</text>
+          </g>
+          <g class="m04-graph__node m04-graph__node--warm">
+            <circle cx="220" cy="234" r="21"></circle>
+            <text x="220" y="234">症结</text>
+          </g>
+          <g class="m04-graph__node">
+            <circle cx="60" cy="234" r="21"></circle>
+            <text x="60" y="234">方案</text>
+          </g>
+          <g class="m04-graph__node">
+            <circle cx="30" cy="100" r="21"></circle>
+            <text x="30" y="100">效果</text>
+          </g>
+        </svg>
+        <p class="m04-graph__caption">RELATION GRAPH · 关系图谱</p>
+      </div>
+      <dl class="m04-hero__stats">
+        <div><dt>分析环节</dt><dd><b>3</b><span>环节</span></dd></div>
+        <div><dt>分析对象</dt><dd><b>2</b><span>系统</span></dd></div>
+        <div><dt>分析方法</dt><dd><b>2</b><span>种</span></dd></div>
+        <div><dt>要素维度</dt><dd><b>5</b><span>要素</span></dd></div>
+      </dl>
+    </aside>
+  </section>
+
+  <div class="module-layout">
+    <div class="m04-main">
+
+      <!-- =================================================================
+           定义与位置
+           ================================================================= -->
+      <section data-collapse class="m04-section" id="definition" aria-labelledby="m04-def-title">
+        <header class="m04-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>01 · DEFINITION</p>
+          <h2 class="m04-section__title" id="m04-def-title">先有关系，才有措施</h2>
+          <p class="m04-section__desc">
+            关联化分析的对象不是孤立的事实，而是两系统五要素各元素之间的强相关关系与互作用关系。
+            只有通过找到因果关系，才能找到解决问题的具体措施，才能有效解决问题。
+          </p>
+        </header>
+
+        <div class="m04-def-grid">
+          <article class="panel m04-def reveal">
+            <p class="m04-def__quote">
+              “只有通过找到因果关系，才能找到解决问题的具体措施，才能有效解决问题。”
+            </p>
+            <dl class="m04-facts">
+              <div>
+                <dt>分析对象</dt>
+                <dd>两系统五要素各元素之间的强相关关系、互作用关系，以及由它们派生的状态、诉求、问题、目标、方案与效果</dd>
+              </div>
+              <div>
+                <dt>分析目标</dt>
+                <dd>发现领域内元素之间的因果关系，据此找到解决问题的具体措施</dd>
+              </div>
+              <div>
+                <dt>最终成果</dt>
+                <dd>能完成任务的业务模型：对一个具体任务中的问题做现象、根源、症结分析，并给出支持解决问题、达成目标的情报和方案</dd>
+              </div>
+              <div>
+                <dt>执行角色</dt>
+                <dd>知识工程师；实例分析、类分析与构建业务模型三个环节均由知识工程师完成</dd>
+              </div>
+            </dl>
+            <p class="m04-def__foot">
+              定性是任务赋值的概念，有助于确定实体和实体关系；在此基础上引入指标体系，就能对实体和实体关系做定量分析。
+              因此关联化分析是数量化分析的前提，两者相辅相成。
+            </p>
+          </article>
+
+          <article class="panel m04-contrast reveal">
+            <header class="m04-contrast__head">
+              <div>
+                <p class="eyebrow">TWO TRACKS</p>
+                <h3>因果性分析 × 相关性分析</h3>
+              </div>
+              <span class="pill pill--sm">相互补充 · 逼近因果</span>
+            </header>
+            <div class="m04-contrast__cols">
+              <div class="m04-track m04-track--causal">
+                <h4>因果性分析</h4>
+                <p>依据法律法规等程序性知识进行细分和解析，找出两系统五要素之间存在的一般性因果关系。</p>
+                <ul>
+                  <li>依据：法律法规、标准规范、政策文件</li>
+                  <li>产出：一般性因果关系</li>
+                  <li>适用：规则清晰、责任可界定的问题</li>
+                </ul>
+              </div>
+              <div class="m04-track m04-track--corr">
+                <h4>相关性分析</h4>
+                <p>依据科学研究等描述性知识进行判识，分析相关性因素以及相关关系的方向和程度。</p>
+                <ul>
+                  <li>依据：科学研究、实验数据、行业报告</li>
+                  <li>产出：相关性因素、方向与程度</li>
+                  <li>适用：因果关系暂时无法解析的问题</li>
+                </ul>
+              </div>
+            </div>
+            <p class="m04-contrast__note">
+              当无法有效细分和解析出因果性关系时，描述性知识成为设计、描述和总结程序性知识的重要参考，
+              通过对描述性知识中的相关性关系逼近因果性关系。例如药品微生物限度不合格，可依《微生物限度检查法》
+              判定违规，却无法确定是哪个环节导致大肠埃希菌检出，只能从科学研究中找相关性原因。
+            </p>
+          </article>
+        </div>
+
+        <ul class="m04-principles">
+          <li class="m04-principle reveal">
+            <span class="m04-principle__index">01</span>
+            <h3>任务赋值</h3>
+            <p>以任务范式确定分析对象与判断标准，先定性、再定量，不做无边界分析。</p>
+          </li>
+          <li class="m04-principle reveal">
+            <span class="m04-principle__index">02</span>
+            <h3>强相关优先</h3>
+            <p>只分析元素之间的强相关与互作用关系，弱相关线索留给后续验证。</p>
+          </li>
+          <li class="m04-principle reveal">
+            <span class="m04-principle__index">03</span>
+            <h3>两种分析互证</h3>
+            <p>程序性知识给出一般因果，描述性知识补足方向与程度，结论互相校验。</p>
+          </li>
+          <li class="m04-principle reveal">
+            <span class="m04-principle__index">04</span>
+            <h3>逼近因果</h3>
+            <p>相关关系不是终点，而是逼近因果、支撑决策与建模的过渡。</p>
+          </li>
+        </ul>
+      </section>
+
+      <!-- =================================================================
+           两系统五要素
+           ================================================================= -->
+      <section data-collapse class="m04-section" id="objects" aria-labelledby="m04-objects-title">
+        <header class="m04-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>02 · OBJECTS</p>
+          <h2 class="m04-section__title" id="m04-objects-title">两系统五要素，构成分析的坐标系</h2>
+          <p class="m04-section__desc">
+            主动系统与对象系统各含主体、行为、客体、时间、空间五要素。关联化分析细分和解析这些要素，
+            以及由它们派生的状态、诉求、问题、目标、方案与效果，让抽象问题落到可指认的对象上。
+          </p>
+        </header>
+
+        <div class="m04-objects">
+          <article class="panel m04-sys m04-sys--active reveal">
+            <header class="m04-sys__head">
+              <h3>主动系统</h3>
+              <span class="m04-sys__en">ACTIVE SYSTEM</span>
+            </header>
+            <p class="m04-sys__desc">发起行为、追求目标的一方：企业、部门、组织或个人。</p>
+            <div class="m04-sys__elems">
+              <div class="m04-sys__elem"><b>01</b><strong>主体</strong><span>疫苗生产企业 · 生产与质量负责人</span></div>
+              <div class="m04-sys__elem"><b>02</b><strong>行为</strong><span>原液勾兑、使用过期原液、记录填报</span></div>
+              <div class="m04-sys__elem"><b>03</b><strong>客体</strong><span>疫苗原液、批签发资料与检验记录</span></div>
+              <div class="m04-sys__elem"><b>04</b><strong>时间</strong><span>生产周期、批签发申报与检验时点</span></div>
+              <div class="m04-sys__elem"><b>05</b><strong>空间</strong><span>生产车间、质量检验室</span></div>
+            </div>
+          </article>
+
+          <div class="m04-relay reveal" aria-hidden="true">
+            <span class="m04-relay__line"></span>
+            <span class="m04-relay__core">关系</span>
+            <span class="m04-relay__tag">强相关 · 互作用</span>
+            <span class="m04-relay__line"></span>
+          </div>
+
+          <article class="panel m04-sys m04-sys--object reveal">
+            <header class="m04-sys__head">
+              <h3>对象系统</h3>
+              <span class="m04-sys__en">OBJECT SYSTEM</span>
+            </header>
+            <p class="m04-sys__desc">承受行为、被治理或被服务的一方：监管对象、产品、事件与外部环境。</p>
+            <div class="m04-sys__elems">
+              <div class="m04-sys__elem"><b>01</b><strong>主体</strong><span>国家药品监督管理局、中检院</span></div>
+              <div class="m04-sys__elem"><b>02</b><strong>行为</strong><span>批签发审核、飞行检查、公示</span></div>
+              <div class="m04-sys__elem"><b>03</b><strong>客体</strong><span>疫苗产品、公众健康与市场秩序</span></div>
+              <div class="m04-sys__elem"><b>04</b><strong>时间</strong><span>批签发时点、公示与召回窗口</span></div>
+              <div class="m04-sys__elem"><b>05</b><strong>空间</strong><span>监管平台、流通与接种环节</span></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="m04-chain reveal" aria-label="由要素派生的分析维度">
+          <span class="m04-chain__label">细分与解析</span>
+          <span class="m04-chain__step">状态</span>
+          <span class="m04-chain__arrow">→</span>
+          <span class="m04-chain__step">诉求</span>
+          <span class="m04-chain__arrow">→</span>
+          <span class="m04-chain__step">问题</span>
+          <span class="m04-chain__arrow">→</span>
+          <span class="m04-chain__step">目标</span>
+          <span class="m04-chain__arrow">→</span>
+          <span class="m04-chain__step">方案</span>
+          <span class="m04-chain__arrow">→</span>
+          <span class="m04-chain__step">效果</span>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           三环节
+           ================================================================= -->
+      <section data-collapse class="m04-section" id="pipeline" aria-labelledby="m04-pipeline-title">
+        <header class="m04-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>03 · PIPELINE</p>
+          <h2 class="m04-section__title" id="m04-pipeline-title">实例分析 → 类分析 → 构建业务模型</h2>
+          <p class="m04-section__desc">
+            三个环节由知识工程师完成，前后相互承接。实例分析与类分析，都是根据已有的描述性知识或程序性知识，
+            找到并归纳对象系统问题的现象、根源和症结；构建业务模型则进一步指向系统目标的实现。
+          </p>
+        </header>
+
+        <div class="m04-pipeline">
+          <article class="panel m04-pipeline__step reveal" style="--tone: var(--cyan)">
+            <div class="m04-pipeline__top">
+              <span class="m04-pipeline__num">01</span>
+              <h3>实例分析</h3>
+            </div>
+            <p>
+              针对预置资源库典型事件库中的事件，基于任务范式分析问题的现象、根源与症结。
+              并非所有实例都需要分析：先用统计选出优先实例，再进入具体事件。
+            </p>
+            <div class="m04-pipeline__pre">
+              <span>前置统计</span>
+              <ul>
+                <li>不同问题的事件数量统计</li>
+                <li>事件类型统计：安全类死亡、安全类非死亡、非安全类</li>
+              </ul>
+            </div>
+            <div class="m04-pipeline__io">
+              <span>成果</span>
+              <strong>现象 · 根源 · 症结</strong>
+            </div>
+          </article>
+
+          <article class="panel m04-pipeline__step reveal" style="--tone: var(--teal)">
+            <div class="m04-pipeline__top">
+              <span class="m04-pipeline__num">02</span>
+              <h3>类分析</h3>
+            </div>
+            <p>
+              在实例分类的基础上，归纳出某一群实例所有共有的特点。归类的依据可以是任务范式中的任一元素，
+              分类之后才能看到跨实例重复出现的问题模式。
+            </p>
+            <div class="m04-pipeline__pre">
+              <span>常见归类依据</span>
+              <ul>
+                <li>问题发生的环节</li>
+                <li>事件类型与主体行为</li>
+              </ul>
+            </div>
+            <div class="m04-pipeline__io">
+              <span>成果</span>
+              <strong>类 · 共性特点 · 问题模式</strong>
+            </div>
+          </article>
+
+          <article class="panel m04-pipeline__step reveal" style="--tone: var(--violet)">
+            <div class="m04-pipeline__top">
+              <span class="m04-pipeline__num">03</span>
+              <h3>构建业务模型</h3>
+            </div>
+            <p>
+              根据监测对策的行为模式，聚焦类中一个问题的一个根源，建立基于特定任务的角色行为场景模型，
+              让监管重点、措施与指标形成闭环。
+            </p>
+            <div class="m04-pipeline__pre">
+              <span>模型要素</span>
+              <ul>
+                <li>角色 · 动机 · 行为 · 漏洞</li>
+                <li>措施 · 指标 · 阈值</li>
+              </ul>
+            </div>
+            <div class="m04-pipeline__io">
+              <span>成果</span>
+              <strong>业务模型 + 监测指标</strong>
+            </div>
+          </article>
+        </div>
+
+        <div class="m04-pipeline__loop reveal">
+          <span class="m04-flow__loop-icon" aria-hidden="true">↺</span>
+          <p>
+            <strong>前后承接</strong>：实例分析发现现象与根源，类分析归纳共性，业务模型落到角色行为与监测指标；
+            如果模型无法回到具体实例验证，就回到实例分析重新校准根源。
+          </p>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           案例
+           ================================================================= -->
+      <section data-collapse class="m04-section" id="cases" aria-labelledby="m04-cases-title">
+        <header class="m04-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>04 · CASE</p>
+          <h2 class="m04-section__title" id="m04-cases-title">从事件统计到业务模型：三个真实片段</h2>
+          <p class="m04-section__desc">
+            同一个方法可以在不同领域复用：先统计筛选、再分析因果、最后把结论固化为可监测的业务模型。
+          </p>
+        </header>
+
+        <div class="panel m04-case reveal" data-case>
+          <div class="m04-case__tabs" role="tablist" aria-label="关联化分析案例">
+            <button class="m04-case__tab is-active" type="button" role="tab" aria-selected="true"
+                    aria-controls="m04-case-hongmao" data-case-tab="hongmao">鸿茅药酒 · 监管新模式</button>
+            <button class="m04-case__tab" type="button" role="tab" aria-selected="false"
+                    aria-controls="m04-case-tibetan" data-case-tab="tibetan">藏药 · 实例筛选</button>
+            <button class="m04-case__tab" type="button" role="tab" aria-selected="false"
+                    aria-controls="m04-case-vaccine" data-case-tab="vaccine">疫苗 · 类分析与业务模型</button>
+          </div>
+
+          <div class="m04-case__panel" id="m04-case-hongmao" role="tabpanel" data-case-panel="hongmao">
+            <p class="m04-case__lead">
+              通过对鸿茅药酒事件发展过程中鸿茅国药的回应、国家药品监督管理局与公安部等部门发出信息的分析，
+              总结出监管过程中存在的四类问题，并据此设计新的监管模式。
+            </p>
+            <div class="m04-problem-grid">
+              <div class="m04-problem">
+                <b>共而未治</b>
+                <span>多个部门都掌握信息、都有动作，但没有形成联合处置与闭环。</span>
+              </div>
+              <div class="m04-problem">
+                <b>治而未共</b>
+                <span>单一部门处置，缺少跨部门的信息共享与协同取证。</span>
+              </div>
+              <div class="m04-problem">
+                <b>线上线下</b>
+                <span>线上广告与线下生产经营的痕迹彼此割裂，难以互相印证。</span>
+              </div>
+              <div class="m04-problem">
+                <b>相互脱节</b>
+                <span>企业自证、政府取证与公众监督之间没有形成闭环。</span>
+              </div>
+            </div>
+            <div class="m04-case__flow" aria-label="新监管模式">
+              <span>企业自证举证</span><i>→</i>
+              <span>第三方平台取证</span><i>→</i>
+              <span>门户公开</span><i>→</i>
+              <span>消费者监督</span>
+            </div>
+            <p class="m04-case__verdict">
+              针对问题设计出由鸿茅药酒及相关药企通过生产经营系统与互联网提供产品与广告痕迹信息进行自证举证，
+              国家药监局等政府部门通过第三方平台进行自行或者委托取证，并将自证和取证信息通过门户向消费者等主体公开，
+              形成对鸿茅药酒等一类产品的新监管模式。
+            </p>
+          </div>
+
+          <div class="m04-case__panel" id="m04-case-tibetan" role="tabpanel" data-case-panel="tibetan" hidden>
+            <p class="m04-case__lead">
+              实例分析不是对所有事件一视同仁。先做事件数量统计与事件类型统计，再决定优先分析哪一类实例。
+              通过形式化搜集发现藏药领域事件 252 件，其中藏药质量不合格（劣药）事件最多。
+            </p>
+            <div class="m04-statline">
+              <div class="m04-stat"><b>252</b><span>藏药领域事件</span></div>
+              <div class="m04-stat"><b>82</b><span>质量不合格（劣药）事件</span></div>
+              <div class="m04-stat"><b>0</b><span>安全类死亡事件</span></div>
+              <div class="m04-stat"><b>1</b><span>优先分析类别</span></div>
+            </div>
+            <div class="m04-case__flow" aria-label="实例筛选逻辑">
+              <span>事件数量统计</span><i>→</i>
+              <span>事件类型统计</span><i>→</i>
+              <span>安全类非死亡优先</span><i>→</i>
+              <span>质量不合格事件实例分析</span>
+            </div>
+            <p class="m04-case__verdict">
+              藏药领域内无安全类死亡事件，但药品质量不合格会造成人身伤害，属于安全类非死亡事件，
+              因此可以优先对该类事件进行实例分析，再逐步扩展到其他问题类型。
+            </p>
+          </div>
+
+          <div class="m04-case__panel" id="m04-case-vaccine" role="tabpanel" data-case-panel="vaccine" hidden>
+            <p class="m04-case__lead">
+              10 个典型问题疫苗事件中，狂犬病疫苗出现问题的次数明显多于其他疫苗，共 7 次。
+              2018 年中检院分别在 3 月 6 日、10 月 17 日、11 月 13 日和 11 月 20 日公示不予签发信息，
+              狂犬病疫苗涉及 24 个批次、285 万（支、瓶），冻干剂型占比达到 98%。
+            </p>
+            <div class="m04-statline">
+              <div class="m04-stat"><b>10</b><span>典型问题事件</span></div>
+              <div class="m04-stat"><b>7</b><span>狂犬病疫苗事件</span></div>
+              <div class="m04-stat"><b>24</b><span>不予签发批次</span></div>
+              <div class="m04-stat"><b>285 万</b><span>支 / 瓶</span></div>
+              <div class="m04-stat"><b>98%</b><span>冻干剂型占比</span></div>
+            </div>
+            <p class="m04-case__lead" style="margin-top:16px">
+              在类分析阶段，按问题发生的环节归类，可以把长春长生疫苗事件拆成生产环节、批签发、飞行检查三类问题：
+            </p>
+            <div class="m04-problem-grid m04-problem-grid--three">
+              <div class="m04-problem">
+                <b>生产环节</b>
+                <span>原液勾兑、使用过期原液、违规添加核酸物质，动机是节约成本、增加利润。</span>
+              </div>
+              <div class="m04-problem">
+                <b>批签发</b>
+                <span>审核依赖企业提交的生产及检验记录，资料可被修改，难以穿透真实生产。</span>
+              </div>
+              <div class="m04-problem">
+                <b>飞行检查</b>
+                <span>问题多在事后发现，缺少过程性、可连续采集的监测指标。</span>
+              </div>
+            </div>
+            <p class="m04-case__verdict">
+              长春长生案例中，不合格原液二次加工使第一次的检验记录成为漏洞，企业为遮掩而销毁并编造记录；
+              批签发又依赖企业自报资料。因此产品监管的重点需要放在疫苗生产过程中，建立相应的业务模型。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           工作台
+           ================================================================= -->
+      <section class="m04-section m04-workbench" id="workbench" aria-labelledby="m04-workbench-title">
+        <header class="m04-section__head reveal">
+          <div>
+            <p class="eyebrow"><span class="eyebrow__line"></span>05 · WORKBENCH</p>
+            <h2 class="m04-section__title" id="m04-workbench-title">工作台 · 大模型辅助的一次完整关联化分析</h2>
+            <p class="m04-section__desc">
+              按三个环节驱动一次分析：先统计筛选实例，再做实例分析与类分析，最后构建业务模型。
+              每个环节都可以人工复核、修改后再进入下一步；未配置大模型时自动使用内置案例。
+            </p>
+          </div>
+          <div class="m04-modelbar" data-modelbar>
+            <span class="m04-modelbar__dot" data-llm-dot></span>
+            <div class="m04-modelbar__text">
+              <strong data-llm-name>检测大模型配置…</strong>
+              <span data-llm-detail>支持任意 OpenAI 兼容接口</span>
+            </div>
+            <button class="btn btn--ghost m04-modelbar__btn" type="button" data-open-config>配置</button>
+          </div>
+        </header>
+
+        <div class="panel m04-wb reveal">
+          <ol class="m04-stepper" data-stepper aria-label="关联化分析环节">
+            <li>
+              <button class="m04-stepper__btn is-active" type="button" data-step-to="1" aria-current="step">
+                <span class="m04-stepper__num">01</span>
+                <span class="m04-stepper__label">实例筛选与统计</span>
+                <span class="m04-stepper__state" data-step-state="1">待生成</span>
+              </button>
+            </li>
+            <li>
+              <button class="m04-stepper__btn" type="button" data-step-to="2">
+                <span class="m04-stepper__num">02</span>
+                <span class="m04-stepper__label">实例分析</span>
+                <span class="m04-stepper__state" data-step-state="2">待生成</span>
+              </button>
+            </li>
+            <li>
+              <button class="m04-stepper__btn" type="button" data-step-to="3">
+                <span class="m04-stepper__num">03</span>
+                <span class="m04-stepper__label">类分析</span>
+                <span class="m04-stepper__state" data-step-state="3">待生成</span>
+              </button>
+            </li>
+            <li>
+              <button class="m04-stepper__btn" type="button" data-step-to="4">
+                <span class="m04-stepper__num">04</span>
+                <span class="m04-stepper__label">构建业务模型</span>
+                <span class="m04-stepper__state" data-step-state="4">待生成</span>
+              </button>
+            </li>
+          </ol>
+
+          <div class="m04-wb__body">
+            <div class="m04-wb__form">
+              <div class="m04-form-panel" data-form-step="1">
+                <div class="m04-form-panel__head">
+                  <p class="eyebrow">STEP 01</p>
+                  <h3>实例筛选与统计</h3>
+                  <p>统计事件数量与事件类型，判断安全类与非安全类，选出优先分析的实例。</p>
+                </div>
+                <label class="m04-field">
+                  <span>领域</span>
+                  <input type="text" data-input="domain" value="疫苗监管" autocomplete="off">
+                </label>
+                <label class="m04-field">
+                  <span>任务范式</span>
+                  <input type="text" data-input="task" value="疫苗生产环节风险监管与业务建模" autocomplete="off">
+                </label>
+                <label class="m04-field">
+                  <span>事件素材</span>
+                  <textarea rows="6" data-input="event_material">10 个典型问题疫苗事件与 2018 年中检院 4 次不予签发公示：狂犬病疫苗涉及 24 个批次、285 万（支、瓶），冻干剂型占比 98%；10 个事件中狂犬病疫苗出现 7 次。长春长生将抗原含量低的不合格原液二次浓缩后再次使用，并销毁原始检验记录；大连金港违规添加核酸物质以提高产量。与疫苗有关的问题几乎都是安全性事件，未出现安全类死亡事件。</textarea>
+                </label>
+                <label class="m04-field">
+                  <span>统计维度</span>
+                  <select data-input="dimension">
+                    <option value="事件类型" selected>事件类型 · 安全 / 非安全</option>
+                    <option value="问题类型">问题类型 · 质量问题 / 违规问题</option>
+                    <option value="发生环节">发生环节 · 生产 / 批签发 / 检查</option>
+                    <option value="品种">品种 · 按疫苗品种</option>
+                  </select>
+                </label>
+                <div class="m04-form-inline">
+                  <button class="btn btn--ghost" type="button" data-sample-material="event_material">载入示例素材</button>
+                  <button class="btn btn--primary m04-run" type="button" data-run="1">
+                    <span>统计并筛选实例</span>
+                  </button>
+                </div>
+                <p class="m04-form-panel__hint">不是所有实例都需要分析；先统计，再决定优先分析安全类非死亡事件等关键类别。</p>
+              </div>
+
+              <div class="m04-form-panel" data-form-step="2" hidden>
+                <div class="m04-form-panel__head">
+                  <p class="eyebrow">STEP 02</p>
+                  <h3>实例分析</h3>
+                  <p>针对具体实例，沿强相关关系找出问题现象、根源与症结，并给出完整的因果链。</p>
+                </div>
+                <label class="m04-field">
+                  <span>待分析实例</span>
+                  <input type="text" data-input="instance" value="2018 年长春长生疫苗事件 · 生产环节" autocomplete="off">
+                </label>
+                <label class="m04-field">
+                  <span>实例素材</span>
+                  <textarea rows="7" data-input="instance_material">2018 年长春长生疫苗事件。2017 年 2 月至 3 月，长春长生将抗原含量低（小于工艺标准）的不合格原液，经二次浓缩并检测达到配置标准后再次使用；2014 年 8 月至 2017 年 7 月，所有涉案产品均销毁了原始检验记录。企业生产最终需要经过批签发才可上市销售，而批签发审核的一项重要资料就是生产及检验记录。当企业为了节约成本将不合格原液进行二次加工时，第一次的检验记录就会成为漏洞；为遮掩这一事实，企业会去销毁原液的检验记录，并编造新的检验记录。</textarea>
+                </label>
+                <label class="m04-field">
+                  <span>分析方式</span>
+                  <select data-input="analysis_mode">
+                    <option value="自动判断" selected>自动判断</option>
+                    <option value="因果性分析">因果性分析 · 依据程序性知识</option>
+                    <option value="相关性分析">相关性分析 · 依据描述性知识</option>
+                  </select>
+                </label>
+                <div class="m04-form-inline">
+                  <button class="btn btn--ghost" type="button" data-sample-material="instance_material">载入示例素材</button>
+                  <button class="btn btn--primary m04-run" type="button" data-run="2">
+                    <span>分析该实例</span>
+                  </button>
+                </div>
+                <p class="m04-form-panel__hint">现象是“看到了什么”，根源是“为什么会这样”，症结是“卡在哪里”。</p>
+              </div>
+
+              <div class="m04-form-panel" data-form-step="3" hidden>
+                <div class="m04-form-panel__head">
+                  <p class="eyebrow">STEP 03</p>
+                  <h3>类分析</h3>
+                  <p>按任务范式中的元素把实例归类，归纳每一类实例的共同特点与共同根源。</p>
+                </div>
+                <label class="m04-field">
+                  <span>归类依据</span>
+                  <select data-input="classify_dimension">
+                    <option value="问题环节" selected>问题环节 · 生产 / 批签发 / 检查</option>
+                    <option value="事件类型">事件类型 · 安全 / 非安全</option>
+                    <option value="主体行为">主体行为 · 节约成本 / 规避审核</option>
+                    <option value="时间阶段">时间阶段 · 事前 / 事中 / 事后</option>
+                  </select>
+                </label>
+                <label class="m04-field">
+                  <span>补充说明</span>
+                  <textarea rows="3" data-input="classify_basis">以任务范式中的「生产—批签发—监管」环节为归类依据：同一环节上的实例共享行为模式与监管接口，便于归并同类根源。</textarea>
+                </label>
+                <div class="m04-form-note">
+                  <span class="dot dot--teal"></span>
+                  本环节会引用第二步的实例分析结果；如尚未完成实例分析，请先返回上一步。
+                </div>
+                <button class="btn btn--primary m04-run" type="button" data-run="3">
+                  <span>归类并归纳共性</span>
+                </button>
+                <p class="m04-form-panel__hint">归类的依据可以是任务范式中的任一元素，关键是让同类实例的共性能够被说清楚。</p>
+              </div>
+
+              <div class="m04-form-panel" data-form-step="4" hidden>
+                <div class="m04-form-panel__head">
+                  <p class="eyebrow">STEP 04</p>
+                  <h3>构建业务模型</h3>
+                  <p>聚焦一个问题中的一个根源，建立角色行为场景，给出可监测、可勾稽的解决方案。</p>
+                </div>
+                <label class="m04-field">
+                  <span>聚焦问题</span>
+                  <input type="text" data-input="model_focus" value="生产环节 · 成本压力导致原液违规使用与记录造假" autocomplete="off">
+                </label>
+                <label class="m04-field">
+                  <span>角色</span>
+                  <input type="text" data-input="role" value="疫苗生产企业" autocomplete="off">
+                </label>
+                <label class="m04-field">
+                  <span>建模目标</span>
+                  <textarea rows="4" data-input="model_goal">把监管重点前移到疫苗生产过程，用原辅料与产出的数量勾稽、生产过程数据直采穿透企业自报资料，让记录造假在数据异常中暴露。</textarea>
+                </label>
+                <button class="btn btn--primary m04-run" type="button" data-run="4">
+                  <span>生成业务模型</span>
+                </button>
+                <p class="m04-form-panel__hint">模型要能回答：监管重点放在哪里、依据哪些指标发现违规、阈值如何设定。</p>
+              </div>
+
+              <div class="m04-wb__nav">
+                <button class="btn btn--ghost" type="button" data-prev>上一步</button>
+                <button class="btn" type="button" data-next>下一步</button>
+              </div>
+            </div>
+
+            <div class="m04-wb__result" data-result aria-live="polite">
+              <div class="m04-result__empty">
+                <span class="m04-result__icon" aria-hidden="true">
+                  <svg viewBox="0 0 48 48"><circle cx="12" cy="16" r="4" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="36" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="30" cy="36" r="4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="m15.6 14.6 17-2M15 19.6l12.4 14.4M33.4 15l-2.6 17" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".6"/></svg>
+                </span>
+                <strong>等待生成</strong>
+                <p>配置大模型后由模型生成；未配置时自动使用内置案例数据，方便先看完整效果。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           工程要点
+           ================================================================= -->
+      <section data-collapse class="m04-section" id="engineering" aria-labelledby="m04-eng-title">
+        <header class="m04-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>06 · ENGINEERING</p>
+          <h2 class="m04-section__title" id="m04-eng-title">把关系分析做成可复用的工程</h2>
+        </header>
+
+        <div class="m04-eng">
+          <article class="panel m04-eng__card reveal">
+            <span class="m04-eng__index">01</span>
+            <h3>关系先于措施</h3>
+            <p>不急于给方案，先把现象、根源、症结之间的关系理清；关系错了，措施一定偏。</p>
+          </article>
+          <article class="panel m04-eng__card reveal">
+            <span class="m04-eng__index">02</span>
+            <h3>两种分析互证</h3>
+            <p>程序性知识定一般因果，描述性知识补方向与程度，相关关系用来逼近因果。</p>
+          </article>
+          <article class="panel m04-eng__card reveal">
+            <span class="m04-eng__index">03</span>
+            <h3>模型落到指标</h3>
+            <p>业务模型必须能回答监管重点在哪里、用什么指标发现违规，否则只是解释。</p>
+          </article>
+        </div>
+
+        <div class="panel m04-next reveal">
+          <div>
+            <p class="eyebrow">NEXT METHOD</p>
+            <h3>05 数量化计算</h3>
+            <p>定性之后引入指标体系，对实体和实体关系做定量分析，把业务判断转化为可计算模型。</p>
+          </div>
+          <a class="btn" href="/module/m05">继续 → 数量化计算</a>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ===================================================================
+         侧栏
+         =================================================================== -->
+    <aside class="module-side">
+      <div class="panel side-card reveal">
+        <header class="side-card__head">
+          <h2>同组模块</h2>
+          <span class="pill pill--sm">{{ siblings|length }}</span>
+        </header>
+        <ul class="side-list">
+          {% for sibling in siblings %}
+          <li>
+            <a class="side-list__item {% if sibling.code == module.code %}is-current{% endif %}" href="{{ sibling.href }}">
+              <span class="side-list__text">
+                <strong>{{ sibling.title }}</strong>
+                <em>{{ sibling.en_title }}</em>
+              </span>
+              <span class="side-list__go" aria-hidden="true">→</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="panel side-card m04-side-status reveal" data-side-status>
+        <header class="side-card__head">
+          <h2>工作台状态</h2>
+          <span class="pill pill--sm" data-side-badge>待开始</span>
+        </header>
+        <div class="m04-side-model">
+          <span class="m04-modelbar__dot" data-llm-dot></span>
+          <div>
+            <strong data-llm-name>检测中…</strong>
+            <span data-llm-detail>支持 OpenAI 兼容接口</span>
+          </div>
+        </div>
+        <ol class="m04-side-steps">
+          <li data-side-step="1"><i></i><span>实例筛选与统计</span><em data-side-value="1">未生成</em></li>
+          <li data-side-step="2"><i></i><span>实例分析</span><em data-side-value="2">未生成</em></li>
+          <li data-side-step="3"><i></i><span>类分析</span><em data-side-value="3">未生成</em></li>
+          <li data-side-step="4"><i></i><span>构建业务模型</span><em data-side-value="4">未生成</em></li>
+        </ol>
+        <div class="m04-side-count">
+          <span>已统计事件</span>
+          <strong data-side-records>0</strong>
+          <span>件</span>
+        </div>
+        <button class="btn btn--ghost m04-side-reset" type="button" data-reset>重置流程</button>
+      </div>
+
+      <div class="panel side-card m04-role-card reveal">
+        <p class="eyebrow">ROLE</p>
+        <h2>知识工程师</h2>
+        <p>
+          关联化分析的执行角色。以实例及实例的类为对象，用两种分析方法逼近因果，把结论固化为业务模型。
+        </p>
+        <ul>
+          <li>以任务范式为分析边界</li>
+          <li>用两种分析互相校验</li>
+          <li>把结论落成监测指标</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <nav class="module-pager" aria-label="模块翻页">
+    <a class="module-pager__link" href="/module/m03">
+      <span class="module-pager__dir">上一方法</span>
+      <strong>逻辑化存储</strong>
+      <em>LOGICAL STORAGE</em>
+    </a>
+    <a class="module-pager__home" href="/">首页</a>
+    <a class="module-pager__link module-pager__link--next" href="/module/m05">
+      <span class="module-pager__dir">下一方法</span>
+      <strong>数量化计算</strong>
+      <em>QUANTITATIVE COMPUTING</em>
+    </a>
+  </nav>
+</main>
+
+<!-- =====================================================================
+     大模型配置弹窗
+     ===================================================================== -->
+<dialog class="m04-dialog" id="m04-config-dialog" aria-labelledby="m04-config-title">
+  <div class="m04-dialog__panel" data-config-form>
+    <header class="m04-dialog__head">
+      <div>
+        <p class="eyebrow">MODEL GATEWAY</p>
+        <h2 id="m04-config-title">配置大模型</h2>
+        <p>支持任意 OpenAI 兼容的 <code>/chat/completions</code> 接口；配置保存在本机 SQLite，不会上传。</p>
+      </div>
+      <button class="m04-dialog__close" type="button" data-close-config aria-label="关闭配置弹窗">×</button>
+    </header>
+
+    <div class="m04-presets" data-presets aria-label="服务商预设"></div>
+
+    <div class="m04-dialog__grid">
+      <label class="m04-field">
+        <span>服务商</span>
+        <select data-config-field="provider"></select>
+      </label>
+      <label class="m04-field">
+        <span>模型名称</span>
+        <input type="text" data-config-field="model" placeholder="deepseek-chat" autocomplete="off">
+      </label>
+    </div>
+    <label class="m04-field">
+      <span>Base URL</span>
+      <input type="text" data-config-field="base_url" placeholder="https://api.deepseek.com/v1" autocomplete="off" spellcheck="false">
+    </label>
+    <label class="m04-field">
+      <span>API Key</span>
+      <input type="password" data-config-field="api_key" placeholder="留空表示保留已保存的 Key" autocomplete="off">
+      <em class="m04-field__hint" data-key-hint>尚未保存 Key</em>
+    </label>
+
+    <div class="m04-dialog__grid">
+      <label class="m04-field">
+        <span>温度 Temperature <b data-temp-value>0.3</b></span>
+        <input type="range" min="0" max="1.5" step="0.1" value="0.3" data-config-field="temperature">
+      </label>
+      <label class="m04-field">
+        <span>最大输出 Tokens</span>
+        <input type="number" min="256" max="16000" step="256" value="3072" data-config-field="max_tokens">
+      </label>
+    </div>
+
+    <label class="m04-check">
+      <input type="checkbox" data-config-field="clear_key">
+      清除已保存的 API Key
+    </label>
+
+    <div class="m04-dialog__result" data-config-result aria-live="polite"></div>
+
+    <footer class="m04-dialog__foot">
+      <p>也支持环境变量 <code>SWM_LLM_BASE_URL</code> / <code>SWM_LLM_MODEL</code> / <code>SWM_LLM_API_KEY</code>。</p>
+      <div>
+        <button class="btn btn--ghost" type="button" data-test-config>测试连接</button>
+        <button class="btn btn--primary" type="button" data-save-config>保存配置</button>
+      </div>
+    </footer>
+  </div>
+</dialog>
+
+<div class="m04-toast" id="m04-toast" role="status" aria-live="polite"></div>
+<noscript>
+  <p class="m04-noscript">工作台需要启用 JavaScript；页面内容本身可以直接阅读。</p>
+</noscript>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/m04.js') }}?v=4" defer></script>
+{% endblock %}

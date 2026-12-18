@@ -1,0 +1,152 @@
+{
+  "generated_at": "2026-12-12T17:27:59+08:00",
+  "generator": "scripts/build_swm_ontology.py",
+  "signature": "swm-excel-33e85cba2358",
+  "namespace": "https://ontology.kingsware.cn/swm/social-world#",
+  "ontology_iri": "https://ontology.kingsware.cn/swm/social-world",
+  "prefix": "swm",
+  "source": {
+    "file": "【本体建模】社会世界模型词表词典 - 20261201-V1.xlsx",
+    "path": "C:\\Users\\einst\\Desktop\\本体\\Kingsware\\【本体建模】社会世界模型词表词典 - 20261201-V1.xlsx",
+    "bytes": 5354102,
+    "size": "5.1 MB",
+    "updated": "2026-12-12T16:26:43+08:00",
+    "sheets": [
+      {
+        "name": "社会世界模型词表",
+        "rows": 7670,
+        "columns": 19
+      },
+      {
+        "name": "社会世界模型词典",
+        "rows": 7668,
+        "columns": 32
+      },
+      {
+        "name": "表1-行业本体",
+        "rows": 1856,
+        "columns": 8
+      },
+      {
+        "name": "表2-领域本体-S",
+        "rows": 4737,
+        "columns": 15
+      },
+      {
+        "name": "表2-领域本体-市场监管领域",
+        "rows": 122,
+        "columns": 3
+      },
+      {
+        "name": "表2-领域本体-I65软件和信息技术服务业",
+        "rows": 452,
+        "columns": 6
+      },
+      {
+        "name": "表2-领域本体-J6621商业银行服务",
+        "rows": 458,
+        "columns": 8
+      },
+      {
+        "name": "表3-层级本体",
+        "rows": 3,
+        "columns": 13
+      },
+      {
+        "name": "表4-区域本体-区县级",
+        "rows": 3522,
+        "columns": 11
+      },
+      {
+        "name": "表4-区域本体-区县以下",
+        "rows": 38619,
+        "columns": 13
+      }
+    ]
+  },
+  "stats": {
+    "core": {
+      "classes": 474,
+      "object_properties": 12,
+      "data_properties": 6,
+      "individuals": 34,
+      "axioms": 7,
+      "core_levels": 5,
+      "industry": 117,
+      "market_domains": 138,
+      "hierarchy_levels": 14,
+      "regions": 34
+    },
+    "vocabulary": {
+      "classes": 13632,
+      "roots": 1,
+      "max_level": 13,
+      "definitions": 13632,
+      "class_total": 13632
+    },
+    "core_annotations": 519,
+    "core_axioms": 666
+  },
+  "files": [
+    {
+      "key": "core-owl",
+      "label": "社会世界模型本体 · RDF/XML",
+      "format": "RDF/XML (.owl)",
+      "filename": "swm-social-world.owl",
+      "url": "/ontology/swm-social-world.owl",
+      "media_type": "application/rdf+xml",
+      "description": "工作台默认本体：词表前五层 + 表1 行业 / 表2 领域 / 表3 层级 / 表4 省级行政区个体。",
+      "bytes": 385076,
+      "size": "376.1 KB",
+      "updated": "2026-12-12T17:28:20+08:00"
+    },
+    {
+      "key": "core-ttl",
+      "label": "社会世界模型本体 · Turtle",
+      "format": "Turtle (.ttl)",
+      "filename": "swm-social-world.ttl",
+      "url": "/ontology/swm-social-world.ttl",
+      "media_type": "text/turtle",
+      "description": "同一份核心本体的 Turtle 序列化，便于脚本与图数据库导入。",
+      "bytes": 287130,
+      "size": "280.4 KB",
+      "updated": "2026-12-12T17:28:20+08:00"
+    },
+    {
+      "key": "core-json",
+      "label": "社会世界模型本体 · JSON",
+      "format": "SWM JSON (.json)",
+      "filename": "swm-social-world.json",
+      "url": "/ontology/swm-social-world.json",
+      "media_type": "application/json",
+      "description": "工作台种子数据，可直接通过「导入 OWL / JSON」重建本体。",
+      "bytes": 354727,
+      "size": "346.4 KB",
+      "updated": "2026-12-12T17:28:20+08:00"
+    },
+    {
+      "key": "vocab-owl",
+      "label": "社会世界模型词表 · 十三层全量",
+      "format": "RDF/XML (.owl)",
+      "filename": "swm-vocabulary.owl",
+      "url": "/ontology/swm-vocabulary.owl",
+      "media_type": "application/rdf+xml",
+      "description": "完整十三层词表（13,632 个概念类，含逐条定义），适合在 Protégé 中浏览；站内可在「信息本体网」逐层浏览。",
+      "bytes": 14248913,
+      "size": "13.6 MB",
+      "updated": "2026-12-12T17:28:21+08:00"
+    },
+    {
+      "key": "vocab-ttl",
+      "label": "社会世界模型词表 · Turtle",
+      "format": "Turtle (.ttl)",
+      "filename": "swm-vocabulary.ttl",
+      "url": "/ontology/swm-vocabulary.ttl",
+      "media_type": "text/turtle",
+      "description": "全量词表的 Turtle 序列化。",
+      "bytes": 12181949,
+      "size": "11.6 MB",
+      "updated": "2026-12-12T17:28:21+08:00"
+    }
+  ]
+}

@@ -1,0 +1,927 @@
+{% extends "base.html" %}
+{% block title %}形式化搜集 · {{ site.name }}{% endblock %}
+{% block description %}形式化搜集是领域知识工程八种生产方法的第一种：在任务范式下确定有限搜集范围，从信息的形式出发，以人工与自动两种方式，把分散的事实与知识集成为可计算、可追溯的预置信息资源库。{% endblock %}
+{% block body_class %}page-module page-m01{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/page.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/m01.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/dke.css') }}">
+{% endblock %}
+
+{% block main %}
+<main id="main" class="m01-page">
+
+  <nav class="crumbs" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span class="crumbs__sep">/</span>
+    <a href="/sitemap">{{ group.name }}</a>
+    <span class="crumbs__sep">/</span>
+    <span class="crumbs__current" aria-current="page">{{ module.title }}</span>
+  </nav>
+
+  <!-- =====================================================================
+       Hero · 方法档案
+       ===================================================================== -->
+  <section class="m01-hero panel panel--methods reveal" aria-labelledby="m01-title">
+    <div class="m01-hero__main">
+      <p class="eyebrow">
+        <span class="eyebrow__line"></span>DKE · METHOD 01
+        <span class="m01-hero__en">FORMALIZED COLLECTION</span>
+      </p>
+      <h1 class="m01-hero__title" id="m01-title">形式化搜集</h1>
+      <p class="m01-hero__sub">从信息的形式出发，把分散的事实与知识集成可计算的预置信息资源库</p>
+      <p class="m01-hero__desc">
+        形式化搜集是在任务范式下，根据特定任务的信息需求确定有限搜集范围后，以信息的形式为出发点，
+        通过人工搜集与自动搜集两种方式，系统化、标准化、结构化地搜寻事实信息和知识信息，
+        并集成为预置信息资源库的工程方法。
+      </p>
+      <ul class="m01-hero__tags" aria-label="方法关键词">
+        <li class="tag tag--teal">任务范式</li>
+        <li class="tag tag--teal">有限范围</li>
+        <li class="tag">信息形式</li>
+        <li class="tag">结构化集成</li>
+        <li class="tag tag--gold">情报整编师</li>
+      </ul>
+      <div class="m01-hero__actions">
+        <a class="btn btn--primary" href="#workbench">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          进入搜集工作台
+        </a>
+        <button class="btn btn--ghost" type="button" data-open-config>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 1.6v2M8 12.4v2M1.6 8h2M12.4 8h2M3.5 3.5l1.4 1.4M11.1 11.1l1.4 1.4M12.5 3.5l-1.4 1.4M4.9 11.1l-1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          配置大模型
+        </button>
+      </div>
+    </div>
+
+    <aside class="m01-hero__side">
+      <div class="m01-seal" aria-hidden="true">
+        <span class="m01-seal__orbit m01-seal__orbit--a"></span>
+        <span class="m01-seal__orbit m01-seal__orbit--b"></span>
+        <span class="m01-seal__tick"></span>
+        <strong>01</strong>
+        <em>FORMALIZED<br>COLLECTION</em>
+      </div>
+      <dl class="m01-hero__stats">
+        <div><dt>资源大类</dt><dd><b>3</b><span>大类</span></dd></div>
+        <div><dt>资源小类</dt><dd><b>11</b><span>小类</span></dd></div>
+        <div><dt>人工环节</dt><dd><b>4</b><span>环节</span></dd></div>
+        <div><dt>搜集方式</dt><dd><b>2</b><span>种</span></dd></div>
+      </dl>
+    </aside>
+  </section>
+
+  <div class="module-layout">
+    <div class="m01-main">
+
+      <!-- =================================================================
+           定义与位置
+           ================================================================= -->
+      <section data-collapse class="m01-section" id="method" aria-labelledby="m01-method-title">
+        <header class="m01-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>01 · DEFINITION</p>
+          <h2 class="m01-section__title" id="m01-method-title">先有任务范式，再划定有限范围</h2>
+          <p class="m01-section__desc">
+            形式化搜集不从信息内容开始，而从信息的形式开始：体裁、载体、属性、来源一旦确定，
+            领域知识工程师就可以不受专业知识约束，在任何领域识别并汇聚专业知识。
+          </p>
+        </header>
+
+        <div class="m01-def-grid">
+          <article class="panel m01-def reveal">
+            <p class="m01-def__quote">
+              “以领域、区域和任务为限定，把现实世界中高度分散的信息汇聚起来，还原客观事实的全貌。”
+            </p>
+            <dl class="m01-facts">
+              <div>
+                <dt>出发点</dt>
+                <dd>信息的形式——体裁、载体、属性与来源，而不是信息内容本身</dd>
+              </div>
+              <div>
+                <dt>前置条件</dt>
+                <dd>任务范式 → 信息需求 → 有限搜集范围，三步锁定采集边界</dd>
+              </div>
+              <div>
+                <dt>产出物</dt>
+                <dd>与范式逻辑元素相互映射的预置信息资源库，是知识产品的预置信息构件</dd>
+              </div>
+              <div>
+                <dt>执行角色</dt>
+                <dd>工程团队中的情报整编师，负责信息选择、采集与组织</dd>
+              </div>
+            </dl>
+            <p class="m01-def__foot">
+              从信息资源建设理论与信息行为学的角度看，形式化搜集是领域知识工程学对信息资源建设过程中
+              信息选择、采集与组织总结的一种新模式，是一种基于领域价值判断与需求感知的信息搜寻行为。
+            </p>
+          </article>
+
+          <article class="panel m01-contrast reveal">
+            <header class="m01-contrast__head">
+              <div>
+                <p class="eyebrow">TWO TRACKS</p>
+                <h3>人工搜集 × 自动搜集</h3>
+              </div>
+              <span class="pill pill--sm">相互独立 · 相互关联</span>
+            </header>
+            <div class="m01-contrast__cols">
+              <div class="m01-track m01-track--human">
+                <h4>人工搜集</h4>
+                <p>知识工程师基于自身的信息搜寻能力完成采集，是形式化搜集必须使用的方式。</p>
+                <ul>
+                  <li>适合小范围、不适合批量爬取的文献</li>
+                  <li>单篇独立页面、非结构化材料</li>
+                  <li>为自动搜集提供 URLs 清单与样例模板</li>
+                </ul>
+              </div>
+              <div class="m01-track m01-track--auto">
+                <h4>自动搜集</h4>
+                <p>基于人工圈定的范围与样例，通过网络爬虫自动化、高效地批量获取预置知识。</p>
+                <ul>
+                  <li>依赖高度智能的搜集工具</li>
+                  <li>集成软件：八爪鱼、爬山虎、集搜客</li>
+                  <li>可编码工具：Java、Python、R、PHP</li>
+                </ul>
+              </div>
+            </div>
+            <p class="m01-contrast__note">
+              初级阶段由人工为自动提供收集范围与样例模板；自动搜集在对样本学习的基础上批量获取，
+              形成特定领域的预置资源，为后续主题化标引、关联化分析、数量化计算、逻辑化存储、
+              结构化表达与可视化呈现奠定知识基础。
+            </p>
+          </article>
+        </div>
+
+        <ul class="m01-principles">
+          <li class="m01-principle reveal">
+            <span class="m01-principle__index">01</span>
+            <h3>反泛知识论</h3>
+            <p>不追求无边界的全量知识，只采集任务范式所需的那一部分。</p>
+          </li>
+          <li class="m01-principle reveal">
+            <span class="m01-principle__index">02</span>
+            <h3>条件约束性</h3>
+            <p>范围、渠道、属性、模板一旦给定，采集结果才可比较、可复用。</p>
+          </li>
+          <li class="m01-principle reveal">
+            <span class="m01-principle__index">03</span>
+            <h3>确定性</h3>
+            <p>以信息的形式为锚点，用统一规范消除采集过程中的随意性。</p>
+          </li>
+          <li class="m01-principle reveal">
+            <span class="m01-principle__index">04</span>
+            <h3>持续伴随</h3>
+            <p>搜集是持续进行的工程，交付后仍提供伴随式的终生知识服务。</p>
+          </li>
+        </ul>
+      </section>
+
+      <!-- =================================================================
+           预置信息资源库
+           ================================================================= -->
+      <section data-collapse class="m01-section" id="library" aria-labelledby="m01-library-title">
+        <header class="m01-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>02 · OUTPUT</p>
+          <h2 class="m01-section__title" id="m01-library-title">产出：预置信息资源库</h2>
+          <p class="m01-section__desc">
+            预置信息资源库是形式化的，与范式的逻辑元素相互映射，是知识产品的预置信息构件。
+            按事实信息与知识信息分为三大类十一小类，为知识产品生产提供原材料。
+          </p>
+        </header>
+
+        <div class="m01-library">
+          <article class="panel m01-lib m01-lib--fact reveal">
+            <header class="m01-lib__head">
+              <span class="m01-lib__index">A</span>
+              <div>
+                <h3>事实信息资源库</h3>
+                <p>FACT RESOURCES</p>
+              </div>
+              <span class="pill pill--sm">3 小类</span>
+            </header>
+            <ul class="m01-types">
+              <li>
+                <span class="m01-type__num">01</span>
+                <div><strong>典型事件</strong><span>突发事件、典型案例、事故复盘</span></div>
+              </li>
+              <li>
+                <span class="m01-type__num">02</span>
+                <div><strong>司法执法</strong><span>裁判文书、行政处罚决定、执法案例</span></div>
+              </li>
+              <li>
+                <span class="m01-type__num">03</span>
+                <div><strong>综合动态</strong><span>领域工作动态、行业通报、月度简报</span></div>
+              </li>
+            </ul>
+            <p class="m01-lib__note">
+              事实信息回答“发生了什么”，为事件复盘、态势判断与责任追溯提供原始素材。
+            </p>
+          </article>
+
+          <article class="panel m01-lib m01-lib--knowledge reveal">
+            <header class="m01-lib__head">
+              <span class="m01-lib__index">B</span>
+              <div>
+                <h3>知识信息资源库</h3>
+                <p>KNOWLEDGE RESOURCES</p>
+              </div>
+              <span class="pill pill--sm">7 小类</span>
+            </header>
+            <div class="m01-lib__split">
+              <div>
+                <p class="m01-lib__label">程序性知识</p>
+                <ul class="m01-types m01-types--compact">
+                  <li><div><strong>党的文献</strong><span>党章、党代会报告、重要决议</span></div></li>
+                  <li><div><strong>两会文件</strong><span>政府工作报告、议案提案、预算报告</span></div></li>
+                  <li><div><strong>专项政策</strong><span>五年规划、专项意见、实施方案</span></div></li>
+                  <li><div><strong>领导指示</strong><span>讲话、批示、指示原文</span></div></li>
+                  <li><div><strong>法律法规</strong><span>法律、行政法规、部门规章、地方性法规</span></div></li>
+                  <li><div><strong>标准规范</strong><span>国家标准、行业标准、团体标准</span></div></li>
+                </ul>
+              </div>
+              <div>
+                <p class="m01-lib__label">描述性知识</p>
+                <ul class="m01-types m01-types--compact">
+                  <li><div><strong>科学研究</strong><span>论文、研究报告、实验数据</span></div></li>
+                </ul>
+              </div>
+            </div>
+            <p class="m01-lib__note">
+              程序性知识回答“怎么做”，描述性知识回答“是什么”；两类知识共同支撑规则沉淀与专业判断。
+            </p>
+          </article>
+
+          <article class="panel m01-lib m01-lib--global reveal">
+            <header class="m01-lib__head">
+              <span class="m01-lib__index">C</span>
+              <div>
+                <h3>国外资源信息资源库</h3>
+                <p>GLOBAL RESOURCES</p>
+              </div>
+              <span class="pill pill--sm">1 小类</span>
+            </header>
+            <ul class="m01-types">
+              <li>
+                <span class="m01-type__num">11</span>
+                <div><strong>国外事实与知识资源</strong><span>国际组织文件、外国政府公报、海外智库报告</span></div>
+              </li>
+            </ul>
+            <ul class="m01-lib__points">
+              <li><strong>语言与版本</strong>保留原文与译本对照，记录版本生效时间</li>
+              <li><strong>发布主体</strong>优先国际组织、外国政府与权威智库渠道</li>
+              <li><strong>映射关系</strong>与国内资源建立主题对应，便于对照分析</li>
+            </ul>
+            <p class="m01-lib__note">
+              同时包含事实信息与知识信息，是预置资源库中的跨境补充层，
+              用于对照国际规则、跟踪外部环境变化。
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           流程
+           ================================================================= -->
+      <section data-collapse class="m01-section" id="flow" aria-labelledby="m01-flow-title">
+        <header class="m01-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>03 · PIPELINE</p>
+          <h2 class="m01-section__title" id="m01-flow-title">四个环节，人工与自动相互关联</h2>
+          <p class="m01-section__desc">
+            人工搜集的前三个环节同时为自动搜集确定交付样例模板和搜集范围；
+            检验不通过则重新提取主题词，进入新一轮搜集。
+          </p>
+        </header>
+
+        <div class="panel m01-flow reveal">
+          <ol class="m01-flow__steps">
+            <li class="m01-step">
+              <span class="m01-step__num">01</span>
+              <h3>确认搜集需求</h3>
+              <p>明确需要采集哪些内容、哪种类型的信息。</p>
+              <div class="m01-step__io">
+                <span>成果</span>
+                <strong>分级主题词表</strong>
+              </div>
+            </li>
+            <li class="m01-step">
+              <span class="m01-step__num">02</span>
+              <h3>圈选搜集范围</h3>
+              <p>确定渠道，梳理基础属性与扩展属性，选择人工或自动。</p>
+              <div class="m01-step__io">
+                <span>成果</span>
+                <strong>渠道清单 + 属性模板</strong>
+              </div>
+            </li>
+            <li class="m01-step">
+              <span class="m01-step__num">03</span>
+              <h3>设计样例模板</h3>
+              <p>按关键词与范围，用表格工具统一字段与样例。</p>
+              <div class="m01-step__io">
+                <span>成果</span>
+                <strong>样例模板 Excel</strong>
+              </div>
+            </li>
+            <li class="m01-step">
+              <span class="m01-step__num">04</span>
+              <h3>任务执行与检验</h3>
+              <p>两种方式采集并录入，浏览采集日志完成入库抽检。</p>
+              <div class="m01-step__io">
+                <span>成果</span>
+                <strong>资源库 + 采集日志</strong>
+              </div>
+            </li>
+          </ol>
+
+          <div class="m01-flow__auto">
+            <div class="m01-flow__auto-head">
+              <span class="dot dot--violet"></span>
+              <strong>自动搜集支线</strong>
+              <span class="m01-flow__auto-en">AUTO COLLECTION</span>
+            </div>
+            <div class="m01-flow__chain" aria-label="自动搜集的一般步骤">
+              <span>URL 队列</span>
+              <i aria-hidden="true">→</i>
+              <span>解析网页</span>
+              <i aria-hidden="true">→</i>
+              <span>成果存储</span>
+              <i aria-hidden="true">→</i>
+              <span>采集日志</span>
+            </div>
+            <p>
+              自动搜集依赖高度智能的搜集工具，按 URL 队列批量解析并存储；
+              采集日志直观反映「爬取内容有误、标题为空、内容为空、KeyError、ValueError」等问题。
+            </p>
+          </div>
+
+          <div class="m01-flow__loop">
+            <span class="m01-flow__loop-icon" aria-hidden="true">↺</span>
+            <p><strong>检验不通过</strong> → 重新提取主题词 → 进入新一轮搜集，直至采集成果通过检验。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           实例：组织建设
+           ================================================================= -->
+      <section data-collapse class="m01-section" id="case" aria-labelledby="m01-case-title">
+        <header class="m01-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>04 · CASE</p>
+          <h2 class="m01-section__title" id="m01-case-title">实例：组织建设领域的搜集准备</h2>
+          <p class="m01-section__desc">
+            依据《中国共产党章程》、十九大报告、《深化党和国家机构改革方案》及组织部三定位文件，
+            组织部的职能任务主要有组织建设、干部工作、人才工作、机构编制四个方面。
+          </p>
+        </header>
+
+        <div class="panel m01-case reveal" data-case>
+          <div class="m01-case__tabs" role="tablist" aria-label="组织建设实例视图">
+            <button class="m01-case__tab is-active" type="button" role="tab" aria-selected="true"
+                    aria-controls="m01-case-themes" data-case-tab="themes">主题词分级</button>
+            <button class="m01-case__tab" type="button" role="tab" aria-selected="false"
+                    aria-controls="m01-case-channels" data-case-tab="channels">搜集渠道</button>
+            <button class="m01-case__tab" type="button" role="tab" aria-selected="false"
+                    aria-controls="m01-case-attrs" data-case-tab="attrs">属性模板</button>
+          </div>
+
+          <div class="m01-case__panel" id="m01-case-themes" role="tabpanel" data-case-panel="themes">
+            <div class="m01-theme-grid">
+              <div class="m01-theme-col">
+              <article class="m01-theme">
+                <header>
+                  <span class="m01-theme__lv">一级</span>
+                  <h3>基层党组织建设</h3>
+                  <span class="m01-theme__count">2 个二级主题</span>
+                </header>
+                <div class="m01-theme__branch">
+                  <div class="m01-theme__lv2">
+                    <h4>组织设置</h4>
+                    <ul class="m01-theme__chips">
+                      <li>流动党支部</li><li>独立党支部</li><li>联合党支部</li>
+                      <li>临时党支部</li><li>党总支</li><li>基层党委</li>
+                    </ul>
+                  </div>
+                  <div class="m01-theme__lv2">
+                    <h4>换届选举</h4>
+                    <ul class="m01-theme__chips">
+                      <li>党的基层委员会换届选举</li>
+                      <li>党的总支部委员会换届选举</li>
+                      <li>党的支部委员会换届选举</li>
+                    </ul>
+                  </div>
+                </div>
+              </article>
+
+              <aside class="m01-theme-tip">
+                <p class="eyebrow">DESIGN NOTES</p>
+                <h3>主题词设计要点</h3>
+                <ol>
+                  <li>
+                    <strong>与任务范式对应</strong>
+                    <span>主题词是任务分级分类的结果，不是关键词的堆叠。</span>
+                  </li>
+                  <li>
+                    <strong>可落到采集对象</strong>
+                    <span>三级主题词必须能对应具体文件、事项或数据项。</span>
+                  </li>
+                  <li>
+                    <strong>保持范围有限</strong>
+                    <span>只保留与本次信息需求相关的分支，避免泛知识。</span>
+                  </li>
+                </ol>
+              </aside>
+              </div>
+
+              <article class="m01-theme">
+                <header>
+                  <span class="m01-theme__lv">一级</span>
+                  <h3>发展党员</h3>
+                  <span class="m01-theme__count">6 个二级主题</span>
+                </header>
+                <div class="m01-theme__branch">
+                  <div class="m01-theme__lv2">
+                    <h4>申请入党</h4>
+                    <ul class="m01-theme__chips"><li>申请年龄</li><li>入党申请书</li><li>与入党申请人的谈话</li></ul>
+                  </div>
+                  <div class="m01-theme__lv2">
+                    <h4>入党积极分子的确定和教育培养</h4>
+                    <ul class="m01-theme__chips"><li>入党积极分子的确认</li><li>入党积极分子集中培训</li><li>入党积极分子教育考察</li></ul>
+                  </div>
+                  <div class="m01-theme__lv2">
+                    <h4>发展对象的确定和考察</h4>
+                    <ul class="m01-theme__chips"><li>发展对象的确定</li><li>发展对象政治审查</li><li>发展对象集中培训</li><li>发展对象教育考察</li></ul>
+                  </div>
+                  <div class="m01-theme__lv2">
+                    <h4>预备党员接收</h4>
+                    <ul class="m01-theme__chips"><li>支部委员会审查</li><li>基层党委预审</li><li>入党志愿填写</li><li>上级党委派人谈话</li></ul>
+                  </div>
+                  <div class="m01-theme__lv2">
+                    <h4>预备党员的教育、考察和转正</h4>
+                    <ul class="m01-theme__chips">
+                      <li>预备党员编入党支部情况</li><li>预备党员教育</li><li>预备党员考察</li>
+                      <li>预备党员入党宣誓</li><li>预备党员转正申请</li>
+                    </ul>
+                  </div>
+                  <div class="m01-theme__lv2">
+                    <h4>发展党员工作的领导和纪律</h4>
+                    <ul class="m01-theme__chips"><li>发展党员工作计划</li><li>发展党员工作检查</li><li>发展党员工作指导</li><li>发展党员工作制度</li></ul>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <div class="m01-case__panel" id="m01-case-channels" role="tabpanel" data-case-panel="channels" hidden>
+            <div class="m01-table-wrap">
+              <table class="m01-table">
+                <thead>
+                  <tr><th>渠道</th><th>栏目 / 检索入口</th><th>体裁</th><th>方式</th><th>说明</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>共产党员网</strong><span class="m01-table__sub">12371.cn</span></td>
+                    <td>组工文件</td><td>公文、领导指示</td>
+                    <td><span class="m01-mode m01-mode--auto">自动</span></td>
+                    <td>栏目列表结构稳定，资源类型与数量适合批量爬取。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>中央纪委国家监委网站</strong><span class="m01-table__sub">ccdi.gov.cn</span></td>
+                    <td>要闻 · 领导讲话</td><td>典型事件、领导指示</td>
+                    <td><span class="m01-mode m01-mode--human">人工</span></td>
+                    <td>单篇独立存在、不符合批量获取要求，需人工单条采集。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>中国政府网</strong><span class="m01-table__sub">gov.cn</span></td>
+                    <td>政策文件库（按公文种类高级检索）</td><td>法律法规、专项政策</td>
+                    <td><span class="m01-mode m01-mode--auto">自动</span></td>
+                    <td>可按决议、决定、命令、公报、公告、通告、意见等筛选。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>国家法律法规数据库</strong><span class="m01-table__sub">flk.npc.gov.cn</span></td>
+                    <td>法律法规</td><td>法律法规</td>
+                    <td><span class="m01-mode m01-mode--auto">自动</span></td>
+                    <td>按效力位阶与公布日期检索，适合按主题同步。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="m01-case__note">
+              圈选搜集范围的第一个步骤：根据预置信息资源库，结合搜集需求中的主题词确定搜集渠道，
+              记录信息栏目与网络地址。以上渠道为文档示例与同类补充，正式采集前需核对栏目结构。
+            </p>
+          </div>
+
+          <div class="m01-case__panel" id="m01-case-attrs" role="tabpanel" data-case-panel="attrs" hidden>
+            <div class="m01-attrs">
+              <div class="m01-attrs__base">
+                <h3>基础属性 <span>预置在信息资源库中</span></h3>
+                <ul class="m01-theme__chips">
+                  <li>唯一资源编号</li><li>版本文号</li><li>标题</li><li>版本号</li><li>发布者</li>
+                  <li>创建者</li><li>发布日期</li><li>归属领域</li><li>粒度</li><li>体裁</li>
+                  <li>来源</li><li>摘要</li><li>原始地址</li>
+                </ul>
+              </div>
+              <div class="m01-table-wrap">
+                <table class="m01-table m01-table--attrs">
+                  <thead><tr><th>类型</th><th>扩展属性（除基础属性之外的补充说明）</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>法律法规</strong></td><td>发布机关、施行日期、失效日期、效力</td></tr>
+                    <tr><td><strong>标准规范</strong></td><td>标准号、中国标准分类号、国际标准分类号、标准状态、实施日期、主管部门、归口单位</td></tr>
+                    <tr><td><strong>公文</strong></td><td>抄送机关、成文日期</td></tr>
+                    <tr><td><strong>领导指示</strong></td><td>领导人、领导人职务、讲话主题</td></tr>
+                    <tr><td><strong>会议信息</strong></td><td>会议届次、会议时间、会议地点、会议主题</td></tr>
+                    <tr><td><strong>提案</strong></td><td>案号、案由、提案人、提案形式、承办单位、主办单位</td></tr>
+                    <tr><td><strong>论文</strong></td><td>作者、作者单位、基金、关键词、分类号、期刊号、导师</td></tr>
+                    <tr><td><strong>中标公告</strong></td><td>项目编号、项目名称、采购人名称、中标供应商名称、中标金额、评审日期、采购方式</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <p class="m01-case__note">
+              第二个步骤：梳理不同信息资源属性。基础属性预置在资源库中，扩展属性按体裁补充说明；
+              样例模板须统一包含归属领域、主题分类、采集地址、数量、体裁、发布者、来源、更新规则等字段。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           工作台
+           ================================================================= -->
+      <section class="m01-section m01-workbench" id="workbench" aria-labelledby="m01-workbench-title">
+        <header class="m01-section__head reveal">
+          <div>
+            <p class="eyebrow"><span class="eyebrow__line"></span>05 · WORKBENCH</p>
+            <h2 class="m01-section__title" id="m01-workbench-title">工作台 · 大模型辅助的一次完整搜集</h2>
+            <p class="m01-section__desc">
+              按四个环节驱动一次搜集：生成分级主题词、圈选渠道与属性、设计样例模板、执行采集并完成入库抽检。
+              每个环节都可以人工复核、修改后再进入下一步。
+            </p>
+          </div>
+          <div class="m01-modelbar" data-modelbar>
+            <span class="m01-modelbar__dot" data-llm-dot></span>
+            <div class="m01-modelbar__text">
+              <strong data-llm-name>检测大模型配置…</strong>
+              <span data-llm-detail>支持任意 OpenAI 兼容接口</span>
+            </div>
+            <button class="btn btn--ghost m01-modelbar__btn" type="button" data-open-config>配置</button>
+          </div>
+        </header>
+
+        <div class="dke-bridgebar" data-dke-bridgebar>
+          <div class="dke-bridgebar__lead">
+            <strong><i></i>初始化就绪</strong>
+            <p>把本次成果保存到项目账本，让它参与就绪检查。</p>
+          </div>
+          <label><span>目标项目</span><select data-dke-project aria-label="选择要保存到的初始化项目"><option value="">正在读取项目…</option></select></label>
+          <a href="/dke" data-dke-project-link>打开项目工作台 →</a>
+          <span class="dke-bridgebar__status" data-dke-bridge-status role="status" aria-live="polite"></span>
+        </div>
+
+        <div class="panel m01-wb reveal">
+          <ol class="m01-stepper" data-stepper aria-label="搜集环节">
+            <li>
+              <button class="m01-stepper__btn is-active" type="button" data-step-to="1" aria-current="step">
+                <span class="m01-stepper__num">01</span>
+                <span class="m01-stepper__label">确认搜集需求</span>
+                <span class="m01-stepper__state" data-step-state="1">待生成</span>
+              </button>
+            </li>
+            <li>
+              <button class="m01-stepper__btn" type="button" data-step-to="2">
+                <span class="m01-stepper__num">02</span>
+                <span class="m01-stepper__label">圈选搜集范围</span>
+                <span class="m01-stepper__state" data-step-state="2">待生成</span>
+              </button>
+            </li>
+            <li>
+              <button class="m01-stepper__btn" type="button" data-step-to="3">
+                <span class="m01-stepper__num">03</span>
+                <span class="m01-stepper__label">设计样例模板</span>
+                <span class="m01-stepper__state" data-step-state="3">待生成</span>
+              </button>
+            </li>
+            <li>
+              <button class="m01-stepper__btn" type="button" data-step-to="4">
+                <span class="m01-stepper__num">04</span>
+                <span class="m01-stepper__label">任务执行与检验</span>
+                <span class="m01-stepper__state" data-step-state="4">待生成</span>
+              </button>
+            </li>
+          </ol>
+
+          <div class="m01-wb__body">
+            <div class="m01-wb__form">
+              <div class="m01-form-panel" data-form-step="1">
+                <div class="m01-form-panel__head">
+                  <p class="eyebrow">STEP 01</p>
+                  <h3>确认搜集需求</h3>
+                  <p>明确采集哪些内容、哪种类型的信息，输出与任务范式对应的分级主题词。</p>
+                </div>
+                <label class="m01-field">
+                  <span>领域</span>
+                  <input type="text" data-input="domain" value="组织建设" autocomplete="off">
+                </label>
+                <label class="m01-field">
+                  <span>任务范式</span>
+                  <input type="text" data-input="task" value="组织建设领域预置信息资源采集" autocomplete="off">
+                </label>
+                <label class="m01-field">
+                  <span>信息需求</span>
+                  <textarea rows="4" data-input="needs">围绕基层党组织建设、换届选举和发展党员，采集组织建设相关的公文、法律法规、领导指示与典型事件，形成可复用的预置信息资源。</textarea>
+                </label>
+                <label class="m01-field">
+                  <span>主题词规模</span>
+                  <select data-input="scale">
+                    <option value="精简">精简 · 4–5 条</option>
+                    <option value="标准" selected>标准 · 6–8 条</option>
+                    <option value="详尽">详尽 · 8–10 条</option>
+                  </select>
+                </label>
+                <button class="btn btn--primary m01-run" type="button" data-run="1">
+                  <span>生成主题词分级</span>
+                </button>
+                <p class="m01-form-panel__hint">主题词一定是和任务范式相对应的，是分级分类的结果。</p>
+              </div>
+
+              <div class="m01-form-panel" data-form-step="2" hidden>
+                <div class="m01-form-panel__head">
+                  <p class="eyebrow">STEP 02</p>
+                  <h3>圈选搜集范围</h3>
+                  <p>确定渠道，梳理基础属性与扩展属性，并判断每条渠道适合人工还是自动采集。</p>
+                </div>
+                <label class="m01-field">
+                  <span>渠道线索</span>
+                  <textarea rows="4" data-input="channel_hints">共产党员网「组工文件」、中央纪委国家监委网站、中国政府网政策文件库、国家法律法规数据库。</textarea>
+                </label>
+                <label class="m01-field">
+                  <span>采集方式偏好</span>
+                  <select data-input="mode">
+                    <option value="人工+自动" selected>人工 + 自动结合</option>
+                    <option value="以自动为主">以自动搜集为主</option>
+                    <option value="以人工为主">以人工搜集为主</option>
+                  </select>
+                </label>
+                <button class="btn btn--primary m01-run" type="button" data-run="2">
+                  <span>生成渠道与属性</span>
+                </button>
+                <p class="m01-form-panel__hint">
+                  自动搜集依赖高度智能的工具；单篇独立、不适合批量爬取的文献由人工采集。
+                </p>
+              </div>
+
+              <div class="m01-form-panel" data-form-step="3" hidden>
+                <div class="m01-form-panel__head">
+                  <p class="eyebrow">STEP 03</p>
+                  <h3>设计样例模板</h3>
+                  <p>统一字段与样例，让搜集成果质量可控。模板固定包含归属领域、主题分类、采集地址、数量、体裁、发布者、来源、更新规则。</p>
+                </div>
+                <label class="m01-field">
+                  <span>样例记录数</span>
+                  <select data-input="sample_size">
+                    <option value="3" selected>3 条</option>
+                    <option value="5">5 条</option>
+                    <option value="8">8 条</option>
+                  </select>
+                </label>
+                <div class="m01-form-note">
+                  <span class="dot dot--teal"></span>
+                  模板字段来自上一步的基础属性，并按体裁补充扩展属性。
+                </div>
+                <button class="btn btn--primary m01-run" type="button" data-run="3">
+                  <span>生成样例模板</span>
+                </button>
+                <p class="m01-form-panel__hint">没有样例说明和标准模板，搜集成果的质量将难以把控。</p>
+              </div>
+
+              <div class="m01-form-panel" data-form-step="4" hidden>
+                <div class="m01-form-panel__head">
+                  <p class="eyebrow">STEP 04</p>
+                  <h3>任务执行与检验</h3>
+                  <p>把采集到的素材交给模型抽取资源记录，并模拟入库抽检：标题为空、内容为空、体裁合法性、日期格式、主题匹配、重复采集。</p>
+                </div>
+                <label class="m01-field">
+                  <span>待采集素材</span>
+                  <textarea rows="7" data-input="material">2021 年 6 月 28 日，中央纪委国家监委网站刊发《中国共产党领导优势和组织特征》一文。文章指出，中国共产党在百年奋斗中形成了严密的组织体系，坚持民主集中制，严密的组织体系是党的优势所在、力量所在。文章强调，要不断完善党的组织设置，加强基层党组织建设，做好发展党员和党员教育管理工作，把党的组织优势转化为治理效能。</textarea>
+                </label>
+                <div class="m01-form-inline">
+                  <button class="btn btn--ghost" type="button" data-sample-material>载入示例素材</button>
+                  <button class="btn btn--primary m01-run" type="button" data-run="4">
+                    <span>执行采集与抽检</span>
+                  </button>
+                </div>
+                <p class="m01-form-panel__hint">抽检不通过时必须重新搜集：回到第一步提取主题词，直到成果通过检验。</p>
+              </div>
+
+              <div class="m01-wb__nav">
+                <button class="btn btn--ghost" type="button" data-prev>上一步</button>
+                <button class="btn" type="button" data-next>下一步</button>
+              </div>
+            </div>
+
+            <div class="m01-wb__result" data-result aria-live="polite">
+              <div class="m01-result__empty">
+                <span class="m01-result__icon" aria-hidden="true">
+                  <svg viewBox="0 0 48 48"><path d="M10 14h28M10 24h20M10 34h24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="37" cy="31" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="m42 36 4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                </span>
+                <strong>等待生成</strong>
+                <p>配置大模型后由模型生成；未配置时自动使用内置样例数据，方便先看完整效果。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           工程要点
+           ================================================================= -->
+      <section data-collapse class="m01-section" id="engineering" aria-labelledby="m01-eng-title">
+        <header class="m01-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>06 · ENGINEERING</p>
+          <h2 class="m01-section__title" id="m01-eng-title">把搜集做成可持续的工程</h2>
+        </header>
+
+        <div class="m01-eng">
+          <article class="panel m01-eng__card reveal">
+            <span class="m01-eng__index">01</span>
+            <h3>先约束，再采集</h3>
+            <p>任务、范围、属性、模板先给定，采集结果才可比较、可复用；这也是反泛知识论在工程上的落点。</p>
+          </article>
+          <article class="panel m01-eng__card reveal">
+            <span class="m01-eng__index">02</span>
+            <h3>人工托底，自动放量</h3>
+            <p>人工负责判断与补全，自动负责规模与效率；两者相互独立又相互关联，缺一不可。</p>
+          </article>
+          <article class="panel m01-eng__card reveal">
+            <span class="m01-eng__index">03</span>
+            <h3>持续搜集，伴随服务</h3>
+            <p>完成设计、开发与运营之后仍要持续搜集数字化原料，为用户提供伴随式的终生服务。</p>
+          </article>
+        </div>
+
+        <div class="panel m01-next reveal">
+          <div>
+            <p class="eyebrow">NEXT METHOD</p>
+            <h3>02 主题化标引</h3>
+            <p>预置资源入库后，围绕业务主题为知识对象打标，建立可检索、可路由的主题索引。</p>
+          </div>
+          <a class="btn" href="/module/m02">继续 → 主题化标引</a>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ===================================================================
+         侧栏
+         =================================================================== -->
+    <aside class="module-side">
+      <div class="panel side-card reveal">
+        <header class="side-card__head">
+          <h2>同组模块</h2>
+          <span class="pill pill--sm">{{ siblings|length }}</span>
+        </header>
+        <ul class="side-list">
+          {% for sibling in siblings %}
+          <li>
+            <a class="side-list__item {% if sibling.code == module.code %}is-current{% endif %}" href="{{ sibling.href }}">
+              <span class="side-list__text">
+                <strong>{{ sibling.title }}</strong>
+                <em>{{ sibling.en_title }}</em>
+              </span>
+              <span class="side-list__go" aria-hidden="true">→</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="panel side-card m01-side-status reveal" data-side-status>
+        <header class="side-card__head">
+          <h2>工作台状态</h2>
+          <span class="pill pill--sm" data-side-badge>待开始</span>
+        </header>
+        <div class="m01-side-model">
+          <span class="m01-modelbar__dot" data-llm-dot></span>
+          <div>
+            <strong data-llm-name>检测中…</strong>
+            <span data-llm-detail>支持 OpenAI 兼容接口</span>
+          </div>
+        </div>
+        <ol class="m01-side-steps">
+          <li data-side-step="1"><i></i><span>确认搜集需求</span><em data-side-value="1">未生成</em></li>
+          <li data-side-step="2"><i></i><span>圈选搜集范围</span><em data-side-value="2">未生成</em></li>
+          <li data-side-step="3"><i></i><span>设计样例模板</span><em data-side-value="3">未生成</em></li>
+          <li data-side-step="4"><i></i><span>任务执行与检验</span><em data-side-value="4">未生成</em></li>
+        </ol>
+        <div class="m01-side-count">
+          <span>已生成资源记录</span>
+          <strong data-side-records>0</strong>
+          <span>条</span>
+        </div>
+        <button class="btn btn--ghost m01-side-reset" type="button" data-reset>重置流程</button>
+      </div>
+
+      <div class="panel side-card m01-role-card reveal">
+        <p class="eyebrow">ROLE</p>
+        <h2>情报整编师</h2>
+        <p>
+          利用形式化搜集方法的工程角色。从信息的形式入手，对任务所需的信息资源进行选择、采集与组织。
+        </p>
+        <ul>
+          <li>不受专业领域知识约束</li>
+          <li>按统一形式化规范作业</li>
+          <li>把分散信息汇聚为事实全貌</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <nav class="module-pager" aria-label="模块翻页">
+    <a class="module-pager__link" href="/sitemap">
+      <span class="module-pager__dir">返回</span>
+      <strong>站点地图</strong>
+      <em>ALL MODULES</em>
+    </a>
+    <a class="module-pager__home" href="/">首页</a>
+    <a class="module-pager__link module-pager__link--next" href="/module/m02">
+      <span class="module-pager__dir">下一方法</span>
+      <strong>主题化标引</strong>
+      <em>THEMATIC INDEXING</em>
+    </a>
+  </nav>
+</main>
+
+<!-- =====================================================================
+     大模型配置弹窗
+     ===================================================================== -->
+<dialog class="m01-dialog" id="m01-config-dialog" aria-labelledby="m01-config-title">
+  <div class="m01-dialog__panel" data-config-form>
+    <header class="m01-dialog__head">
+      <div>
+        <p class="eyebrow">MODEL GATEWAY</p>
+        <h2 id="m01-config-title">配置大模型</h2>
+        <p>支持任意 OpenAI 兼容的 <code>/chat/completions</code> 接口；配置保存在本机 SQLite，不会上传。</p>
+      </div>
+      <button class="m01-dialog__close" type="button" data-close-config aria-label="关闭配置弹窗">×</button>
+    </header>
+
+    <div class="m01-presets" data-presets aria-label="服务商预设"></div>
+
+    <div class="m01-dialog__grid">
+      <label class="m01-field">
+        <span>服务商</span>
+        <select data-config-field="provider"></select>
+      </label>
+      <label class="m01-field">
+        <span>模型名称</span>
+        <input type="text" data-config-field="model" placeholder="deepseek-chat" autocomplete="off">
+      </label>
+    </div>
+    <label class="m01-field">
+      <span>Base URL</span>
+      <input type="text" data-config-field="base_url" placeholder="https://api.deepseek.com/v1" autocomplete="off" spellcheck="false">
+    </label>
+    <label class="m01-field">
+      <span>API Key</span>
+      <input type="password" data-config-field="api_key" placeholder="留空表示保留已保存的 Key" autocomplete="off">
+      <em class="m01-field__hint" data-key-hint>尚未保存 Key</em>
+    </label>
+
+    <div class="m01-dialog__grid">
+      <label class="m01-field">
+        <span>温度 Temperature <b data-temp-value>0.3</b></span>
+        <input type="range" min="0" max="1.5" step="0.1" value="0.3" data-config-field="temperature">
+      </label>
+      <label class="m01-field">
+        <span>最大输出 Tokens</span>
+        <input type="number" min="256" max="16000" step="256" value="3072" data-config-field="max_tokens">
+      </label>
+    </div>
+
+    <label class="m01-check">
+      <input type="checkbox" data-config-field="clear_key">
+      清除已保存的 API Key
+    </label>
+
+    <div class="m01-dialog__result" data-config-result aria-live="polite"></div>
+
+    <footer class="m01-dialog__foot">
+      <p>也支持环境变量 <code>SWM_LLM_BASE_URL</code> / <code>SWM_LLM_MODEL</code> / <code>SWM_LLM_API_KEY</code>。</p>
+      <div>
+        <button class="btn btn--ghost" type="button" data-test-config>测试连接</button>
+        <button class="btn btn--primary" type="button" data-save-config>保存配置</button>
+      </div>
+    </footer>
+  </div>
+</dialog>
+
+<div class="m01-toast" id="m01-toast" role="status" aria-live="polite"></div>
+<noscript>
+  <p class="m01-noscript">工作台需要启用 JavaScript；页面内容本身可以直接阅读。</p>
+</noscript>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/dke-bridge.js') }}" defer></script>
+<script src="{{ url_for('static', path='js/m01.js') }}" defer></script>
+{% endblock %}

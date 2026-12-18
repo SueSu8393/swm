@@ -1,0 +1,426 @@
+{% extends "base.html" %}
+{% block title %}{{ module.title }} · {{ site.name }}{% endblock %}
+{% block description %}RPA（Robotic Process Automation，机器人流程自动化）是一种模拟人类操作、实现业务流程自动执行的核心技术能力。金智维自研 RPA 技术作为 AI 数字员工的核心底层能力之一，持续支撑其在复杂业务场景中稳定运行、精准落地。{% endblock %}
+{% block body_class %}page-module page-rpa{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/page.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/kw.css') }}?v=1">
+{% endblock %}
+
+{% set source_url = 'https://www.kingsware.cn/r-p-ajishu' %}
+{% set video = url_for('static', path='img/kw/hero.mp4') %}
+{% set poster = url_for('static', path='img/kw/hero-poster.jpg') %}
+
+{% block main %}
+<main id="main" class="kw-page">
+
+  <nav class="crumbs" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span class="crumbs__sep">/</span>
+    <a href="/sitemap">{{ group.name }}</a>
+    <span class="crumbs__sep">/</span>
+    <span class="crumbs__current" aria-current="page">{{ module.title }}</span>
+  </nav>
+
+  <!-- =====================================================================
+       Hero · 技术档案
+       ===================================================================== -->
+  <section class="kw-hero panel panel--kingsware reveal" aria-labelledby="rpa-title">
+    <div class="kw-hero__copy">
+      <p class="eyebrow">
+        <span class="eyebrow__line"></span>KINGSWARE · 核心技术与产品
+        <span class="kw-hero__en">RPA TECHNOLOGY</span>
+      </p>
+      <h1 class="kw-hero__title" id="rpa-title">RPA <em>技术</em></h1>
+      <p class="kw-hero__claim">金智维自研 RPA 技术，<em>企业级智能自动化底座</em></p>
+      <p class="kw-hero__desc">
+        自主可控的 RPA 核心技术，支撑大规模流程自动化，赋能 AI 数字员工稳定落地。
+        RPA（Robotic Process Automation，机器人流程自动化）是一种模拟人类操作、
+        实现业务流程自动执行的核心技术能力。
+      </p>
+
+      <ul class="kw-hero__tags" aria-label="技术特征">
+        <li class="kw-tag"><img src="{{ url_for('static', path='img/kw/kw-tech-1.png') }}" alt="" width="20" height="20">跨系统执行</li>
+        <li class="kw-tag"><img src="{{ url_for('static', path='img/kw/kw-tech-2.png') }}" alt="" width="20" height="20">流程自动化</li>
+        <li class="kw-tag"><img src="{{ url_for('static', path='img/kw/kw-tech-3.png') }}" alt="" width="20" height="20">稳定运行</li>
+        <li class="kw-tag"><img src="{{ url_for('static', path='img/kw/kw-tech-4.png') }}" alt="" width="20" height="20">可审计可追溯</li>
+      </ul>
+
+      <div class="kw-hero__actions">
+        <a class="btn btn--primary" href="#pillars">
+          查看四项核心技术能力
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="btn btn--ghost" href="{{ source_url }}" target="_blank" rel="noopener noreferrer">
+          访问官网原文
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 3h4v4M13 3 7 9M6 3.5H4.5A1.5 1.5 0 0 0 3 5v6.5A1.5 1.5 0 0 0 4.5 13H11a1.5 1.5 0 0 0 1.5-1.5V10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+
+      <p class="kw-hero__meta">
+        <span><b>GROUP</b>金智维 · 核心技术与产品</span>
+        <span><b>ROUTE</b>/module/rpa</span>
+        <span><b>来源</b>kingsware.cn/r-p-ajishu</span>
+        <span><b>同组</b><a href="/module/kapa">K-APA 平台 →</a></span>
+      </p>
+    </div>
+
+    <div class="kw-hero__media">
+      <div class="kw-media">
+        <div class="kw-media__bar" aria-hidden="true">
+          <span class="kw-media__dot"></span>
+          <span class="kw-media__dot"></span>
+          <span class="kw-media__dot kw-media__dot--amber"></span>
+          <span class="kw-media__label">RPA · PRODUCT FILM</span>
+        </div>
+        <video src="{{ video }}" poster="{{ poster }}" data-kw-video muted loop playsinline autoplay
+               preload="metadata" aria-label="金智维 RPA 数字员工执行流程的产品动画"></video>
+        <p class="kw-media__caption">
+          <i>ROBOT IN ACTION</i>
+          <span>LOOP · MUTED</span>
+        </p>
+      </div>
+      <p class="kw-hero__mediacap">产品动画：AI 数字员工在办公、财务、人力等场景中稳定执行任务。</p>
+    </div>
+  </section>
+
+  <div class="module-layout">
+    <div class="kw-main">
+
+      <!-- =================================================================
+           01 · 什么是自研 RPA
+           ================================================================= -->
+      <section class="kw-section" id="overview" aria-labelledby="rpa-overview-title">
+        <header class="kw-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>01 · WHAT IS RPA</p>
+          <h2 class="kw-section__title" id="rpa-overview-title">金智维自研 RPA 技术<em>是什么</em></h2>
+          <p class="kw-section__desc">
+            金智维自研 RPA 技术作为 AI 数字员工的核心底层能力之一，持续支撑其在复杂业务场景中
+            稳定运行、精准落地。
+          </p>
+        </header>
+
+        <div class="kw-def panel reveal">
+          <div class="kw-def__body">
+            <p class="kw-def__lead">
+              RPA（Robotic Process Automation，机器人流程自动化）是一种模拟人类操作，
+              实现业务流程自动执行的核心技术能力。
+            </p>
+            <p class="kw-def__lead">
+              金智维自研 RPA 技术作为 AI 数字员工的<strong>「手脚」</strong>，向下连接存量系统，
+              向上承接大模型的规划与决策，把智能转化为可重复、可审计的执行。
+            </p>
+            <p class="kw-def__note">
+              国内首个自主知识产权的 RPA 核心技术平台，全栈自研架构，在复杂 IT 环境中保障执行一致性与可预期性。
+            </p>
+          </div>
+
+          <dl class="kw-facts">
+            <div>
+              <dt>技术定位</dt>
+              <dd>AI 数字员工的“手脚”，提供确定性的流程执行能力</dd>
+            </div>
+            <div>
+              <dt>连接方式</dt>
+              <dd>无需接口与系统改造，直接操作界面、桌面与文档</dd>
+            </div>
+            <div>
+              <dt>规模能力</dt>
+              <dd>4600+ 自动化函数、1000+ 行业组件，支持上万机器人并发</dd>
+            </div>
+            <div>
+              <dt>合规认证</dt>
+              <dd>RPA 行业标准参编单位、信通院 3+ 级别能力评估、等保三级</dd>
+            </div>
+          </dl>
+        </div>
+
+        <ul class="kw-cap-grid" aria-label="RPA 技术特征">
+          <li class="kw-cap reveal">
+            <span class="kw-cap__idx">01</span>
+            <span class="kw-cap__icon"><img src="{{ url_for('static', path='img/kw/kw-tech-1.png') }}" alt="" width="26" height="26"></span>
+            <h3>跨系统执行</h3>
+            <p>无需系统改造与接口开发，直接连接存量系统的界面与数据。</p>
+          </li>
+          <li class="kw-cap reveal">
+            <span class="kw-cap__idx">02</span>
+            <span class="kw-cap__icon"><img src="{{ url_for('static', path='img/kw/kw-tech-2.png') }}" alt="" width="26" height="26"></span>
+            <h3>流程自动化</h3>
+            <p>把重复流程固化为可执行脚本，按计划稳定运行、可复用。</p>
+          </li>
+          <li class="kw-cap reveal">
+            <span class="kw-cap__idx">03</span>
+            <span class="kw-cap__icon"><img src="{{ url_for('static', path='img/kw/kw-tech-3.png') }}" alt="" width="26" height="26"></span>
+            <h3>稳定运行</h3>
+            <p>上万机器人并发调度，断点续跑与异常重试保障执行连续性。</p>
+          </li>
+          <li class="kw-cap reveal">
+            <span class="kw-cap__idx">04</span>
+            <span class="kw-cap__icon"><img src="{{ url_for('static', path='img/kw/kw-tech-4.png') }}" alt="" width="26" height="26"></span>
+            <h3>可审计可追溯</h3>
+            <p>流程全程留痕，执行结果可回溯、可复盘，满足合规要求。</p>
+          </li>
+        </ul>
+      </section>
+
+      <!-- =================================================================
+           02 · 四项核心技术能力
+           ================================================================= -->
+      <section class="kw-section" id="pillars" aria-labelledby="rpa-pillars-title">
+        <header class="kw-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>02 · CORE CAPABILITIES</p>
+          <h2 class="kw-section__title" id="rpa-pillars-title">流程自动化 → <em>流程智能化</em></h2>
+          <p class="kw-section__desc">
+            RPA 技术赋能 AI 数字员工精准执行。四项核心技术能力分别回答自主可控、能力规模、
+            场景验证与标准认证四个问题。
+          </p>
+        </header>
+
+        <div class="kw-pillars">
+          <article class="panel kw-pillar reveal">
+            <header class="kw-pillar__head">
+              <div>
+                <p class="kw-pillar__kicker">CORE ENGINE</p>
+                <h3 class="kw-pillar__title">自主可控的<br><em>企业级 RPA 内核</em></h3>
+              </div>
+              <span class="tag tag--gold">01</span>
+            </header>
+            <figure class="kw-shot kw-pillar__shot">
+              <img src="{{ url_for('static', path='img/kw/rpa-core.png') }}" alt="RPA 内核界面：流程图由多个网页操作节点组成，跨系统操作实时执行" width="943" height="591" loading="lazy">
+            </figure>
+            <ul class="kw-list">
+              <li>国内首个自主知识产权的 RPA 核心技术平台</li>
+              <li>作为 AI 数字员工的“手脚”，提供确定性的流程执行能力</li>
+              <li>支撑 AI 数字员工跨系统完成数据处理、操作与结果输出</li>
+              <li>全栈自研架构，在复杂 IT 环境中保障执行一致性与可预期性</li>
+            </ul>
+            <p class="kw-pillar__foot">全栈自研 · 信创适配</p>
+          </article>
+
+          <article class="panel kw-pillar reveal">
+            <header class="kw-pillar__head">
+              <div>
+                <p class="kw-pillar__kicker">CAPABILITY SCALE</p>
+                <h3 class="kw-pillar__title">自动化能力沉淀<br><em>业内领先</em></h3>
+              </div>
+              <span class="tag tag--gold">02</span>
+            </header>
+            <figure class="kw-shot kw-pillar__shot">
+              <img src="{{ url_for('static', path='img/kw/rpa-scale.png') }}" alt="能力规模界面：4600 个自动化函数与 1000+ 行业组件支撑金融、政务、财务等典型工作场景" width="930" height="551" loading="lazy">
+            </figure>
+            <ul class="kw-list">
+              <li>沉淀超 4600 个自动化函数、1000+ 行业组件</li>
+              <li>覆盖绝大多数典型工作场景，数量位居行业第一</li>
+              <li>支撑 AI 数字员工直接调用成熟执行单元，准确完成任务</li>
+            </ul>
+            <p class="kw-pillar__foot">4600+ 函数 · 1000+ 组件</p>
+          </article>
+
+          <article class="panel kw-pillar reveal">
+            <header class="kw-pillar__head">
+              <div>
+                <p class="kw-pillar__kicker">SCENARIO PROOF</p>
+                <h3 class="kw-pillar__title">金融级场景验证的<br><em>可靠执行力</em></h3>
+              </div>
+              <span class="tag tag--gold">03</span>
+            </header>
+            <figure class="kw-shot kw-pillar__shot">
+              <img src="{{ url_for('static', path='img/kw/rpa-scene.png') }}" alt="场景验证界面：数字员工依次执行节点、授权与结果记录，并输出趋势图" width="923" height="551" loading="lazy">
+            </figure>
+            <ul class="kw-list">
+              <li>在高频、高并发、高合规业务中支撑 AI 数字员工稳定运行</li>
+              <li>保障关键流程持续执行，结果一致、可复用</li>
+              <li>满足企业对智能执行准确性与连续性的严格要求</li>
+            </ul>
+            <p class="kw-pillar__foot">高频 · 高并发 · 高合规</p>
+          </article>
+
+          <article class="panel kw-pillar reveal">
+            <header class="kw-pillar__head">
+              <div>
+                <p class="kw-pillar__kicker">STANDARD &amp; CERTIFICATION</p>
+                <h3 class="kw-pillar__title">权威标准体系下的<br><em>技术认可</em></h3>
+              </div>
+              <span class="tag tag--gold">04</span>
+            </header>
+            <figure class="kw-shot kw-pillar__shot">
+              <img src="{{ url_for('static', path='img/kw/rpa-cert.png') }}" alt="标准认证界面：信通院 3+ 级别能力证书、RPA 行业标准与应用指南参编单位" width="922" height="651" loading="lazy">
+            </figure>
+            <ul class="kw-list">
+              <li>RPA 行业标准、应用指南制定参编单位</li>
+              <li>首个通过中国信通院 3+ 级别能力评估</li>
+              <li>通过等保三级认证</li>
+            </ul>
+            <p class="kw-pillar__foot">信通院 3+ · 等保三级</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           03 · 规避幻觉风险
+           ================================================================= -->
+      <section class="kw-section" id="why" aria-labelledby="rpa-why-title">
+        <header class="kw-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>03 · GUARDRAILS</p>
+          <h2 class="kw-section__title" id="rpa-why-title">自研 RPA，<em>有效规避大模型“幻觉”风险</em></h2>
+          <p class="kw-section__desc">
+            “幻觉”问题极大阻碍了大模型在企业关键业务落地应用。金智维创新融合大模型与 RPA 双重技术优势：
+            由大模型规划与决策、RPA 精准执行，约束智能行为边界，最大化规避大模型幻觉风险，
+            支撑企业级智能体稳定运行。
+          </p>
+        </header>
+
+        <div class="kw-why-grid">
+          <article class="kw-why reveal">
+            <span class="kw-why__icon"><img src="{{ url_for('static', path='img/kw/rpa-why-1.svg') }}" alt="" width="26" height="26"></span>
+            <h3>稳定执行</h3>
+            <ul class="kw-list">
+              <li>将大模型决策转化为精准、可重复的自动化操作</li>
+              <li>超强调度能力，支持上万机器人并发运行</li>
+              <li>流程全程留痕，执行结果可回溯、可复盘</li>
+            </ul>
+          </article>
+
+          <article class="kw-why reveal">
+            <span class="kw-why__icon"><img src="{{ url_for('static', path='img/kw/rpa-why-2.svg') }}" alt="" width="26" height="26"></span>
+            <h3>规则校验</h3>
+            <ul class="kw-list">
+              <li>以 RPA 确定性执行约束业务操作路径</li>
+              <li>自动识别异常行为并触发暂停与告警</li>
+              <li>有效规避大模型决策偏差与幻觉风险</li>
+            </ul>
+          </article>
+
+          <article class="kw-why reveal">
+            <span class="kw-why__icon"><img src="{{ url_for('static', path='img/kw/rpa-why-3.svg') }}" alt="" width="26" height="26"></span>
+            <h3>安全可控</h3>
+            <ul class="kw-list">
+              <li>支持本地部署，业务数据不出域</li>
+              <li>多级权限、执行时段与次数管控</li>
+              <li>全流程审计与日志，满足企业级合规要求</li>
+            </ul>
+          </article>
+
+          <article class="kw-why reveal">
+            <span class="kw-why__icon"><img src="{{ url_for('static', path='img/kw/rpa-why-4.svg') }}" alt="" width="26" height="26"></span>
+            <h3>工程沉淀</h3>
+            <ul class="kw-list">
+              <li>沉淀 4600+ 自动化函数与 1000+ 行业组件</li>
+              <li>完全适配国产软硬件，覆盖信创环境</li>
+              <li>原厂技术体系支撑，保障长期稳定演进</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+    </div>
+
+    <aside class="module-side kw-side">
+      <div class="panel side-card reveal">
+        <header class="side-card__head">
+          <h2>页面导航</h2>
+          <span class="pill pill--sm">04</span>
+        </header>
+        <nav class="kw-anchor" aria-label="页内导航">
+          <ul>
+            <li><a href="#overview"><i>01</i>技术定义</a></li>
+            <li><a href="#pillars"><i>02</i>四大核心能力</a></li>
+            <li><a href="#why"><i>03</i>幻觉治理</a></li>
+            <li><a href="#numbers"><i>04</i>能力数据</a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="panel side-card reveal">
+        <header class="side-card__head">
+          <h2>同组模块</h2>
+          <span class="pill pill--sm">{{ siblings|length }}</span>
+        </header>
+        <ul class="side-list">
+          {% for sibling in siblings %}
+          <li>
+            <a class="side-list__item {% if sibling.code == module.code %}is-current{% endif %}" href="{{ sibling.href }}">
+              <span class="side-list__text">
+                <strong>{{ sibling.title }}</strong>
+                <em>{{ sibling.en_title }}</em>
+              </span>
+              <span class="side-list__go" aria-hidden="true">→</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="panel side-card kw-source reveal">
+        <header class="side-card__head">
+          <h2>内容来源</h2>
+          <span class="pill pill--sm">WEB</span>
+        </header>
+        <p>本页内容整理自金智维官网「核心技术与产品 · RPA 技术」。</p>
+        <a class="kw-source__link" href="{{ source_url }}" target="_blank" rel="noopener noreferrer">
+          <span>查看官网原文</span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 3h4v4M13 3 7 9M6 3.5H4.5A1.5 1.5 0 0 0 3 5v6.5A1.5 1.5 0 0 0 4.5 13H11a1.5 1.5 0 0 0 1.5-1.5V10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <p class="kw-source__url">https://www.kingsware.cn/r-p-ajishu</p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- =====================================================================
+       能力数据
+       ===================================================================== -->
+  <section class="kw-stats panel reveal" id="numbers" aria-label="金智维能力数据">
+    <div class="kw-stats__lead">
+      <p>KINGSWARE IN NUMBERS</p>
+      <strong>国家级专精特新“小巨人”企业，中国市场份额第一</strong>
+    </div>
+    <ul class="kw-stats__list">
+      <li class="kw-stat"><b>1600<span>+</span></b><span>客户认证</span></li>
+      <li class="kw-stat"><b>200<span>万+</span></b><span>AI 数字员工</span></li>
+      <li class="kw-stat"><b>200<span>+</span></b><span>已获知识产权认证</span></li>
+      <li class="kw-stat"><b>120<span>+</span></b><span>全球 500 强客户</span></li>
+    </ul>
+  </section>
+
+  <!-- =====================================================================
+       行动区
+       ===================================================================== -->
+  <section class="kw-cta panel reveal" aria-labelledby="rpa-cta-title">
+    <div>
+      <p class="eyebrow"><span class="eyebrow__line"></span>04 · GET STARTED</p>
+      <h2 class="kw-cta__title" id="rpa-cta-title">数智转型 <em>先人一步</em></h2>
+      <p class="kw-cta__desc">金智维为企业数字化转型提供一站式全生命周期服务，从场景梳理到数字员工上线按需交付。咨询电话 0756-3337989。</p>
+    </div>
+    <div class="kw-cta__actions">
+      <a class="btn btn--primary" href="https://www.kingsware.cn/form" target="_blank" rel="noopener noreferrer">
+        申请试用
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a class="btn btn--ghost" href="https://www.kingsware.cn/contact" target="_blank" rel="noopener noreferrer">联系我们</a>
+    </div>
+  </section>
+
+  <p class="kw-note">
+    内容整理自金智维官网（kingsware.cn），用于平台内能力说明展示；页面表述与数据以官网为准。
+  </p>
+
+  <nav class="module-pager" aria-label="模块翻页">
+    <a class="module-pager__link" href="/module/kapa">
+      <span class="module-pager__dir">上一模块</span>
+      <strong>K-APA 智能流程自动化平台</strong>
+      <em>K-APA AUTOMATION PLATFORM</em>
+    </a>
+    <a class="module-pager__home" href="/">首页</a>
+    <a class="module-pager__link module-pager__link--next" href="/module/ki-agent">
+      <span class="module-pager__dir">下一模块</span>
+      <strong>Ki-Agent 企业级智能体平台</strong>
+      <em>KI-AGENT ENTERPRISE AGENT PLATFORM</em>
+    </a>
+  </nav>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/kw.js') }}?v=1" defer></script>
+{% endblock %}

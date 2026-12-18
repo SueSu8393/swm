@@ -1,0 +1,1046 @@
+{% extends "base.html" %}
+{% block title %}反馈化控制 · {{ site.name }}{% endblock %}
+{% block description %}反馈化控制是领域知识工程八种生产方法的第七种：在任务范式下，以指令为基本载体，基于指标监测方案的执行效果，通过对策调整系统运行状态并不断逼近目标的工程方法。成果分为监测与对策两个层次，包含偏离判断、偏离归因、制定并执行新方案、重新监测四个循环环节。{% endblock %}
+{% block body_class %}page-module page-m07{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/page.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/m07.css') }}?v=1">
+{% endblock %}
+
+{% block main %}
+<main id="main" class="m07-page">
+
+  <nav class="crumbs" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span class="crumbs__sep">/</span>
+    <a href="/sitemap">{{ group.name }}</a>
+    <span class="crumbs__sep">/</span>
+    <span class="crumbs__current" aria-current="page">{{ module.title }}</span>
+  </nav>
+
+  <!-- =====================================================================
+       Hero · 方法档案
+       ===================================================================== -->
+  <section class="m07-hero panel panel--methods reveal" aria-labelledby="m07-title">
+    <div class="m07-hero__main">
+      <p class="eyebrow">
+        <span class="eyebrow__line"></span>DKE · METHOD 07
+        <span class="m07-hero__en">FEEDBACK CONTROL</span>
+      </p>
+      <h1 class="m07-hero__title" id="m07-title">反馈化控制</h1>
+      <p class="m07-hero__sub">输出信息，收回结果，再影响输出——让系统在闭环中逼近目标</p>
+      <p class="m07-hero__desc">
+        随着人类进入信息社会，自动化、无人化的社控系统迅速发展，依托信息技术替代和表达生物行为，
+        形成生物行为与组织行为相互纠缠的反馈控制状态。知识产品的生产因此必须预置反馈化控制的成果：
+        在任务范式下，以指令为基本载体，基于指标监测方案的执行效果，通过对策调整系统运行状态，
+        不断逼近主动系统的目标。
+      </p>
+      <ul class="m07-hero__tags" aria-label="方法关键词">
+        <li class="tag tag--teal">反馈闭环</li>
+        <li class="tag tag--teal">指标群</li>
+        <li class="tag">偏离度</li>
+        <li class="tag tag--gold">多源归因</li>
+        <li class="tag tag--violet">对策升级</li>
+      </ul>
+      <div class="m07-hero__actions">
+        <a class="btn btn--primary" href="#workbench">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          进入控制工作台
+        </a>
+        <button class="btn btn--ghost" type="button" data-open-config>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 1.6v2M8 12.4v2M1.6 8h2M12.4 8h2M3.5 3.5l1.4 1.4M11.1 11.1l1.4 1.4M12.5 3.5l-1.4 1.4M4.9 11.1l-1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          配置大模型
+        </button>
+      </div>
+      <div class="m07-hero__flow" aria-label="反馈化控制路径">
+        <span><b>01</b>偏离判断</span>
+        <i>→</i>
+        <span><b>02</b>偏离归因</span>
+        <i>→</i>
+        <span><b>03</b>方案重制</span>
+        <i>→</i>
+        <span><b>04</b>重新监测</span>
+      </div>
+    </div>
+
+    <aside class="m07-hero__side">
+      <div class="m07-graph" aria-hidden="true">
+        <svg viewBox="0 0 280 280" role="img" aria-label="监测、对策、对象系统与反馈围绕目标构成控制闭环">
+          <defs>
+            <radialGradient id="m07CoreFill" cx="38%" cy="30%" r="82%">
+              <stop offset="0%" stop-color="#e6fffb"/>
+              <stop offset="58%" stop-color="#5eead4"/>
+              <stop offset="100%" stop-color="#0e7490"/>
+            </radialGradient>
+          </defs>
+          <circle class="m07-graph__orbit" cx="140" cy="140" r="112"></circle>
+          <circle class="m07-graph__orbit m07-graph__orbit--reverse" cx="140" cy="140" r="86"></circle>
+          <g class="m07-graph__link">
+            <line x1="140" y1="140" x2="140" y2="44"></line>
+            <line x1="140" y1="140" x2="236" y2="140"></line>
+            <line x1="140" y1="140" x2="140" y2="236"></line>
+            <line x1="140" y1="140" x2="44" y2="140"></line>
+          </g>
+          <g class="m07-graph__core">
+            <circle cx="140" cy="140" r="38"></circle>
+            <text x="140" y="134">目标</text>
+            <text x="140" y="148" class="m07-graph__core-sub">逼近</text>
+          </g>
+          <g class="m07-graph__node">
+            <circle cx="140" cy="44" r="25"></circle>
+            <text x="140" y="48">监测</text>
+          </g>
+          <g class="m07-graph__node m07-graph__node--warm">
+            <circle cx="236" cy="140" r="25"></circle>
+            <text x="236" y="144">对策</text>
+          </g>
+          <g class="m07-graph__node m07-graph__node--warm">
+            <circle cx="140" cy="236" r="25"></circle>
+            <text x="140" y="240">对象</text>
+          </g>
+          <g class="m07-graph__node">
+            <circle cx="44" cy="140" r="25"></circle>
+            <text x="44" y="144">反馈</text>
+          </g>
+          <text x="140" y="270" class="m07-graph__formula">偏离 = 问题值 − 目标值</text>
+        </svg>
+        <p class="m07-graph__caption">CONTROL LOOP · 监测 → 对策 → 对象 → 反馈</p>
+      </div>
+      <dl class="m07-hero__stats">
+        <div><dt>反馈内容</dt><dd><b>3</b><span>类</span></dd></div>
+        <div><dt>成果层次</dt><dd><b>2</b><span>层</span></dd></div>
+        <div><dt>循环环节</dt><dd><b>4</b><span>环</span></dd></div>
+        <div><dt>输出成果</dt><dd><b>4</b><span>项</span></dd></div>
+      </dl>
+    </aside>
+  </section>
+
+  <div class="module-layout">
+    <div class="m07-main">
+
+      <!-- =================================================================
+           定义与位置
+           ================================================================= -->
+      <section data-collapse class="m07-section" id="definition" aria-labelledby="m07-def-title">
+        <header class="m07-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>01 · DEFINITION</p>
+          <h2 class="m07-section__title" id="m07-def-title">控制不是发令，而是让结果回到输入</h2>
+          <p class="m07-section__desc">
+            自动化的社控系统把人的行为替代为可表达、可传输的信息行为，组织行为与生物行为因此相互纠缠。
+            知识产品要支撑这种社控，就必须预先设计好「信息输送出去—作用结果返送回来—再影响信息输出」的回路，
+            这就是反馈化控制。
+          </p>
+        </header>
+
+        <div class="m07-def-grid">
+          <article class="panel m07-def reveal">
+            <p class="m07-def__quote">
+              「反馈化控制是指由控制系统把信息输送出去，又把其作用结果返送回来，并对信息的再输出发生影响，
+              以达到预定目的的生产方法。」
+            </p>
+            <dl class="m07-facts">
+              <div>
+                <dt>任务边界</dt>
+                <dd>在任务范式下组织生产，以指令为基本载体，围绕监测与对策两个层次展开，不脱离具体任务谈控制</dd>
+              </div>
+              <div>
+                <dt>度量基础</dt>
+                <dd>指标监测方案的执行效果；没有可计量、可采集的指标群，就没有可判断的偏离</dd>
+              </div>
+              <div>
+                <dt>核心动作</dt>
+                <dd>通过对策调整系统运行状态：偏离目标就纠正，接近目标就保持，形成不断循环的调整过程</dd>
+              </div>
+              <div>
+                <dt>最终形态</dt>
+                <dd>信息控制系统持续循环，使对象系统的状态不断接近目标，是信息机制中「控制内的反馈」的直接体现</dd>
+              </div>
+            </dl>
+            <p class="m07-def__foot">
+              反馈化控制也是其他工程方法成果的集成出口：以机器方式输出，按指标变化对信息系统和物理系统
+              进行调整和纠正，把目标输入与输出接在一起。
+            </p>
+          </article>
+
+          <article class="panel m07-contrast reveal">
+            <header class="m07-contrast__head">
+              <div>
+                <p class="eyebrow">OPEN LOOP vs CLOSED LOOP</p>
+                <h3>开环发令，闭环校正</h3>
+              </div>
+              <span class="pill pill--sm">反馈化控制</span>
+            </header>
+            <div class="m07-contrast__cols">
+              <div class="m07-contrast__col">
+                <h4>开环控制</h4>
+                <ul>
+                  <li>信息单向输出，执行结果不回流</li>
+                  <li>偏差不可见，只能事后追责</li>
+                  <li>对策一次成型，失效后无后续</li>
+                  <li>目标是否实现，依赖执行者自述</li>
+                </ul>
+              </div>
+              <div class="m07-contrast__col m07-contrast__col--accent">
+                <h4>闭环控制</h4>
+                <ul>
+                  <li>作用结果返送回来，并影响下一次输出</li>
+                  <li>偏离度、偏离趋势可被指标度量</li>
+                  <li>对策可执行、可评价、可升级</li>
+                  <li>目标实现程度由新一轮监测验证</li>
+                </ul>
+              </div>
+            </div>
+            <p class="m07-contrast__note">
+              反馈化控制不是「多汇报一次」，而是把监测、对策、对象状态与目标之间的关系固化为可计算的回路：
+              每一轮都产出偏离度、偏离原因与新方案，再交由下一轮监测验证。
+            </p>
+          </article>
+        </div>
+
+        <div class="m07-chain reveal" aria-label="反馈回路">
+          <span class="m07-chain__label">FEEDBACK CHAIN</span>
+          <span class="m07-chain__step">目标与指标</span>
+          <i class="m07-chain__arrow">→</i>
+          <span class="m07-chain__step">监测采样</span>
+          <i class="m07-chain__arrow">→</i>
+          <span class="m07-chain__step">偏离判断</span>
+          <i class="m07-chain__arrow">→</i>
+          <span class="m07-chain__step">对策指令</span>
+          <i class="m07-chain__arrow">→</i>
+          <span class="m07-chain__step">对象状态变化</span>
+          <i class="m07-chain__arrow">→</i>
+          <span class="m07-chain__step">再监测</span>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           三重反馈
+           ================================================================= -->
+      <section data-collapse class="m07-section" id="feedbacks" aria-labelledby="m07-fb-title">
+        <header class="m07-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>02 · THREE FEEDBACKS</p>
+          <h2 class="m07-section__title" id="m07-fb-title">反馈的不只是数据，还有行为与模式</h2>
+          <p class="m07-section__desc">
+            反馈化控制至少包括三个重点内容：对监测对策的反馈、对对象系统角色行为的反馈、
+            以及对人与机两种模式的反馈。三者叠加，才构成完整的控制闭环。
+          </p>
+        </header>
+
+        <div class="m07-triad">
+          <article class="panel m07-triad__card reveal">
+            <h5>CONTENT 01 <span>核心内容</span></h5>
+            <h3>对监测对策的反馈控制</h3>
+            <p>
+              对主动系统在解决问题、实现目标全过程的信息获取、汇集和交付的反馈，
+              是对监测行为和对策行为数字化水平和能力的反馈。
+            </p>
+            <ul>
+              <li>监测是否覆盖到位、数据是否可核验</li>
+              <li>对策是否按指令执行、执行到哪一步</li>
+              <li>信息是否在时限内交付到该到的人与机</li>
+              <li>典型载体：监测台账、处置台账、情报简报</li>
+            </ul>
+          </article>
+
+          <article class="panel m07-triad__card reveal">
+            <h5>CONTENT 02 <span>对象行为</span></h5>
+            <h3>对对象系统角色行为的反馈</h3>
+            <p>
+              反馈内容主要是对象系统承接主动系统对策后，所产生的状态和诉求的变化信息，
+              重点是两系统间因果关系或相关关系的指标群之间的量化联动。
+            </p>
+            <ul>
+              <li>对象是否改变行为、改变到什么程度</li>
+              <li>状态指标与对策指标之间的联动关系</li>
+              <li>对象的新诉求是否进入下一轮对策</li>
+              <li>典型载体：角色状态画像、指标联动表</li>
+            </ul>
+          </article>
+
+          <article class="panel m07-triad__card reveal">
+            <h5>CONTENT 03 <span>两种模式</span></h5>
+            <h3>对人机模式与机机模式的反馈</h3>
+            <p>
+              从反馈模式看，既有信息系统等非信息技术体系向人反馈信息的模式，
+              也有信息系统与物理系统之间相互反馈信息的模式。
+            </p>
+            <ul>
+              <li>人机模式：把监测结论转成可理解、可行动的提示</li>
+              <li>机机模式：系统与物理系统之间交换指令与状态</li>
+              <li>两种模式可叠加：先提醒人，再调用系统拦截</li>
+              <li>典型载体：提醒指令、拦截指令、预警工单</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="panel m07-table-card reveal">
+          <div class="m07-table-wrap">
+            <table class="m07-table">
+              <thead>
+                <tr><th>反馈内容</th><th>反馈对象</th><th>要回答的问题</th><th>典型载体</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>监测对策的反馈</td>
+                  <td>主动系统 · 监测者与决策者</td>
+                  <td>监测是否到位、对策是否执行、信息是否交付</td>
+                  <td>监测台账 / 处置台账 / 简报</td>
+                </tr>
+                <tr>
+                  <td>对象角色行为的反馈</td>
+                  <td>对象系统 · 企业 / 司机 / 患者等</td>
+                  <td>承接对策后状态与诉求如何变化</td>
+                  <td>状态指标 / 诉求记录 / 量化联动</td>
+                </tr>
+                <tr>
+                  <td>人机模式的反馈</td>
+                  <td>人</td>
+                  <td>非信息技术体系如何向人传递信息</td>
+                  <td>短信 / 语音 / 文书 / 工单</td>
+                </tr>
+                <tr>
+                  <td>机机模式的反馈</td>
+                  <td>物理系统与信息系统</td>
+                  <td>系统之间如何互相反馈信息与指令</td>
+                  <td>指令 / API / 信号 / 控制回路</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           两个层次 · 四个环节
+           ================================================================= -->
+      <section data-collapse class="m07-section" id="loop" aria-labelledby="m07-loop-title">
+        <header class="m07-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>03 · TWO LAYERS · FOUR STEPS</p>
+          <h2 class="m07-section__title" id="m07-loop-title">两个层次，四个环节，一条闭环</h2>
+          <p class="m07-section__desc">
+            反馈化控制的成果按主动系统的行为模式划分：监测层次负责发现偏离与解释偏离，
+            对策层次负责重制方案并用新一轮监测验证。四个环节首尾相接，输出偏离度、偏离趋势、偏离原因和新方案。
+          </p>
+        </header>
+
+        <div class="m07-layerline reveal" aria-label="监测与对策两个层次">
+          <div class="m07-layer">
+            <span class="m07-layer__tag">MONITOR LAYER</span>
+            <h3>监测层次 · 发现并解释偏离</h3>
+            <p>偏离判断、偏离归因，回答「偏了多少、为什么偏」。</p>
+          </div>
+          <div class="m07-layer m07-layer--counter">
+            <span class="m07-layer__tag">COUNTERMEASURE LAYER</span>
+            <h3>对策层次 · 重制并验证方案</h3>
+            <p>制定并执行新方案、重新监测，回答「怎么改、改得如何」。</p>
+          </div>
+        </div>
+
+        <div class="m07-loops reveal">
+          <article class="m07-loopcard">
+            <span class="m07-loopcard__num">01</span>
+            <p class="m07-loopcard__en">MONITOR · DEVIATION</p>
+            <h3>偏离度判断</h3>
+            <p>用对象系统的问题值与目标值计算偏离程度，判断现状与未来趋势。</p>
+            <ul>
+              <li>输入：指标群、历史监测值、目标值</li>
+              <li>动作：计算偏离度、拟合趋势、预测下一期</li>
+            </ul>
+            <div class="m07-loopcard__io"><span>输出</span><b>偏离度</b><b>偏离趋势</b></div>
+          </article>
+          <article class="m07-loopcard m07-loopcard--violet">
+            <span class="m07-loopcard__num">02</span>
+            <p class="m07-loopcard__en">MONITOR · ATTRIBUTION</p>
+            <h3>偏离归因</h3>
+            <p>确认偏离后寻找原因：先查监测侧数据是否正常，再评对策侧方案与执行。</p>
+            <ul>
+              <li>输入：偏离判断、多源数据、执行记录</li>
+              <li>动作：多源校验、方案评估、责任定位</li>
+            </ul>
+            <div class="m07-loopcard__io"><span>输出</span><b>偏离原因</b></div>
+          </article>
+          <article class="m07-loopcard m07-loopcard--gold">
+            <span class="m07-loopcard__num">03</span>
+            <p class="m07-loopcard__en">COUNTERMEASURE · PLAN</p>
+            <h3>制定并执行新方案</h3>
+            <p>部门提出新方案，经静态与动态最优化评价后由领导决定，再交部门执行。</p>
+            <ul>
+              <li>输入：偏离原因、资源约束、评价体系</li>
+              <li>动作：方案生成、最优化评价、决策执行</li>
+            </ul>
+            <div class="m07-loopcard__io"><span>输出</span><b>新方案</b></div>
+          </article>
+          <article class="m07-loopcard m07-loopcard--green">
+            <span class="m07-loopcard__num">04</span>
+            <p class="m07-loopcard__en">COUNTERMEASURE · VERIFY</p>
+            <h3>重新监测</h3>
+            <p>进入新一轮监测，看对象状态是否改变、目标是否实现，再决定保持或纠正。</p>
+            <ul>
+              <li>输入：新方案执行数据、原指标群</li>
+              <li>动作：前后对比、趋势复核、对策判定</li>
+            </ul>
+            <div class="m07-loopcard__io"><span>输出</span><b>保持 / 纠正</b></div>
+          </article>
+        </div>
+
+        <div class="m07-flow__loop reveal">
+          <span class="m07-flow__loop-icon" aria-hidden="true">↻</span>
+          <p>
+            <strong>闭环规则：</strong>第三环节结束后不终止，而是回到新一轮监测；若对象状态仍远离目标，对策是「纠正」，
+            若已接近目标，对策是「保持」。偏离度、偏离趋势、偏离原因与新方案在每一轮中被重新计算。
+          </p>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           偏离度算例
+           ================================================================= -->
+      <section data-collapse class="m07-section" id="deviation" aria-labelledby="m07-dev-title">
+        <header class="m07-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>04 · LIVE DEVIATION</p>
+          <h2 class="m07-section__title" id="m07-dev-title">把偏离算出来：药品抽检合格率</h2>
+          <p class="m07-section__desc">
+            藏药领域的专项政策库中，《西藏自治区「十三五」食品药品安全监管规划》提出药品质量抽检合格率
+            达到 90%。下表是 2016—2019 年的抽检数据。拖动目标值与年度合格率，观察累计偏离度、
+            2020 年预测趋势如何变化；算例只用于方法演示，不代表真实统计口径。
+          </p>
+        </header>
+
+        <div class="panel m07-calculator reveal" data-calculator>
+          <div class="m07-calculator__formulas">
+            <div class="m07-calculator__formula">
+              <span>偏离度</span>
+              <code>D = R<sub>实际</sub> − R<sub>目标</sub>（百分点）</code>
+            </div>
+            <div class="m07-calculator__formula">
+              <span>累计合格率</span>
+              <code>R = Σ合格数量 ÷ Σ抽检数量 × 100%</code>
+            </div>
+          </div>
+
+          <div class="m07-calculator__body">
+            <div class="m07-calculator__inputs" aria-label="算例参数">
+              <label class="m07-range">
+                <span>目标合格率 R<sub>目标</sub> <b data-calc-value="target">90</b><em>%</em></span>
+                <input type="range" min="85" max="95" step="1" value="90" data-calc="target">
+              </label>
+              <label class="m07-range">
+                <span>2016 年合格率 <b data-calc-value="r2016">87</b><em>%</em></span>
+                <input type="range" min="60" max="100" step="1" value="87" data-calc="r2016">
+              </label>
+              <label class="m07-range">
+                <span>2017 年合格率 <b data-calc-value="r2017">77</b><em>%</em></span>
+                <input type="range" min="60" max="100" step="1" value="77" data-calc="r2017">
+              </label>
+              <label class="m07-range">
+                <span>2018 年合格率 <b data-calc-value="r2018">89</b><em>%</em></span>
+                <input type="range" min="60" max="100" step="1" value="89" data-calc="r2018">
+              </label>
+              <label class="m07-range">
+                <span>2019 年合格率 <b data-calc-value="r2019">92</b><em>%</em></span>
+                <input type="range" min="60" max="100" step="1" value="92" data-calc="r2019">
+              </label>
+              <label class="m07-range">
+                <span>2020 年预测 <b data-calc-value="r2020">86</b><em>%</em></span>
+                <input type="range" min="60" max="100" step="1" value="86" data-calc="r2020">
+              </label>
+              <p class="m07-range__note">固定口径：2016—2020 年抽检量分别为 300 / 310 / 305 / 301 / 300 批次。</p>
+            </div>
+
+            <div class="m07-calculator__result" aria-live="polite">
+              <div class="m07-calc-kpi">
+                <span>4 年累计合格率</span>
+                <strong data-calc="agg">86<em>%</em></strong>
+                <small data-calc="verdict">低于目标 4 个百分点，处于偏离状态</small>
+              </div>
+              <div class="m07-calc-breakdown">
+                <div><span>偏离度</span><b data-calc="dev">-4.0 pp</b></div>
+                <div><span>相对偏离</span><b data-calc="rel">-4.4%</b></div>
+                <div><span>2020 趋势</span><b data-calc="trend">-4.0 pp</b></div>
+                <div><span>偏离等级</span><b data-calc="severity">中度</b></div>
+              </div>
+              <div class="m07-bars" data-calc="bars" aria-label="年度合格率与目标对比"></div>
+            </div>
+          </div>
+
+          <div class="m07-calculator__table">
+            <div class="m07-table-wrap">
+              <table class="m07-table m07-table--compact">
+                <thead>
+                  <tr><th>年份</th><th>抽检数量</th><th>合格率</th><th>目标值</th><th>偏离度</th><th>判定</th></tr>
+                </thead>
+                <tbody data-calc="rows"></tbody>
+              </table>
+            </div>
+          </div>
+          <p class="m07-calculator__foot" data-calc="foot">
+            示例口径：目标 90%，四年抽检 1516 批次、合格 1307 批次，累计合格率 86%，
+            与目标相差 4 个百分点；2020 年预测仍为 86%，偏离趋势未收敛。
+          </p>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           归因与方案评价
+           ================================================================= -->
+      <section data-collapse class="m07-section" id="attribution" aria-labelledby="m07-attr-title">
+        <header class="m07-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>05 · ATTRIBUTION &amp; EVALUATION</p>
+          <h2 class="m07-section__title" id="m07-attr-title">先查数据，再查对策，最后比较方案</h2>
+          <p class="m07-section__desc">
+            归因决定改什么，评价决定选哪套改法。归因分监测侧与对策侧两条路径；
+            评价以目标实现最大化、资源使用最小化为准则，以静态评价和动态评价为维度。
+          </p>
+        </header>
+
+        <div class="m07-paths">
+          <article class="panel m07-path reveal">
+            <p class="eyebrow">ATTRIBUTION · 两条路径</p>
+            <h3>监测侧：数据是否正常</h3>
+            <p>
+              先确认监测数据本身是否可信：口径是否一致、上报是否完整、异常值是否可解释，
+              并与部门、企业、互联网等多渠道数据交叉校验，再判断偏离是否由数据问题造成。
+            </p>
+            <ul>
+              <li>口径核查：指标定义、统计范围、判定标准</li>
+              <li>完整性核查：缺报、补录、重复上报</li>
+              <li>多源比对：监测系统 / 部门上报 / 企业上报 / 互联网</li>
+            </ul>
+            <div class="m07-path__split">
+              <h4>对策侧：方案与执行是否有效</h4>
+              <ul>
+                <li>方案本身：目标是否合理、措施是否针对根因</li>
+                <li>执行有效性：是否按计划执行、执行到哪一步</li>
+                <li>方案监督：有无台账、考核与督办</li>
+              </ul>
+              <p class="m07-path__note">
+                实质上，这是对主动系统「主动解决问题的能力」的评估：领导通过知识产品反馈的决策方案效果，
+                获取和分析部门的履职能力与履职效果，进而协调部门工作与资源配置。
+              </p>
+            </div>
+          </article>
+
+          <article class="panel m07-path m07-path--prior reveal">
+            <p class="eyebrow">OPTIMIZATION · 最优化评价</p>
+            <h3>两准则、两维度、一条决策链</h3>
+            <p>
+              最优化评价以特定任务的解决方案为评价对象，以目标实现最大化和资源使用最小化为评价准则，
+              以静态评价和动态评价为评价维度。
+            </p>
+            <div class="m07-eval">
+              <div class="m07-eval__cell">
+                <h4>静态评价</h4>
+                <p>以任务范式下的要素为对象，以领域已有评价体系和方法为基础，以任务实现目标的条件为标准，判断方案可行性。</p>
+              </div>
+              <div class="m07-eval__cell">
+                <h4>动态评价</h4>
+                <p>以方案在客观实践中的效果为对象，以目标实现程度为标准，以方案调整和优化为目的，判断方案可持续性。</p>
+              </div>
+            </div>
+            <div class="m07-chain m07-chain--tight">
+              <span class="m07-chain__step">部门提出方案</span>
+              <i class="m07-chain__arrow">→</i>
+              <span class="m07-chain__step">最优化评价</span>
+              <i class="m07-chain__arrow">→</i>
+              <span class="m07-chain__step">领导决定</span>
+              <i class="m07-chain__arrow">→</i>
+              <span class="m07-chain__step">部门执行</span>
+              <i class="m07-chain__arrow">→</i>
+              <span class="m07-chain__step">新一轮监测</span>
+            </div>
+            <p class="m07-path__note">
+              只有选取出客观、公正的方案，才为问题解决和目标实现提供前提条件。
+              评价不是给方案打分了事，而是把「选哪个、谁执行、谁监督」一并定下来。
+            </p>
+          </article>
+        </div>
+
+        <div class="m07-case reveal">
+          <div class="m07-case__tabs" role="tablist" aria-label="反馈化控制案例">
+            <button class="m07-case__tab is-active" type="button" role="tab" aria-selected="true" data-case-tab="drug">药品抽检 · 偏离闭环</button>
+            <button class="m07-case__tab" type="button" role="tab" aria-selected="false" data-case-tab="drive">夜间驾驶 · 对策升级</button>
+          </div>
+
+          <div class="m07-case__panel" id="m07-case-drug" role="tabpanel" data-case-panel="drug">
+            <p class="m07-case__lead">
+              在藏药领域预置信息资源库的专项政策库中，《西藏自治区「十三五」食品药品安全监管规划》提出
+              药品质量抽检合格率达到 <strong>90%</strong>。2016—2019 年累计抽检 1516 批次、合格 1307 批次，
+              合格率 <strong>86%</strong>，与目标相差 <strong>4 个百分点</strong>；对 2020 年进行预测，
+              趋势仍为 86%，整体低于 90% 的目标。
+            </p>
+            <div class="m07-statline">
+              <div class="m07-stat"><b>90%</b><span>五年目标合格率</span></div>
+              <div class="m07-stat"><b>86%</b><span>2016—2019 累计合格率</span></div>
+              <div class="m07-stat"><b>−4pp</b><span>偏离度（低于目标）</span></div>
+              <div class="m07-stat"><b>86%</b><span>2020 年预测趋势</span></div>
+            </div>
+            <div class="m07-case__flow" aria-label="药品抽检偏离处理流程">
+              <span>指标群</span><i>→</i>
+              <span>偏离判断</span><i>→</i>
+              <span>多源归因</span><i>→</i>
+              <span>方案评价</span><i>→</i>
+              <span>重新监测</span>
+            </div>
+            <p class="m07-case__verdict">
+              <strong>结论：</strong>先对监测数据做多源核查，对比监测系统、部门上报、企业上报与互联网数据，
+              确认 86% 可信；偏离主因在抽检覆盖与处置闭环。方案 B（分级分类监管 + 处置闭环）加权得分最高，
+              执行一年后合格率回到 91%，判定为「保持」。
+            </p>
+          </div>
+
+          <div class="m07-case__panel" id="m07-case-drive" role="tabpanel" data-case-panel="drive" hidden>
+            <p class="m07-case__lead">
+              信息机制实证中的夜间连续驾驶客运车辆案例，展示了「监测—指令—再监测—新对策」的完整回路：
+              第一次提醒无效后，对策从「向司机发提示」升级为「要求公安交管部门拦截车辆」，
+              直到车辆驶入休息区、警报解除。
+            </p>
+            <ol class="m07-timeline">
+              <li class="m07-timeline__item">
+                <span class="m07-timeline__dot"></span>
+                <div class="m07-timeline__body">
+                  <span class="m07-timeline__time">第一次监测</span>
+                  <h4>发现连续行驶 1 小时 50 分钟</h4>
+                  <p>监管系统监测到客运车辆在夜间已连续行驶 1 小时 50 分钟，触发疲劳驾驶规则。</p>
+                </div>
+              </li>
+              <li class="m07-timeline__item">
+                <span class="m07-timeline__dot m07-timeline__dot--auto"></span>
+                <div class="m07-timeline__body">
+                  <span class="m07-timeline__time">机器向人反馈</span>
+                  <h4>发送预制系统指令提醒</h4>
+                  <p>由某一监管系统发送预制好的系统指令，以信息传递的方式提醒司机进入休息区。</p>
+                </div>
+              </li>
+              <li class="m07-timeline__item">
+                <span class="m07-timeline__dot"></span>
+                <div class="m07-timeline__body">
+                  <span class="m07-timeline__time">第二次监测</span>
+                  <h4>10 分钟内未驶入休息区</h4>
+                  <p>监测到车辆未在规定时间（10 分钟内）驶入休息区停车休息，第一种对策失效。</p>
+                </div>
+              </li>
+              <li class="m07-timeline__item">
+                <span class="m07-timeline__dot m07-timeline__dot--warm"></span>
+                <div class="m07-timeline__body">
+                  <span class="m07-timeline__time">对策升级</span>
+                  <h4>要求公安交管部门拦截车辆</h4>
+                  <p>根据司机的行为生产新的对策：要求该公安交管部门拦截车辆，直至车辆驶入休息区停车、休息。</p>
+                </div>
+              </li>
+              <li class="m07-timeline__item">
+                <span class="m07-timeline__dot m07-timeline__dot--done"></span>
+                <div class="m07-timeline__body">
+                  <span class="m07-timeline__time">警报解除</span>
+                  <h4>车辆进入休息区，闭环结束</h4>
+                  <p>对象系统状态改变、目标实现，警报解除；监测结论与处置记录进入下一轮监测。</p>
+                </div>
+              </li>
+            </ol>
+            <p class="m07-case__verdict">
+              <strong>结论：</strong>第一次对策是「机→人」的信息提醒，第二次对策是「机→机→人」的拦截指令。
+              反馈化控制不仅要判断偏离，还要判断「对策是否生效」，并据此升级对策。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           工作台
+           ================================================================= -->
+      <section class="m07-section m07-workbench" id="workbench" aria-labelledby="m07-workbench-title">
+        <header class="m07-section__head reveal">
+          <div>
+            <p class="eyebrow"><span class="eyebrow__line"></span>06 · WORKBENCH</p>
+            <h2 class="m07-section__title" id="m07-workbench-title">工作台 · 大模型辅助的一轮反馈闭环</h2>
+            <p class="m07-section__desc">
+              按四个环节驱动一次反馈化控制：判断偏离、解释偏离、重制并评价方案、重新监测。
+              每一环节都可以人工复核、修改后再进入下一步；未配置大模型时自动使用内置案例。
+            </p>
+          </div>
+          <div class="m07-modelbar" data-modelbar>
+            <span class="m07-modelbar__dot" data-llm-dot></span>
+            <div class="m07-modelbar__text">
+              <strong data-llm-name>检测大模型配置…</strong>
+              <span data-llm-detail>支持任意 OpenAI 兼容接口</span>
+            </div>
+            <button class="btn btn--ghost m07-modelbar__btn" type="button" data-open-config>配置</button>
+          </div>
+        </header>
+
+        <div class="panel m07-wb reveal">
+          <ol class="m07-stepper" data-stepper aria-label="反馈化控制环节">
+            <li>
+              <button class="m07-stepper__btn is-active" type="button" data-step-to="1" aria-current="step">
+                <span class="m07-stepper__num">01</span>
+                <span class="m07-stepper__label">偏离度判断</span>
+                <span class="m07-stepper__state" data-step-state="1">待生成</span>
+              </button>
+            </li>
+            <li>
+              <button class="m07-stepper__btn" type="button" data-step-to="2">
+                <span class="m07-stepper__num">02</span>
+                <span class="m07-stepper__label">偏离归因</span>
+                <span class="m07-stepper__state" data-step-state="2">待生成</span>
+              </button>
+            </li>
+            <li>
+              <button class="m07-stepper__btn" type="button" data-step-to="3">
+                <span class="m07-stepper__num">03</span>
+                <span class="m07-stepper__label">方案重制与评价</span>
+                <span class="m07-stepper__state" data-step-state="3">待生成</span>
+              </button>
+            </li>
+            <li>
+              <button class="m07-stepper__btn" type="button" data-step-to="4">
+                <span class="m07-stepper__num">04</span>
+                <span class="m07-stepper__label">重新监测</span>
+                <span class="m07-stepper__state" data-step-state="4">待生成</span>
+              </button>
+            </li>
+          </ol>
+
+          <div class="m07-wb__body">
+            <div class="m07-wb__form">
+              <div class="m07-form-panel" data-form-step="1">
+                <div class="m07-form-panel__head">
+                  <p class="eyebrow">STEP 01</p>
+                  <h3>偏离度判断</h3>
+                  <p>用问题值与目标值计算偏离程度，判断现状与趋势，并给出下一期预测。</p>
+                </div>
+                <div class="m07-form-row">
+                  <label class="m07-field">
+                    <span>领域</span>
+                    <input type="text" data-input="domain" value="藏药领域 · 药品质量监督管理" autocomplete="off">
+                  </label>
+                  <label class="m07-field">
+                    <span>主指标</span>
+                    <input type="text" data-input="indicator" value="药品质量抽检合格率" autocomplete="off">
+                  </label>
+                </div>
+                <div class="m07-form-row">
+                  <label class="m07-field">
+                    <span>任务范式</span>
+                    <input type="text" data-input="task" value="依据「十三五」规划合格率目标，评估 2016—2019 年药品抽检执行效果并预测 2020 年趋势" autocomplete="off">
+                  </label>
+                  <label class="m07-field">
+                    <span>目标值</span>
+                    <input type="text" data-input="target" value="90%" autocomplete="off">
+                  </label>
+                </div>
+                <label class="m07-field">
+                  <span>监测素材（指标群与历史数据）</span>
+                  <textarea rows="7" data-input="material">领域：藏药领域药品质量监督管理。主指标：药品质量抽检合格率 = 合格数量 ÷ 抽检数量 × 100%。2016 年抽检 300 批次、合格 260 批次、合格率 87%；2017 年抽检 310 批次、合格 240 批次、合格率 77%；2018 年抽检 305 批次、合格 271 批次、合格率 89%；2019 年抽检 301 批次、合格 277 批次、合格率 92%；2020 年预测合格率 86%。四年合计抽检 1516 批次、合格 1307 批次，累计合格率 86%，与目标相差 4 个百分点。</textarea>
+                </label>
+                <div class="m07-form-inline">
+                  <button class="btn btn--ghost" type="button" data-sample-material="material">载入示例素材</button>
+                  <button class="btn btn--primary m07-run" type="button" data-run="1">
+                    <span>判断偏离</span>
+                  </button>
+                </div>
+                <p class="m07-form-panel__hint">偏离度必须带方向：低于目标与高于目标是两种不同的控制问题。</p>
+              </div>
+
+              <div class="m07-form-panel" data-form-step="2" hidden>
+                <div class="m07-form-panel__head">
+                  <p class="eyebrow">STEP 02</p>
+                  <h3>偏离归因</h3>
+                  <p>先查监测侧数据是否正常，再做多源校验；随后评估对策方案、执行有效性与方案监督。</p>
+                </div>
+                <label class="m07-field">
+                  <span>归因重点</span>
+                  <select data-input="focus">
+                    <option value="监测侧 + 对策侧" selected>双侧并查 · 监测侧 + 对策侧</option>
+                    <option value="监测侧优先">监测侧优先 · 先证数据可信</option>
+                    <option value="对策侧优先">对策侧优先 · 先查方案与执行</option>
+                  </select>
+                </label>
+                <label class="m07-field">
+                  <span>线索与多源数据</span>
+                  <textarea rows="6" data-input="attribution_material">多源线索：监测系统直报 86.0%；各市（地）市场监管局上报 86.2%；企业自检上报 87.1%；互联网公开抽检公告与媒体报道汇总 85.6%。基层反映偏远县区抽检批次占比不足 30%，药检机构编制与设备紧张；不合格产品召回合账不完整，召回率与立案率未纳入年度考核；部分藏药饮片加工点未建立进货查验与批批检验制度；市场监管、卫健、公安的案件移送缺少固定机制。</textarea>
+                </label>
+                <div class="m07-form-inline">
+                  <button class="btn btn--ghost" type="button" data-sample-material="attribution_material">载入示例线索</button>
+                  <button class="btn btn--primary m07-run" type="button" data-run="2">
+                    <span>分析归因</span>
+                  </button>
+                </div>
+                <p class="m07-form-panel__hint">归因先回答「是不是数据的问题」，再回答「是不是对策的问题」。</p>
+              </div>
+
+              <div class="m07-form-panel" data-form-step="3" hidden>
+                <div class="m07-form-panel__head">
+                  <p class="eyebrow">STEP 03</p>
+                  <h3>方案重制与评价</h3>
+                  <p>由部门提出候选方案，按目标实现最大化、资源使用最小化做静态与动态评价，再由领导决定执行。</p>
+                </div>
+                <label class="m07-field">
+                  <span>方案目标</span>
+                  <textarea rows="3" data-input="plan_goal">把药品质量抽检合格率拉回 90% 的目标区间，并把不合格处置闭环固化为下一轮监测的过程指标。</textarea>
+                </label>
+                <div class="m07-form-row">
+                  <label class="m07-field">
+                    <span>资源与约束</span>
+                    <input type="text" data-input="constraints" value="年度经费不超过 300 万元；不新增编制，优先内部调剂；2020 年内见效" autocomplete="off">
+                  </label>
+                  <label class="m07-field">
+                    <span>评价侧重</span>
+                    <select data-input="criteria_focus">
+                      <option value="目标实现 + 资源使用 + 可行性 + 可持续性" selected>均衡 · 目标 / 资源 / 可行性 / 可持续性</option>
+                      <option value="目标实现优先">目标实现优先</option>
+                      <option value="资源使用优先">资源使用优先</option>
+                    </select>
+                  </label>
+                </div>
+                <label class="m07-field">
+                  <span>候选方向与素材</span>
+                  <textarea rows="5" data-input="plan_material">可选对策方向：① 扩大抽检覆盖面，抽检批次提高 20% 并向偏远县区倾斜；② 分级分类监管，高风险企业批批抽检，不合格产品 48 小时内召回，处置率纳入考核；③ 企业自检 + 第三方按 10% 比例复核。评价准则：目标实现程度 0.4、资源使用效率 0.25、方案可行性 0.2、可持续性 0.15。</textarea>
+                </label>
+                <div class="m07-form-inline">
+                  <button class="btn btn--ghost" type="button" data-sample-material="plan_material">载入示例方向</button>
+                  <button class="btn btn--primary m07-run" type="button" data-run="3">
+                    <span>重制并评价</span>
+                  </button>
+                </div>
+                <p class="m07-form-panel__hint">方案要同时回答：解决什么、谁来执行、需要什么资源、可能出什么风险。</p>
+              </div>
+
+              <div class="m07-form-panel" data-form-step="4" hidden>
+                <div class="m07-form-panel__head">
+                  <p class="eyebrow">STEP 04</p>
+                  <h3>重新监测</h3>
+                  <p>用新方案执行后的监测数据做前后对比，判断状态是否改变、目标是否实现，再决定保持或纠正。</p>
+                </div>
+                <label class="m07-field">
+                  <span>监测周期</span>
+                  <select data-input="interval">
+                    <option value="下一季度" selected>下一季度</option>
+                    <option value="下一年度">下一年度</option>
+                    <option value="下一月">下一月</option>
+                  </select>
+                </label>
+                <label class="m07-field">
+                  <span>执行情况与新监测数据</span>
+                  <textarea rows="6" data-input="monitor_material">方案 B 执行一年后的监测数据：2020 年药品抽检合格率 91%，偏远县区抽检覆盖率 92%，不合格产品处置率 96%，年度合格率波动幅度收窄至 6 个百分点；个别县区抽检量仍低于计划，移动检测车排班不均；疫情导致上半年抽检节奏前移。</textarea>
+                </label>
+                <div class="m07-form-inline">
+                  <button class="btn btn--ghost" type="button" data-sample-material="monitor_material">载入示例监测</button>
+                  <button class="btn btn--primary m07-run" type="button" data-run="4">
+                    <span>执行再监测</span>
+                  </button>
+                </div>
+                <p class="m07-form-panel__hint">结论只有两种：接近目标就保持，偏离目标就纠正——然后进入下一轮。</p>
+              </div>
+
+              <div class="m07-wb__nav">
+                <button class="btn btn--ghost" type="button" data-prev>上一步</button>
+                <button class="btn" type="button" data-next>下一步</button>
+              </div>
+            </div>
+
+            <div class="m07-wb__result" data-result aria-live="polite">
+              <div class="m07-result__empty">
+                <span class="m07-result__icon" aria-hidden="true">
+                  <svg viewBox="0 0 48 48"><path d="M8 24a16 16 0 1 1 4.7 11.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M8 36v-8h8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="24" r="4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+                </span>
+                <strong>等待生成</strong>
+                <p>配置大模型后由模型生成；未配置时自动使用内置案例数据，方便先看完整效果。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           工程要点
+           ================================================================= -->
+      <section data-collapse class="m07-section" id="engineering" aria-labelledby="m07-eng-title">
+        <header class="m07-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>07 · ENGINEERING</p>
+          <h2 class="m07-section__title" id="m07-eng-title">把反馈化控制做成可复用的工程</h2>
+        </header>
+
+        <div class="m07-eng">
+          <article class="panel m07-eng__card reveal">
+            <span class="m07-eng__index">01</span>
+            <h3>先有目标，再有偏离</h3>
+            <p>目标值、问题值与指标群要在监测之前确定；没有基线，偏离度只是一次主观评价。</p>
+          </article>
+          <article class="panel m07-eng__card reveal">
+            <span class="m07-eng__index">02</span>
+            <h3>归因先查数据，再查对策</h3>
+            <p>多源校验能排除监测误差；确认数据可信后，才把问题落到方案、执行与监督上。</p>
+          </article>
+          <article class="panel m07-eng__card reveal">
+            <span class="m07-eng__index">03</span>
+            <h3>对策要能升级，也要能退出</h3>
+            <p>提醒无效就升级为拦截；目标接近就保持现有对策，并保留纠正预案，避免过度干预。</p>
+          </article>
+        </div>
+
+        <div class="panel m07-next reveal">
+          <div>
+            <p class="eyebrow">NEXT METHOD</p>
+            <h3>08 可视化呈现</h3>
+            <p>把偏离判断、归因关系与新方案效果呈现为可读的图与表，让控制结论可以被快速理解与决策。</p>
+          </div>
+          <a class="btn" href="/module/m08">继续 → 可视化呈现</a>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ===================================================================
+         侧栏
+         =================================================================== -->
+    <aside class="module-side">
+      <div class="panel side-card reveal">
+        <header class="side-card__head">
+          <h2>同组模块</h2>
+          <span class="pill pill--sm">{{ siblings|length }}</span>
+        </header>
+        <ul class="side-list">
+          {% for sibling in siblings %}
+          <li>
+            <a class="side-list__item {% if sibling.code == module.code %}is-current{% endif %}" href="{{ sibling.href }}">
+              <span class="side-list__text">
+                <strong>{{ sibling.title }}</strong>
+                <em>{{ sibling.en_title }}</em>
+              </span>
+              <span class="side-list__go" aria-hidden="true">→</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="panel side-card m07-side-status reveal" data-side-status>
+        <header class="side-card__head">
+          <h2>工作台状态</h2>
+          <span class="pill pill--sm" data-side-badge>待开始</span>
+        </header>
+        <div class="m07-side-model">
+          <span class="m07-modelbar__dot" data-llm-dot></span>
+          <div>
+            <strong data-llm-name>检测中…</strong>
+            <span data-llm-detail>支持 OpenAI 兼容接口</span>
+          </div>
+        </div>
+        <ol class="m07-side-steps">
+          <li data-side-step="1"><i></i><span>偏离度判断</span><em data-side-value="1">未生成</em></li>
+          <li data-side-step="2"><i></i><span>偏离归因</span><em data-side-value="2">未生成</em></li>
+          <li data-side-step="3"><i></i><span>方案重制与评价</span><em data-side-value="3">未生成</em></li>
+          <li data-side-step="4"><i></i><span>重新监测</span><em data-side-value="4">未生成</em></li>
+        </ol>
+        <div class="m07-side-count">
+          <span>已记录证据</span>
+          <strong data-side-records>0</strong>
+          <span>条</span>
+        </div>
+        <button class="btn btn--ghost m07-side-reset" type="button" data-reset>重置流程</button>
+      </div>
+
+      <div class="panel side-card m07-role-card reveal">
+        <p class="eyebrow">ROLE</p>
+        <h2>运行控制工程师</h2>
+        <p>
+          反馈化控制的执行角色。与监测、业务与执法部门协同，把目标、指标、监测与对策串成闭环：
+          先判断偏离，再解释偏离，重制方案，最后用新一轮监测验证。
+        </p>
+        <ul>
+          <li>先对齐目标与指标口径</li>
+          <li>再区分监测侧与对策侧原因</li>
+          <li>最后用再监测数据说话</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <nav class="module-pager" aria-label="模块翻页">
+    <a class="module-pager__link" href="/module/m06">
+      <span class="module-pager__dir">上一方法</span>
+      <strong>结构化表达</strong>
+      <em>STRUCTURED EXPRESSION</em>
+    </a>
+    <a class="module-pager__home" href="/">首页</a>
+    <a class="module-pager__link module-pager__link--next" href="/module/m08">
+      <span class="module-pager__dir">下一方法</span>
+      <strong>可视化呈现</strong>
+      <em>VISUAL PRESENTATION</em>
+    </a>
+  </nav>
+</main>
+
+<!-- =====================================================================
+     大模型配置弹窗
+     ===================================================================== -->
+<dialog class="m07-dialog" id="m07-config-dialog" aria-labelledby="m07-config-title">
+  <div class="m07-dialog__panel" data-config-form>
+    <header class="m07-dialog__head">
+      <div>
+        <p class="eyebrow">MODEL GATEWAY</p>
+        <h2 id="m07-config-title">配置大模型</h2>
+        <p>支持任意 OpenAI 兼容的 <code>/chat/completions</code> 接口；配置保存在本机 SQLite，不会上传。</p>
+      </div>
+      <button class="m07-dialog__close" type="button" data-close-config aria-label="关闭配置弹窗">×</button>
+    </header>
+
+    <div class="m07-presets" data-presets aria-label="服务商预设"></div>
+
+    <div class="m07-dialog__grid">
+      <label class="m07-field">
+        <span>服务商</span>
+        <select data-config-field="provider"></select>
+      </label>
+      <label class="m07-field">
+        <span>模型名称</span>
+        <input type="text" data-config-field="model" placeholder="deepseek-chat" autocomplete="off">
+      </label>
+    </div>
+    <label class="m07-field">
+      <span>Base URL</span>
+      <input type="text" data-config-field="base_url" placeholder="https://api.deepseek.com/v1" autocomplete="off" spellcheck="false">
+    </label>
+    <label class="m07-field">
+      <span>API Key</span>
+      <input type="password" data-config-field="api_key" placeholder="留空表示保留已保存的 Key" autocomplete="off">
+      <em class="m07-field__hint" data-key-hint>尚未保存 Key</em>
+    </label>
+
+    <div class="m07-dialog__grid">
+      <label class="m07-field">
+        <span>温度 Temperature <b data-temp-value>0.3</b></span>
+        <input type="range" min="0" max="1.5" step="0.1" value="0.3" data-config-field="temperature">
+      </label>
+      <label class="m07-field">
+        <span>最大输出 Tokens</span>
+        <input type="number" min="256" max="16000" step="256" value="3072" data-config-field="max_tokens">
+      </label>
+    </div>
+
+    <label class="m07-check">
+      <input type="checkbox" data-config-field="clear_key">
+      清除已保存的 API Key
+    </label>
+
+    <div class="m07-dialog__result" data-config-result aria-live="polite"></div>
+
+    <footer class="m07-dialog__foot">
+      <p>也支持环境变量 <code>SWM_LLM_BASE_URL</code> / <code>SWM_LLM_MODEL</code> / <code>SWM_LLM_API_KEY</code>。</p>
+      <div>
+        <button class="btn btn--ghost" type="button" data-test-config>测试连接</button>
+        <button class="btn btn--primary" type="button" data-save-config>保存配置</button>
+      </div>
+    </footer>
+  </div>
+</dialog>
+
+<div class="m07-toast" id="m07-toast" role="status" aria-live="polite"></div>
+<noscript>
+  <p class="m07-noscript">工作台与互动算例需要启用 JavaScript；页面内容本身可以直接阅读。</p>
+</noscript>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/m07.js') }}?v=1" defer></script>
+{% endblock %}

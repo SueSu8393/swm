@@ -1,0 +1,1056 @@
+{% extends "base.html" %}
+{% block title %}可视化呈现 · {{ site.name }}{% endblock %}
+{% block description %}可视化呈现是领域知识工程八种生产方法的第八种：在任务范式下，以新知识信息为主要表达内容，以人的视觉感官为主要输出对象，通过视觉捕捉、信息传递、印象留存，在计算机技术支撑下把信息以图形方式表达的生产方法。{% endblock %}
+{% block body_class %}page-module page-m08{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/page.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/m08.css') }}?v=1">
+{% endblock %}
+
+{% block main %}
+<main id="main" class="m08-page">
+
+  <nav class="crumbs" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span class="crumbs__sep">/</span>
+    <a href="/sitemap">{{ group.name }}</a>
+    <span class="crumbs__sep">/</span>
+    <span class="crumbs__current" aria-current="page">{{ module.title }}</span>
+  </nav>
+
+  <!-- =====================================================================
+       Hero · 方法档案
+       ===================================================================== -->
+  <section class="m08-hero panel panel--methods reveal" aria-labelledby="m08-title">
+    <div class="m08-hero__main">
+      <p class="eyebrow">
+        <span class="eyebrow__line"></span>DKE · METHOD 08
+        <span class="m08-hero__en">VISUAL PRESENTATION</span>
+      </p>
+      <h1 class="m08-hero__title" id="m08-title">可视化呈现</h1>
+      <p class="m08-hero__sub">把元素、关系与结构一次性摆到眼前，让人不必推理就看懂</p>
+      <p class="m08-hero__desc">
+        可视化呈现是在任务范式下，以新知识信息为主要表达内容，以人的视觉感官为主要输出对象，
+        通过视觉传达设计中的视觉捕捉、信息传递、印象留存等方式，在计算机技术的支撑下，
+        将信息以图形的方式进行表达的生产方法。它把知识产品从「需要读完」变成「一眼把握」，
+        是结构化表达之后、面向人和机器的最后一公里。
+      </p>
+      <ul class="m08-hero__tags" aria-label="方法关键词">
+        <li class="tag tag--teal">视觉捕捉</li>
+        <li class="tag tag--teal">信息传达</li>
+        <li class="tag">印象留存</li>
+        <li class="tag tag--violet">空间艺术</li>
+        <li class="tag tag--gold">四类信息 · 21 图形</li>
+      </ul>
+      <div class="m08-hero__actions">
+        <a class="btn btn--primary" href="#workbench">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          进入呈现工作台
+        </a>
+        <button class="btn btn--ghost" type="button" data-open-config>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 1.6v2M8 12.4v2M1.6 8h2M12.4 8h2M3.5 3.5l1.4 1.4M11.1 11.1l1.4 1.4M12.5 3.5l-1.4 1.4M4.9 11.1l-1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          配置大模型
+        </button>
+      </div>
+      <div class="m08-hero__flow" aria-label="可视化呈现路径">
+        <span><b>01</b>视觉捕捉</span>
+        <i>→</i>
+        <span><b>02</b>信息传达</span>
+        <i>→</i>
+        <span><b>03</b>印象留存</span>
+        <i>→</i>
+        <span><b>04</b>支撑表达与原型</span>
+      </div>
+    </div>
+
+    <aside class="m08-hero__side">
+      <div class="m08-eye" aria-hidden="true">
+        <svg viewBox="0 0 280 280" role="img" aria-label="视觉捕捉、信息传达、印象留存围绕图像构成视觉场">
+          <defs>
+            <radialGradient id="m08EyeCore" cx="42%" cy="38%" r="70%">
+              <stop offset="0%" stop-color="#f7feff"/>
+              <stop offset="46%" stop-color="#67e8f9"/>
+              <stop offset="100%" stop-color="#7c3aed"/>
+            </radialGradient>
+            <linearGradient id="m08EyeRing" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#22d3ee"/>
+              <stop offset="55%" stop-color="#a78bfa"/>
+              <stop offset="100%" stop-color="#fbbf24"/>
+            </linearGradient>
+          </defs>
+          <circle class="m08-eye__orbit" cx="140" cy="140" r="120"></circle>
+          <circle class="m08-eye__orbit m08-eye__orbit--reverse" cx="140" cy="140" r="94"></circle>
+          <circle class="m08-eye__orbit m08-eye__orbit--slow" cx="140" cy="140" r="68"></circle>
+          <g class="m08-eye__nodes">
+            <g><circle cx="140" cy="20" r="4"></circle><text x="140" y="9">捕捉</text></g>
+            <g><circle cx="243" cy="200" r="4"></circle><text x="243" y="222">传达</text></g>
+            <g><circle cx="37" cy="200" r="4"></circle><text x="37" y="222">留存</text></g>
+          </g>
+          <path class="m08-eye__lid" d="M74 140 Q140 76 206 140 Q140 204 74 140 Z"></path>
+          <circle class="m08-eye__pupil" cx="140" cy="140" r="27" fill="url(#m08EyeCore)"></circle>
+          <circle class="m08-eye__glint" cx="131" cy="130" r="7"></circle>
+          <path class="m08-eye__lash" d="M74 140 L58 128 M206 140 L222 128 M140 76 L140 60"></path>
+          <text x="140" y="266" class="m08-eye__caption">IMAGE = GRAPHIC + IMAGE</text>
+        </svg>
+        <p class="m08-eye__note">视觉是三环里最快的一条通路</p>
+      </div>
+      <dl class="m08-hero__stats">
+        <div><dt>实现环节</dt><dd><b>3</b><span>环</span></dd></div>
+        <div><dt>信息类别</dt><dd><b>4</b><span>类</span></dd></div>
+        <div><dt>图形建议</dt><dd><b>21</b><span>种</span></dd></div>
+        <div><dt>瞩目窗口</dt><dd><b>10—15</b><span>秒</span></dd></div>
+      </dl>
+    </aside>
+  </section>
+
+  <div class="module-layout">
+    <div class="m08-main">
+
+      <!-- =================================================================
+           01 定义与三方面内容
+           ================================================================= -->
+      <section data-collapse class="m08-section" id="definition" aria-labelledby="m08-def-title">
+        <header class="m08-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>01 · DEFINITION</p>
+          <h2 class="m08-section__title" id="m08-def-title">不是把文字配张图，而是换一种认知方式</h2>
+          <p class="m08-section__desc">
+            文本是时间艺术，要按顺序读完再抽象出结论；图形是空间艺术，把元素、关系与结构一次性、即时性地
+            摊在眼前，不需要推理就能完整表达内部关系。可视化呈现正是利用这一差异，让知识产品在最短时间内
+            被整体把握。
+          </p>
+        </header>
+
+        <div class="m08-def-grid">
+          <article class="panel m08-def reveal">
+            <p class="m08-def__quote">
+              「可视化呈现是在生产知识产品过程中所使用的工程方法之一。在任务范式下，以新知识信息为主要
+              表达内容，以人的视觉感官为主要输出对象，通过视觉捕捉、信息传递、印象留存，在计算机技术
+              的支撑下，将信息以图形的方式进行表达。」
+            </p>
+            <dl class="m08-facts">
+              <div><dt>生产位置</dt><dd>在结构化表达之后，把已经明确的模板信息转成图形与图像，是知识工程的成果之一</dd></div>
+              <div><dt>表达材料</dt><dd>新知识信息：主题、要素、关系、数量、空间与时间，全部来自本体与业务模型</dd></div>
+              <div><dt>输出对象</dt><dd>人的视觉感官；同一份信息还要能回到机器，成为可渲染、可交互的图形结构</dd></div>
+              <div><dt>最终成果</dt><dd>各类图像——图形与影像的总称，也是知识产品的重要表达形式</dd></div>
+            </dl>
+            <p class="m08-def__foot">
+              图像设计的需求来源于对领域内问题的发现、分析和处理的各个环节；因此可视化不是装饰，
+              而是把「发现了什么、怎么分析、如何处理」直接写进画面结构。
+            </p>
+          </article>
+
+          <div class="m08-def-three">
+            <article class="panel m08-def-card reveal">
+              <span class="m08-def-card__num">①</span>
+              <h3>整体呈现知识</h3>
+              <p>以图形化的方式整体呈现知识或新知识，而不是逐条罗列；画面的组织方式本身就承载方法。</p>
+            </article>
+            <article class="panel m08-def-card reveal">
+              <span class="m08-def-card__num">②</span>
+              <h3>一瞬间的整体把握</h3>
+              <p>人的视觉对图形是瞬间的整体把握：调动记忆、判断与推理，驱动认知心理过程，直奔最后的主题。</p>
+            </article>
+            <article class="panel m08-def-card reveal">
+              <span class="m08-def-card__num">③</span>
+              <h3>空间艺术</h3>
+              <p>图形相当于建筑与美术作品，一次性、即时性表达所有元素及其关系；文本如电影，是顺序的时间艺术。</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="panel m08-contrast reveal">
+          <header class="m08-contrast__head">
+            <div>
+              <p class="eyebrow">TIME ART vs SPACE ART</p>
+              <h3>时间艺术要「读完」，空间艺术要「看见」</h3>
+            </div>
+            <span class="pill pill--sm">认知效率</span>
+          </header>
+          <div class="m08-contrast__cols">
+            <div class="m08-contrast__col">
+              <h4>非可视化文本 · 时间艺术</h4>
+              <ul>
+                <li>从头到尾依次展开，像电影一样占用一段时间</li>
+                <li>需要人回复、抽象、归纳后才能得到整体结论</li>
+                <li>元素与关系藏在句法里，重读成本高</li>
+                <li>同一段文本难以同时服务不同角色的关注点</li>
+              </ul>
+            </div>
+            <div class="m08-contrast__col m08-contrast__col--accent">
+              <h4>可视化图形 · 空间艺术</h4>
+              <ul>
+                <li>元素、关系、结构一次性、即时性铺开</li>
+                <li>直接性、整体性地把握信息中的主要内容</li>
+                <li>无需推理即可读出层级、比例与流向</li>
+                <li>一张图可同时承载发展与监管两类角色</li>
+              </ul>
+            </div>
+          </div>
+          <p class="m08-contrast__note">
+            空间艺术与时间艺术对人的器官刺激不同、存在形式不同。可视化要做的不是把文本「美化」，
+            而是把原本需要顺序理解的结构，改写成可以同时看见的结构。
+          </p>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           02 成果：图像谱系
+           ================================================================= -->
+      <section data-collapse class="m08-section" id="image" aria-labelledby="m08-image-title">
+        <header class="m08-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>02 · OUTPUT</p>
+          <h2 class="m08-section__title" id="m08-image-title">成果是图像：图形与影像的总称</h2>
+          <p class="m08-section__desc">
+            图形是物体反射或透射光的分布；影像是人的视觉系统所接受的图在人脑中所形成的印象或认识。
+            照片、绘画、剪贴画、地图、书法、卫星云图、图表、X 光片……都是图像，也都是知识产品的表达形式。
+          </p>
+        </header>
+
+        <div class="panel m08-image reveal">
+          <figure class="m08-figure m08-figure--image">
+            <img src="{{ url_for('static', path='img/m08/image-taxonomy.webp') }}"
+                 alt="图像谱系：照片、绘画、剪贴画、地图、书法、卫星云图与遥感影像、图表、X 光片"
+                 width="1180" height="1006" loading="lazy" decoding="async">
+            <figcaption>图 1 · 图像谱系（《可视化呈现》原图）：从照片到图表，形式不同，都是视觉信息的载体</figcaption>
+          </figure>
+          <div class="m08-image__types">
+            <p class="m08-image__formula"><b>图像</b> = <span>图形</span> + <span>影像</span></p>
+            <ol class="m08-type-list">
+              <li><span class="m08-type-list__idx">01</span><div><strong>照片</strong><em>光分布的真实记录</em></div></li>
+              <li><span class="m08-type-list__idx">02</span><div><strong>绘画</strong><em>人对世界的再表达</em></div></li>
+              <li><span class="m08-type-list__idx">03</span><div><strong>剪贴画</strong><em>符号化的组合图像</em></div></li>
+              <li><span class="m08-type-list__idx">04</span><div><strong>地图</strong><em>空间关系的压缩表达</em></div></li>
+              <li><span class="m08-type-list__idx">05</span><div><strong>书法</strong><em>文字本身成为图形</em></div></li>
+              <li><span class="m08-type-list__idx">06</span><div><strong>卫星云图 / 遥感</strong><em>大尺度的分布观测</em></div></li>
+              <li><span class="m08-type-list__idx">07</span><div><strong>图表</strong><em>数据与关系的结构化视图</em></div></li>
+              <li><span class="m08-type-list__idx">08</span><div><strong>X 光片 / 医学影像</strong><em>不可见结构的可视化</em></div></li>
+            </ol>
+            <p class="m08-image__note">
+              知识产品用得最多的是<strong>图表</strong>与<strong>地图</strong>：它们把本体的类、属性、关系与实例，
+              直接映射成位置、长度、面积、颜色与连线。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           03 词云案例
+           ================================================================= -->
+      <section data-collapse class="m08-section" id="wordcloud" aria-labelledby="m08-wc-title">
+        <header class="m08-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>03 · CASE</p>
+          <h2 class="m08-section__title" id="m08-wc-title">高频词列表 → 词云图：减少一次识别过程</h2>
+          <p class="m08-section__desc">
+            文本分析会先得到一张「关键词 / 词频 / 权重」表；词云图把词频映射为字号或颜色深浅，
+            读者不必逐行比较数字，直接通过字的大小与深浅就能识别高频词。这是可视化呈现最朴素的示范：
+            <strong>把「读表」变成「看图」</strong>。
+          </p>
+        </header>
+
+        <div class="panel m08-wc reveal">
+          <figure class="m08-figure m08-figure--wc">
+            <img src="{{ url_for('static', path='img/m08/wordcloud.webp') }}"
+                 alt="左侧为关键词、词频、权重表格，右侧为对应的词云图"
+                 width="1240" height="549" loading="lazy" decoding="async">
+            <figcaption>图 2 · 左：高频词表；右：词云图（《可视化呈现》原图）</figcaption>
+          </figure>
+
+          <div class="m08-wc__live" data-wordcloud>
+            <div class="m08-wc__head">
+              <div>
+                <p class="eyebrow">LIVE DEMO · 字号 / 深浅编码</p>
+                <h3>词频如何决定视觉权重</h3>
+              </div>
+              <div class="m08-wc__controls">
+                <button class="m08-switch is-active" type="button" data-wc-mode="size" aria-pressed="true">按字号</button>
+                <button class="m08-switch" type="button" data-wc-mode="depth" aria-pressed="false">按深浅</button>
+                <button class="m08-switch" type="button" data-wc-shuffle>重排</button>
+              </div>
+            </div>
+            <div class="m08-wc__body">
+              <table class="m08-wc__table">
+                <caption class="sr-only">高频词、词频与权重（示例）</caption>
+                <thead><tr><th scope="col">关键词</th><th scope="col">词频</th><th scope="col">权重</th></tr></thead>
+                <tbody>
+                  <tr><td>玉泉</td><td>34</td><td>1.000</td></tr>
+                  <tr><td>乾隆</td><td>30</td><td>0.949</td></tr>
+                  <tr><td>趵突</td><td>16</td><td>0.848</td></tr>
+                  <tr><td>玉泉山</td><td>12</td><td>0.801</td></tr>
+                  <tr><td>北京</td><td>11</td><td>0.784</td></tr>
+                  <tr><td>皇家</td><td>10</td><td>0.800</td></tr>
+                  <tr><td>济南</td><td>10</td><td>0.795</td></tr>
+                  <tr><td>本园</td><td>8</td><td>0.810</td></tr>
+                  <tr><td>园林</td><td>7</td><td>0.747</td></tr>
+                  <tr><td>皇帝</td><td>6</td><td>0.738</td></tr>
+                  <tr><td>燕京</td><td>5</td><td>0.745</td></tr>
+                  <tr><td>八景</td><td>5</td><td>0.741</td></tr>
+                  <tr><td>泉水</td><td>5</td><td>0.723</td></tr>
+                  <tr><td>趵突泉</td><td>4</td><td>0.714</td></tr>
+                </tbody>
+              </table>
+              <div class="m08-cloud" data-wc-cloud aria-label="词云预览"></div>
+            </div>
+            <p class="m08-wc__foot" data-wc-note>
+              字号 = 基础字号 + 词频 / 最大词频 × 字号区间；同一套数据换一种编码，读者的第一眼落点就会改变。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           04 图表选型
+           ================================================================= -->
+      <section data-collapse class="m08-section" id="charts" aria-labelledby="m08-chart-title">
+        <header class="m08-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>04 · CHART GRAMMAR</p>
+          <h2 class="m08-section__title" id="m08-chart-title">先问「想展示什么」，再问「用哪种图形」</h2>
+          <p class="m08-section__desc">
+            图表信息的可视化已相当完善：按「比较、联系、分布、构成」四类信息内容，以及需要表达的变量数量，
+            可以输出多达 21 种图形建议。选型的第一步不是挑好看的图，而是确认这张图要回答哪一种问题。
+          </p>
+        </header>
+
+        <div class="panel m08-charts reveal">
+          <div class="m08-charts__tabs" role="tablist" aria-label="四类信息">
+            <button class="m08-charts__tab is-active" type="button" role="tab" aria-selected="true" data-chart-tab="compare">
+              <span class="m08-charts__tab-cn">比较</span><span class="m08-charts__tab-en">COMPARE</span>
+              <em>6 类图形</em>
+            </button>
+            <button class="m08-charts__tab" type="button" role="tab" aria-selected="false" data-chart-tab="relation">
+              <span class="m08-charts__tab-cn">联系</span><span class="m08-charts__tab-en">RELATE</span>
+              <em>2 类图形</em>
+            </button>
+            <button class="m08-charts__tab" type="button" role="tab" aria-selected="false" data-chart-tab="distribution">
+              <span class="m08-charts__tab-cn">分布</span><span class="m08-charts__tab-en">DISTRIBUTE</span>
+              <em>4 类图形</em>
+            </button>
+            <button class="m08-charts__tab" type="button" role="tab" aria-selected="false" data-chart-tab="composition">
+              <span class="m08-charts__tab-cn">构成</span><span class="m08-charts__tab-en">COMPOSE</span>
+              <em>7 类图形</em>
+            </button>
+          </div>
+
+          <div class="m08-charts__panel" data-chart-panel="compare">
+            <p class="m08-charts__q"><b>比较</b>：谁高谁低、谁多谁少。先看分类数量与周期数，再决定用柱、条、雷达还是曲线。</p>
+            <div class="m08-chart-grid">
+              <article class="m08-chart-card"><div class="m08-thumb" data-thumb="uneven-bar"></div><h4>不等宽柱形图</h4><p>每项目 2 个变量，用宽度再编码一个维度</p></article>
+              <article class="m08-chart-card"><div class="m08-thumb" data-thumb="table"></div><h4>表格 / 内嵌图表</h4><p>多种分类、需要精确值时，表格仍是最快的比较</p></article>
+              <article class="m08-chart-card"><div class="m08-thumb" data-thumb="bar"></div><h4>条形图</h4><p>多个项目、少数分类，横向排列便于读名称</p></article>
+              <article class="m08-chart-card"><div class="m08-thumb" data-thumb="column"></div><h4>柱形图</h4><p>单个或少数分类、少周期，用高度比较</p></article>
+              <article class="m08-chart-card"><div class="m08-thumb" data-thumb="radar"></div><h4>雷达图</h4><p>多周期、多指标的整体形态比较</p></article>
+              <article class="m08-chart-card"><div class="m08-thumb" data-thumb="line"></div><h4>曲线图</h4><p>基于时间、多周期的趋势比较</p></article>
+            </div>
+          </div>
+
+          <div class="m08-charts__panel" data-chart-panel="relation" hidden>
+            <p class="m08-charts__q"><b>联系</b>：两个或多个变量之间是否同向、是否聚集。散点看相关，气泡再加一个量。</p>
+            <div class="m08-chart-grid">
+              <article class="m08-chart-card"><div class="m08-thumb" data-thumb="scatter"></div><h4>散点图</h4><p>2 个变量，观察相关性与离群点</p></article>
+              <article class="m08-chart-card"><div class="m08-thumb" data-thumb="bubble"></div><h4>气泡图</h4><p>3 个变量，用气泡面积编码第三个量</p></article>
+            </div>
+            <p class="m08-charts__hint">联系类图形最容易误用：相关不等于因果，图中必须给出变量口径与样本范围。</p>
+          </div>
+
+          <div class="m08-charts__panel" data-chart-panel="distribution" hidden>
+            <p class="m08-charts__q"><b>分布</b>：数据落在哪里、是否集中、是否偏态。先看数据点多少，再看变量个数。</p>
+            <div class="m08-chart-grid">
+              <article class="m08-chart-card"><div class="m08-thumb" data-thumb="histogram"></div><h4>直方图</h4><p>单个变量、较少数数据点，看频数分布</p></article>
+              <article class="m08-chart-card"><div class="m08-thumb" data-thumb="normal"></div><h4>正态分布图</h4><p>单个变量、较多数据点，看均值与离散</p></article>
+              <article class="m08-chart-card"><div class="m08-thumb" data-thumb="scatter-dist"></div><h4>散点图</h4><p>2 个变量，看分布形态与相关</p></article>
+              <article class="m08-chart-card"><div class="m08-thumb" data-thumb="surface"></div><h4>曲面图</h4><p>3 个变量，用曲面表达连续分布</p></article>
+            </div>
+          </div>
+
+          <div class="m08-charts__panel" data-chart-panel="composition" hidden>
+            <p class="m08-charts__q"><b>构成</b>：整体由哪些部分组成、比例多少、随时间如何变化。类别多时优先树图或条形，不要硬塞饼图。</p>
+            <div class="m08-chart-grid">
+              <article class="m08-chart-card"><div class="m08-thumb" data-thumb="stacked-pct-col"></div><h4>堆积百分比柱形图</h4><p>仅相对差异，多周期构成变化</p></article>
+              <article class="m08-chart-card"><div class="m08-thumb" data-thumb="stacked-col"></div><h4>堆积柱形图</h4><p>相对与绝对差异并存</p></article>
+              <article class="m08-chart-card"><div class="m08-thumb" data-thumb="stacked-pct-area"></div><h4>堆积百分比面积图</h4><p>仅相对差异，连续时间的构成变化</p></article>
+              <article class="m08-chart-card"><div class="m08-thumb" data-thumb="stacked-area"></div><h4>堆积面积图</h4><p>相对与绝对差异并存的连续时间</p></article>
+              <article class="m08-chart-card"><div class="m08-thumb" data-thumb="pie"></div><h4>饼图</h4><p>占总体比例，类别不宜超过 5—7 类</p></article>
+              <article class="m08-chart-card"><div class="m08-thumb" data-thumb="waterfall"></div><h4>瀑布图</h4><p>累计或扣减到合计的构成拆解</p></article>
+              <article class="m08-chart-card"><div class="m08-thumb" data-thumb="composite"></div><h4>复合堆积百分比柱形图</h4><p>构成的构成，两层比例同时表达</p></article>
+            </div>
+          </div>
+
+          <div class="m08-charts__foot">
+            <p>
+              21 个图形建议来自《可视化呈现》原图的「图表建议 · 思维指南」：按分类、周期、变量数量逐层分流。
+              页面按 19 类主体图形归类，其中柱形图与曲线图各含两种变体，合计 21 个格位。
+            </p>
+            <details class="m08-details">
+              <summary>展开原图 · 图表建议思维指南</summary>
+              <figure class="m08-figure">
+                <img src="{{ url_for('static', path='img/m08/chart-guide.webp') }}"
+                     alt="图表建议思维指南：从想展示什么出发，分为比较、联系、分布、构成四条分支"
+                     width="1240" height="925" loading="lazy" decoding="async">
+                <figcaption>图 3 · 图表建议 · 思维指南（《可视化呈现》原图）</figcaption>
+              </figure>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           05 三环节
+           ================================================================= -->
+      <section data-collapse class="m08-section" id="stages" aria-labelledby="m08-stages-title">
+        <header class="m08-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>05 · PIPELINE</p>
+          <h2 class="m08-section__title" id="m08-stages-title">视觉捕捉 → 信息传达 → 印象留存</h2>
+          <p class="m08-section__desc">
+            新知识信息在结构化表达中已经明确，可视化呈现要做的，是在视觉传达设计原理的基础上完成三个
+            前后承继的环节，并为结构化表达模板与产品原型设计提供支撑。
+          </p>
+        </header>
+
+        <figure class="m08-figure m08-figure--pipeline reveal">
+          <img src="{{ url_for('static', path='img/m08/pipeline.webp') }}"
+               alt="可视化呈现实现环节：视觉捕捉、信息传达、印象留存依次承继，并支撑结构化表达模板与产品原型设计"
+               width="980" height="853" loading="lazy" decoding="async">
+          <figcaption>图 4 · 实现环节与其对下游的支撑（《可视化呈现》原图）</figcaption>
+        </figure>
+
+        <div class="m08-stage-list">
+          <article class="panel m08-stage reveal" id="capture">
+            <div class="m08-stage__rail">
+              <span class="m08-stage__num">01</span>
+              <span class="m08-stage__line"></span>
+              <span class="m08-stage__en">CAPTURE</span>
+            </div>
+            <div class="m08-stage__body">
+              <header class="m08-stage__head">
+                <h3>视觉捕捉 · 先让人停下来</h3>
+                <span class="pill pill--sm">10—15 秒</span>
+              </header>
+              <p>
+                通过色彩渲染、对比、重复、统一等手法，以及工艺、材料等因素，使新知识信息中的图像在
+                10—15 秒内对用户产生吸引力，达到瞩目效果。视觉捕捉要从知识产品中的角色行为与场景需要
+                出发，而不是先做一张「漂亮的图」。
+              </p>
+              <ul class="m08-stage__chips">
+                <li class="chip chip--cyan">色彩渲染</li>
+                <li class="chip">对比 / 重复 / 统一</li>
+                <li class="chip">工艺与材料感</li>
+                <li class="chip">角色行为场景</li>
+              </ul>
+
+              <div class="m08-case">
+                <div class="m08-case__body">
+                  <p class="eyebrow">CASE · 互联网+藏药发展监管平台</p>
+                  <h4>只放四个版块，让两类角色同时聚焦</h4>
+                  <p>
+                    服务界面首页摒弃传统网页的查询式与全铺式设计，只放入导航栏、精准推荐、自证合规与
+                    用户入口四个版块。精准推荐是发展类内容，自证合规是监管类内容，两者是藏药领域两系统
+                    主体所关系的核心内容：版式统一又相互对立，任何用户进入时都能直接聚焦核心内容。
+                  </p>
+                  <div class="m08-wire" aria-label="首页四版块版式示意">
+                    <div class="m08-wire__nav">导航栏 · 首页 / 发展 / 监管 / 珍品营销 / 政民互动</div>
+                    <div class="m08-wire__row">
+                      <div class="m08-wire__panel m08-wire__panel--dev"><span>精准推荐</span><em>发展类内容</em><i></i><i></i><i></i></div>
+                      <div class="m08-wire__panel m08-wire__panel--reg"><span>自证合规</span><em>监管类内容</em><i></i><i></i><i></i></div>
+                    </div>
+                    <div class="m08-wire__entry">用户入口 · 公众 / 企业 / 监管</div>
+                  </div>
+                </div>
+                <figure class="m08-case__figure">
+                  <img src="{{ url_for('static', path='img/m08/case-zangyao.webp') }}"
+                       alt="互联网+藏药发展监管平台服务界面首页，左右两栏分别为精准推荐与自证合规"
+                       width="1400" height="789" loading="lazy" decoding="async">
+                  <figcaption>图 5 · 服务界面首页（《可视化呈现》原图）</figcaption>
+                </figure>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel m08-stage reveal" id="convey">
+            <div class="m08-stage__rail">
+              <span class="m08-stage__num">02</span>
+              <span class="m08-stage__line"></span>
+              <span class="m08-stage__en">CONVEY</span>
+            </div>
+            <div class="m08-stage__body">
+              <header class="m08-stage__head">
+                <h3>信息传达 · 让人按你的顺序看</h3>
+                <span class="pill pill--sm">由主及次 · 由远到近</span>
+              </header>
+              <p>
+                信息传达是视觉传达设计的主体部分：按人的视觉习惯对信息进行编排、组织和处理，并用一条
+                贯穿视觉流程的标识（导航文字、面包线等），按一定逻辑方向推进——由小到大、由主及次、
+                由远到近。「聚焦—展开—抉择」正是这种逻辑顺序的一种说明。
+              </p>
+              <ul class="m08-stage__chips">
+                <li class="chip chip--cyan">导航文字 / 面包线</li>
+                <li class="chip">由主及次</li>
+                <li class="chip">由远到近</li>
+                <li class="chip">由小到大</li>
+                <li class="chip">交互设计</li>
+              </ul>
+
+              <div class="m08-wallcase">
+                <div class="m08-wallcase__head">
+                  <div>
+                    <p class="eyebrow">CASE · 电子口岸数据中心三期</p>
+                    <h4>16K 大屏：由中心向两侧拓展的总分结构</h4>
+                    <p>
+                      单个工作站支持 16K 分辨率输出，对应 2 行 × 8 列大屏；观众从右侧进入大厅，
+                      布局采用由中心向两侧扩展的总分结构。由远及近再从人的视野范围出发：一般人有效视野
+                      约 8 列显示单元，信息接收效果较好的约 4 列。
+                    </p>
+                  </div>
+                  <div class="m08-wallcase__legend" aria-hidden="true">
+                    <span><i class="is-focus"></i>视觉核心</span>
+                    <span><i class="is-second"></i>次核心</span>
+                    <span><i class="is-third"></i>次次核心</span>
+                    <span><i class="is-out"></i>视野外</span>
+                  </div>
+                </div>
+
+                <div class="m08-wall" data-wall aria-hidden="true">
+                  <div class="m08-wall__grid"></div>
+                  <div class="m08-wall__ruler"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+                </div>
+
+                <div class="m08-wall__controls">
+                  <label class="m08-wall__control">
+                    <span>观看距离</span>
+                    <input type="range" min="3" max="12" step="1" value="6" data-wall-distance aria-label="观看距离（米）">
+                    <b data-wall-distance-label>6 m</b>
+                  </label>
+                  <label class="m08-wall__control">
+                    <span>布局模式</span>
+                    <select data-wall-mode aria-label="布局模式">
+                      <option value="focus">总分结构 · 由中心向两侧</option>
+                      <option value="fov">视野范围 · 由远及近</option>
+                    </select>
+                  </label>
+                  <p class="m08-wall__readout" data-wall-readout>有效视野约 8 列 · 舒适视野约 4 列</p>
+                </div>
+
+                <div class="m08-wallcase__figures">
+                  <figure class="m08-figure">
+                    <img src="{{ url_for('static', path='img/m08/case-portal.webp') }}"
+                         alt="电子口岸数据中心大屏布局：视觉中心、次中心、次次中心由中间向两边展开"
+                         width="1200" height="529" loading="lazy" decoding="async">
+                    <figcaption>图 6 · 由主及次的布局结构（原图）</figcaption>
+                  </figure>
+                  <figure class="m08-figure">
+                    <img src="{{ url_for('static', path='img/m08/case-screen.webp') }}"
+                         alt="16K 大屏：水平 11200 像素、垂直 2100 像素，2 排 8 列拼接屏与观看距离示意"
+                         width="1220" height="606" loading="lazy" decoding="async">
+                    <figcaption>图 7 · 由远及近的 2 排 8 列（原图）</figcaption>
+                  </figure>
+                </div>
+              </div>
+
+              <div class="m08-focus-flow" aria-label="聚焦—展开—抉择">
+                <span><b>聚焦</b>视觉中心只放一个结论</span>
+                <i>→</i>
+                <span><b>展开</b>次中心给出分项与依据</span>
+                <i>→</i>
+                <span><b>抉择</b>边缘区提供操作与下钻</span>
+              </div>
+              <p class="m08-stage__note">
+                传达过程中还应根据用户需求设计图像与用户之间的交互效果，交互设计建立了人与产品及服务之间
+                有意义的关系：悬停即下钻、点击即换层，比跳页更接近「边看边想」。
+              </p>
+            </div>
+          </article>
+
+          <article class="panel m08-stage reveal" id="retain">
+            <div class="m08-stage__rail">
+              <span class="m08-stage__num">03</span>
+              <span class="m08-stage__line"></span>
+              <span class="m08-stage__en">RETAIN</span>
+            </div>
+            <div class="m08-stage__body">
+              <header class="m08-stage__head">
+                <h3>印象留存 · 不突出，但每页都在</h3>
+                <span class="pill pill--sm">低频重复</span>
+              </header>
+              <p>
+                印象留存一般是将产品名称或公司 logo 作为特定的标识，在适当的位置给予相应的视觉效果：
+                虽然不突出，却能给用户加深印象。标识承载的应是产品设计的核心理念与顶层设计的出发点，
+                而不只是一个图形。
+              </p>
+              <ul class="m08-stage__chips">
+                <li class="chip chip--cyan">产品名称 / Logo</li>
+                <li class="chip">固定位置</li>
+                <li class="chip">不抢主视觉</li>
+                <li class="chip">跨页一致</li>
+              </ul>
+
+              <div class="m08-mark">
+                <div class="m08-mark__brand" aria-label="标识示例：珍品与珍品">
+                  <span class="m08-mark__seal">藏</span>
+                  <strong>珍品与珍品</strong>
+                  <em>藏药珍品 · 数据珍品</em>
+                </div>
+                <div class="m08-mark__copy">
+                  <p class="eyebrow">CASE · 工作门户</p>
+                  <p>
+                    互联网+藏药发展监管平台的工作门户中，无论哪个页面都会出现「珍品与珍品」的标识。
+                    它既指藏药中的珍品，也指数据与知识中的珍品，是产品设计的核心理念，也是顶层设计的
+                    出发点，可以在不打扰业务的前提下反复强调这一概念。
+                  </p>
+                  <ul>
+                    <li>出现位置固定：每页右上角 + 页脚各一次</li>
+                    <li>视觉强度低于主图：单色描边，不参与数据编码</li>
+                    <li>语义可解释：标识本身要能说清产品在坚持什么</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           06 方法价值
+           ================================================================= -->
+      <section data-collapse class="m08-section" id="value" aria-labelledby="m08-value-title">
+        <header class="m08-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>06 · VALUE</p>
+          <h2 class="m08-section__title" id="m08-value-title">使人在最短时间内，整体把握客观世界</h2>
+          <p class="m08-section__desc">
+            人的认知过程中效率最高的信息形式就是图形。可视化把数据、信息、知识转化为更容易被接受的
+            视觉信号，还能深入客观事物内在的无尽联系，挖掘新的信息、关系与知识。
+          </p>
+        </header>
+
+        <div class="panel m08-quote reveal">
+          <p>
+            「可视化呈现以图形的方式把元素、关系、结构一次性整体呈现出来，甚至不需要推理就能完整地
+            表达内部的关系，聚焦于信息的重要特征，将数据、信息、知识等转化为更容易为人所接受的视觉
+            图形信号。」
+          </p>
+          <span>DOMAIN KNOWLEDGE ENGINEERING · METHOD 08</span>
+        </div>
+
+        <div class="m08-value">
+          <article class="panel m08-value__card reveal">
+            <span class="m08-value__index">01</span>
+            <h3>最短时间 · 整体把握</h3>
+            <p>把顺序阅读的负担换成一次性的空间呈现，决策者不必读完全文即可形成判断。</p>
+          </article>
+          <article class="panel m08-value__card reveal">
+            <span class="m08-value__index">02</span>
+            <h3>催化灵感 · 认知飞跃</h3>
+            <p>图形把隐藏的关系并置在眼前，容易触发联想，让分析从「确认已知」走向「发现未知」。</p>
+          </article>
+          <article class="panel m08-value__card reveal">
+            <span class="m08-value__index">03</span>
+            <h3>一次呈现 · 元素关系结构</h3>
+            <p>元素、关系与结构在同一平面同时可见，这是文本无法替代的表达能力。</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           07 工作台
+           ================================================================= -->
+      <section class="m08-section m08-workbench" id="workbench" aria-labelledby="m08-wb-title">
+        <header class="m08-section__head reveal">
+          <div>
+            <p class="eyebrow"><span class="eyebrow__line"></span>07 · WORKBENCH</p>
+            <h2 class="m08-section__title" id="m08-wb-title">工作台 · 大模型辅助的一次可视化呈现</h2>
+            <p class="m08-section__desc">
+              按四个环节驱动一次可视化生产：信息要素结构化、图表选型、视觉编排、印象留存。
+              每一步都可以人工复核、修改后再进入下一步；未配置大模型时自动使用内置案例，
+              配置后可对接任意 OpenAI 兼容接口。
+            </p>
+          </div>
+          <div class="m08-modelbar" data-modelbar>
+            <span class="m08-modelbar__dot" data-llm-dot></span>
+            <div class="m08-modelbar__text">
+              <strong data-llm-name>检测大模型配置…</strong>
+              <span data-llm-detail>支持任意 OpenAI 兼容接口</span>
+            </div>
+            <button class="btn btn--ghost m08-modelbar__btn" type="button" data-open-config>配置</button>
+          </div>
+        </header>
+
+        <div class="panel m08-wb reveal">
+          <ol class="m08-stepper" data-stepper aria-label="可视化呈现环节">
+            <li>
+              <button class="m08-stepper__btn is-active" type="button" data-step-to="1" aria-current="step">
+                <span class="m08-stepper__num">01</span>
+                <span class="m08-stepper__label">信息要素结构化</span>
+                <span class="m08-stepper__state" data-step-state="1">待生成</span>
+              </button>
+            </li>
+            <li>
+              <button class="m08-stepper__btn" type="button" data-step-to="2">
+                <span class="m08-stepper__num">02</span>
+                <span class="m08-stepper__label">图表选型</span>
+                <span class="m08-stepper__state" data-step-state="2">待生成</span>
+              </button>
+            </li>
+            <li>
+              <button class="m08-stepper__btn" type="button" data-step-to="3">
+                <span class="m08-stepper__num">03</span>
+                <span class="m08-stepper__label">视觉编排</span>
+                <span class="m08-stepper__state" data-step-state="3">待生成</span>
+              </button>
+            </li>
+            <li>
+              <button class="m08-stepper__btn" type="button" data-step-to="4">
+                <span class="m08-stepper__num">04</span>
+                <span class="m08-stepper__label">印象留存</span>
+                <span class="m08-stepper__state" data-step-state="4">待生成</span>
+              </button>
+            </li>
+          </ol>
+
+          <div class="m08-wb__body">
+            <div class="m08-wb__form">
+              <div class="m08-form-panel" data-form-step="1">
+                <div class="m08-form-panel__head">
+                  <p class="eyebrow">STEP 01</p>
+                  <h3>信息要素结构化</h3>
+                  <p>把结构化表达已经确定的新知识信息，拆成可被图形表达的主题、要素、关系与四类信息。</p>
+                </div>
+                <div class="m08-form-row">
+                  <label class="m08-field">
+                    <span>领域</span>
+                    <input type="text" data-input="domain" value="藏药领域 · 互联网+藏药发展监管平台" autocomplete="off">
+                  </label>
+                  <label class="m08-field">
+                    <span>呈现介质</span>
+                    <select data-input="medium">
+                      <option value="Web 服务界面首页 + 监管大屏" selected>Web 首页 + 监管大屏</option>
+                      <option value="移动端应用">移动端应用</option>
+                      <option value="纸质报告与 PDF">纸质报告与 PDF</option>
+                      <option value="大屏指挥中心">大屏指挥中心</option>
+                      <option value="产品原型">产品原型</option>
+                    </select>
+                  </label>
+                </div>
+                <label class="m08-field">
+                  <span>任务范式</span>
+                  <input type="text" data-input="task" value="把《2019 年藏药发展监管年度态势报告》的新知识信息，转化为服务界面首页与监管大屏的可视化呈现方案。" autocomplete="off">
+                </label>
+                <div class="m08-form-row">
+                  <label class="m08-field">
+                    <span>呈现对象</span>
+                    <input type="text" data-input="audience" value="进入平台的公众、企业与监管人员（三类角色共用首页）" autocomplete="off">
+                  </label>
+                  <label class="m08-field">
+                    <span>新知识信息来源</span>
+                    <input type="text" data-input="source" value="结构化表达模板「年度态势情报」" autocomplete="off">
+                  </label>
+                </div>
+                <label class="m08-field">
+                  <span>新知识信息与关键数据</span>
+                  <textarea rows="8" data-input="material">领域：藏药领域 · 互联网+藏药发展监管平台。
+新知识信息（来自 2019 年年度态势报告）：全区藏药生产企业 38 家（其中 GMP 认证 31 家），备案品种 296 个，覆盖丸剂、散剂、胶囊、饮片四类；2016—2019 年抽检批次分别为 352、371、386、407，合计 1516 批次，合格率 87%、77%、89%、92%，累计 86%；不合格处置率 78%，召回率 61%。
+空间：道地药材产区集中在 4 个市（地），抽检批次最多的市（地）为 402 批次、最少的 96 批次；监管机构 7 个，基层检测人员 46 人。
+关系：38 家企业中有 12 家同时持有 10 个以上品种；296 个品种中 41 个三年内未被抽检。
+角色与场景：公众看产业机会与产品真伪，企业看合规要求与办事入口，监管人员看抽检与处置进度。</textarea>
+                </label>
+                <div class="m08-form-inline">
+                  <button class="btn btn--ghost" type="button" data-sample-material="material">载入示例素材</button>
+                  <button class="btn btn--primary m08-run" type="button" data-run="1">
+                    <span>结构化信息</span>
+                  </button>
+                </div>
+                <p class="m08-form-panel__hint">要素至少要覆盖主体、客体、时间、空间、数量与关系中的四类，否则图形会缺维度。</p>
+              </div>
+
+              <div class="m08-form-panel" data-form-step="2" hidden>
+                <div class="m08-form-panel__head">
+                  <p class="eyebrow">STEP 02</p>
+                  <h3>图表选型</h3>
+                  <p>依据四类信息与变量数量，从 21 种图形中选出少量最合适的图形，并说明取舍。</p>
+                </div>
+                <label class="m08-field">
+                  <span>本次呈现要回答的核心问题</span>
+                  <input type="text" data-input="focus" value="首屏回答「产业有多大、监管到不到位」" autocomplete="off">
+                </label>
+                <label class="m08-field">
+                  <span>数据特征与呈现约束</span>
+                  <textarea rows="7" data-input="chart_material">数据特征与统计口径：品种类别 9 类（丸剂 96、散剂 74、胶囊 58、饮片 41、其他 27），市（地）7 个，年度 4 年；单条主要记录字段为「企业、品种、批次、抽检结果、处置状态」。
+呈现重点：首屏先回答产业有多大、监管到不到位；第二屏支持下钻到企业与批次。
+约束：同一屏不超过 2 张主图；量纲不同的指标不得共用一根 Y 轴；类别超过 7 类不使用饼图。</textarea>
+                </label>
+                <div class="m08-form-inline">
+                  <button class="btn btn--ghost" type="button" data-sample-material="chart_material">载入示例约束</button>
+                  <button class="btn btn--primary m08-run" type="button" data-run="2">
+                    <span>选择图形</span>
+                  </button>
+                </div>
+                <p class="m08-form-panel__hint">先定「想展示什么」，再定图形；比较、联系、分布、构成四类不要混在一张图里。</p>
+              </div>
+
+              <div class="m08-form-panel" data-form-step="3" hidden>
+                <div class="m08-form-panel__head">
+                  <p class="eyebrow">STEP 03</p>
+                  <h3>视觉编排</h3>
+                  <p>同时给出视觉捕捉方案与信息传达方案：色彩、首屏、版式分区、视觉流程与交互。</p>
+                </div>
+                <label class="m08-field">
+                  <span>场景、场地与观看条件</span>
+                  <textarea rows="5" data-input="scene">介质与场地：服务界面首页 1920×1080，监管大屏 16K（水平 11200 像素 × 垂直 2100 像素），纵向 2 排、横向 8 列，共 16 块 67 英寸（1400×1050）拼接屏；观众从右侧进入大厅，观看距离约 6 米，有效视野约 8 列、较舒适视野约 4 列。
+角色行为：公众与企业在家中浏览首页，停留 10—15 秒即形成第一判断；监管人员在指挥大厅内需要由总到分快速定位异常市（地）。</textarea>
+                </label>
+                <label class="m08-field">
+                  <span>版面与交互约束</span>
+                  <textarea rows="4" data-input="layout_material">约束：首页首屏只保留四个版块；发展与监管两类内容版式统一而语义对立；大屏以中央两列为视觉中心；关键差异不能只靠颜色编码。</textarea>
+                </label>
+                <div class="m08-form-inline">
+                  <button class="btn btn--ghost" type="button" data-sample-material="scene">载入示例场景</button>
+                  <button class="btn btn--primary m08-run" type="button" data-run="3">
+                    <span>生成编排</span>
+                  </button>
+                </div>
+                <p class="m08-form-panel__hint">视觉捕捉和视觉流程要一起给：先解决「看不看」，再解决「按什么顺序看」。</p>
+              </div>
+
+              <div class="m08-form-panel" data-form-step="4" hidden>
+                <div class="m08-form-panel__head">
+                  <p class="eyebrow">STEP 04</p>
+                  <h3>印象留存</h3>
+                  <p>确定标识、落位与频次，并给出可验收的检查清单与交付物。</p>
+                </div>
+                <div class="m08-form-row">
+                  <label class="m08-field">
+                    <span>标识候选</span>
+                    <input type="text" data-input="mark_hint" value="珍品与珍品（备选：藏药珍品 · 数据珍品）" autocomplete="off">
+                  </label>
+                  <label class="m08-field">
+                    <span>覆盖范围</span>
+                    <input type="text" data-input="scope" value="服务界面首页 / 监管大屏 / 年度报告与导出 PDF" autocomplete="off">
+                  </label>
+                </div>
+                <label class="m08-field">
+                  <span>标识理念与验收要求</span>
+                  <textarea rows="6" data-input="impression_material">标识候选：「珍品与珍品」；备选「藏药珍品 · 数据珍品」。
+覆盖范围：服务界面首页、监管大屏、年度报告与导出 PDF。
+要求：标识不得遮挡数据；单页出现不超过 2 次；与主视觉保持同一套回纹语言；需给出可验收的检查清单，覆盖 10—15 秒吸引、视觉中心、色彩语义、标识干扰、色觉可读、数据追溯。</textarea>
+                </label>
+                <div class="m08-form-inline">
+                  <button class="btn btn--ghost" type="button" data-sample-material="impression_material">载入示例要求</button>
+                  <button class="btn btn--primary m08-run" type="button" data-run="4">
+                    <span>生成留存方案</span>
+                  </button>
+                </div>
+                <p class="m08-form-panel__hint">标识可以低调，但必须一致；验收清单要能逐条判定通过与不通过。</p>
+              </div>
+
+              <div class="m08-wb__nav">
+                <button class="btn btn--ghost" type="button" data-prev>上一步</button>
+                <button class="btn btn--ghost" type="button" data-run-sample>用内置样例</button>
+                <button class="btn" type="button" data-next>下一步</button>
+              </div>
+            </div>
+
+            <div class="m08-wb__result" data-result aria-live="polite">
+              <div class="m08-result__empty">
+                <span class="m08-result__icon" aria-hidden="true">
+                  <svg viewBox="0 0 48 48"><path d="M6 24c6-8 12-12 18-12s12 4 18 12c-6 8-12 12-18 12S12 32 6 24Z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="24" cy="24" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="24" cy="24" r="2" fill="currentColor"/></svg>
+                </span>
+                <strong>等待生成</strong>
+                <p>配置大模型后由模型生成；未配置时自动使用内置案例数据，方便先看完整效果。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           08 工程要点
+           ================================================================= -->
+      <section data-collapse class="m08-section" id="engineering" aria-labelledby="m08-eng-title">
+        <header class="m08-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>08 · ENGINEERING</p>
+          <h2 class="m08-section__title" id="m08-eng-title">把可视化做成可复用的工程</h2>
+        </header>
+
+        <div class="m08-eng">
+          <article class="panel m08-eng__card reveal">
+            <span class="m08-eng__index">01</span>
+            <h3>需求从问题来</h3>
+            <p>图像设计的需求来源于领域问题的发现、分析与处理环节；没有业务问题的图，只是一张装饰画。</p>
+          </article>
+          <article class="panel m08-eng__card reveal">
+            <span class="m08-eng__index">02</span>
+            <h3>先定信息，再定图形</h3>
+            <p>四类信息与变量数量决定图形，而不是反过来；类别过多、双轴、3D 是三个最常见的误用。</p>
+          </article>
+          <article class="panel m08-eng__card reveal">
+            <span class="m08-eng__index">03</span>
+            <h3>三环节缺一不可</h3>
+            <p>抓不住注意力就没有传达，传达不清就没有留存；印象留存再把一次观看变成长期记忆。</p>
+          </article>
+        </div>
+
+        <div class="panel m08-next reveal">
+          <div>
+            <p class="eyebrow">NEXT · EIGHT METHODS COMPLETE</p>
+            <h3>八种生产方法完成，进入社会物理实体态对齐</h3>
+            <p>可视化呈现是知识产品的表达出口；八法齐备后，把社会世界中的用户、组织、产品与物理实体态对齐，
+              形成可计算的约束，进入智能体生成。</p>
+          </div>
+          <a class="btn" href="/module/social-physical-alignment">继续 → 社会物理实体态对齐</a>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ===================================================================
+         侧栏
+         =================================================================== -->
+    <aside class="module-side">
+      <div class="panel side-card reveal">
+        <header class="side-card__head">
+          <h2>同组模块</h2>
+          <span class="pill pill--sm">{{ siblings|length }}</span>
+        </header>
+        <ul class="side-list">
+          {% for sibling in siblings %}
+          <li>
+            <a class="side-list__item {% if sibling.code == module.code %}is-current{% endif %}" href="{{ sibling.href }}">
+              <span class="side-list__index">{{ "%02d"|format(loop.index) }}</span>
+              <span class="side-list__text">
+                <strong>{{ sibling.title }}</strong>
+                <em>{{ sibling.en_title }}</em>
+              </span>
+              <span class="side-list__go" aria-hidden="true">→</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="panel side-card m08-side-status reveal" data-side-status>
+        <header class="side-card__head">
+          <h2>工作台状态</h2>
+          <span class="pill pill--sm" data-side-badge>待开始</span>
+        </header>
+        <div class="m08-side-model">
+          <span class="m08-modelbar__dot" data-llm-dot></span>
+          <div>
+            <strong data-llm-name>检测中…</strong>
+            <span data-llm-detail>支持 OpenAI 兼容接口</span>
+          </div>
+        </div>
+        <ol class="m08-side-steps">
+          <li data-side-step="1"><i></i><span>信息要素结构化</span><em data-side-value="1">未生成</em></li>
+          <li data-side-step="2"><i></i><span>图表选型</span><em data-side-value="2">未生成</em></li>
+          <li data-side-step="3"><i></i><span>视觉编排</span><em data-side-value="3">未生成</em></li>
+          <li data-side-step="4"><i></i><span>印象留存</span><em data-side-value="4">未生成</em></li>
+        </ol>
+        <div class="m08-side-count">
+          <span>已选出图形</span>
+          <strong data-side-records>0</strong>
+          <span>个</span>
+        </div>
+        <button class="btn btn--ghost m08-side-reset" type="button" data-reset>重置流程</button>
+      </div>
+
+      <div class="panel side-card m08-role-card reveal">
+        <p class="eyebrow">ROLE</p>
+        <h2>视觉设计师 / 知识工程师</h2>
+        <p>
+          可视化呈现的执行角色。与领域专家、结构化表达工程师和前端工程师协同，把本体、实体与业务模型
+          翻译成可读的图形语言：先抓住眼球，再安排观看顺序，最后让标识留在记忆里。
+        </p>
+        <ul>
+          <li>先确认要回答的业务问题</li>
+          <li>再按四类信息与变量数量选图形</li>
+          <li>用三环节检查「看见、看懂、记住」</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <nav class="module-pager" aria-label="模块翻页">
+    <a class="module-pager__link" href="/module/m07">
+      <span class="module-pager__dir">上一方法</span>
+      <strong>反馈化控制</strong>
+      <em>FEEDBACK CONTROL</em>
+    </a>
+    <a class="module-pager__home" href="/">首页</a>
+    <a class="module-pager__link module-pager__link--next" href="/module/social-physical-alignment">
+      <span class="module-pager__dir">下一入口</span>
+      <strong>社会物理实体态对齐</strong>
+      <em>SOCIAL-PHYSICAL ENTITY ALIGNMENT</em>
+    </a>
+  </nav>
+</main>
+
+<!-- =====================================================================
+     大模型配置弹窗
+     ===================================================================== -->
+<dialog class="m08-dialog" id="m08-config-dialog" aria-labelledby="m08-config-title">
+  <div class="m08-dialog__panel" data-config-form>
+    <header class="m08-dialog__head">
+      <div>
+        <p class="eyebrow">MODEL GATEWAY</p>
+        <h2 id="m08-config-title">配置大模型</h2>
+        <p>支持任意 OpenAI 兼容的 <code>/chat/completions</code> 接口；配置保存在本机 SQLite，不会上传。</p>
+      </div>
+      <button class="m08-dialog__close" type="button" data-close-config aria-label="关闭配置弹窗">×</button>
+    </header>
+
+    <div class="m08-presets" data-presets aria-label="服务商预设"></div>
+
+    <div class="m08-dialog__grid">
+      <label class="m08-field">
+        <span>服务商</span>
+        <select data-config-field="provider"></select>
+      </label>
+      <label class="m08-field">
+        <span>模型名称</span>
+        <input type="text" data-config-field="model" placeholder="deepseek-chat" autocomplete="off">
+      </label>
+    </div>
+    <label class="m08-field">
+      <span>Base URL</span>
+      <input type="text" data-config-field="base_url" placeholder="https://api.deepseek.com/v1" autocomplete="off" spellcheck="false">
+    </label>
+    <label class="m08-field">
+      <span>API Key</span>
+      <input type="password" data-config-field="api_key" placeholder="留空表示保留已保存的 Key" autocomplete="off">
+      <em class="m08-field__hint" data-key-hint>尚未保存 Key</em>
+    </label>
+
+    <div class="m08-dialog__grid">
+      <label class="m08-field">
+        <span>温度 Temperature <b data-temp-value>0.3</b></span>
+        <input type="range" min="0" max="1.5" step="0.1" value="0.3" data-config-field="temperature">
+      </label>
+      <label class="m08-field">
+        <span>最大输出 Tokens</span>
+        <input type="number" min="256" max="16000" step="256" value="3072" data-config-field="max_tokens">
+      </label>
+    </div>
+
+    <label class="m08-check">
+      <input type="checkbox" data-config-field="clear_key">
+      清除已保存的 API Key
+    </label>
+
+    <div class="m08-dialog__result" data-config-result aria-live="polite"></div>
+
+    <footer class="m08-dialog__foot">
+      <p>也支持环境变量 <code>SWM_LLM_BASE_URL</code> / <code>SWM_LLM_MODEL</code> / <code>SWM_LLM_API_KEY</code>。</p>
+      <div>
+        <button class="btn btn--ghost" type="button" data-test-config>测试连接</button>
+        <button class="btn btn--primary" type="button" data-save-config>保存配置</button>
+      </div>
+    </footer>
+  </div>
+</dialog>
+
+<div class="m08-toast" id="m08-toast" role="status" aria-live="polite"></div>
+<noscript>
+  <p class="m08-noscript">词云、图表选型与工作台交互需要启用 JavaScript；页面内容本身可以直接阅读。</p>
+</noscript>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/m08.js') }}?v=1" defer></script>
+{% endblock %}

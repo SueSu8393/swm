@@ -1,0 +1,17 @@
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__brand">
+      <img class="site-footer__logo" src="{{ url_for('static', path='img/logo.svg') }}" alt="金智维 Logo" width="26" height="26">
+      <div class="site-footer__id">
+        <strong>{{ site.name }}</strong>
+        <span>{{ site.english_name }}</span>
+      </div>
+    </div>
+
+    <p class="site-footer__copy">
+      <span>© {{ current_year() }} {{ site.company }}</span>
+      <span class="site-footer__dot">·</span>
+      <span>保留所有权利</span>
+    </p>
+  </div>
+</footer>

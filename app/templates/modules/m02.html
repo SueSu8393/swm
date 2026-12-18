@@ -1,0 +1,1305 @@
+{% extends "base.html" %}
+{% block title %}主题化标引 · {{ site.name }}{% endblock %}
+{% block description %}主题化标引是领域知识工程八种生产方法的第二种：在任务范式下，以预置信息资源为标引对象，对信息的形式和内容属性进行标注与关系指引，建立通用本体、领域本体与实例三层本体库。{% endblock %}
+{% block body_class %}page-module page-m02{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/page.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/m02.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/dke.css') }}">
+{% endblock %}
+
+{% block main %}
+<main id="main" class="m02-page">
+
+  <nav class="crumbs" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span class="crumbs__sep">/</span>
+    <a href="/sitemap">{{ group.name }}</a>
+    <span class="crumbs__sep">/</span>
+    <span class="crumbs__current" aria-current="page">{{ module.title }}</span>
+  </nav>
+
+  <!-- =====================================================================
+       Hero · 方法档案
+       ===================================================================== -->
+  <section class="m02-hero panel panel--methods reveal" aria-labelledby="m02-title">
+    <div class="m02-hero__main">
+      <p class="eyebrow">
+        <span class="eyebrow__line"></span>DKE · METHOD 02
+        <span class="m02-hero__en">THEMATIC INDEXING</span>
+      </p>
+      <h1 class="m02-hero__title" id="m02-title">主题化标引</h1>
+      <p class="m02-hero__sub">给预置资源标注形式与内容，再用关系把本体与实体连成可推理的本体库</p>
+      <p class="m02-hero__desc">
+        主题化标引是知识萃取师在任务范式下，以预置信息资源为标引对象，通过对信息的形式和内容属性
+        进行标注和关系指引，建立本体库的工程方法。它指出任务范式下的客观存在要素，
+        标示要素之间相关相联的关系，以及解决问题、达成目标的动态行为过程。
+      </p>
+      <ul class="m02-hero__tags" aria-label="方法关键词">
+        <li class="tag tag--teal">属性标注</li>
+        <li class="tag tag--teal">关系指引</li>
+        <li class="tag">通用本体</li>
+        <li class="tag">领域本体</li>
+        <li class="tag tag--gold">知识萃取师</li>
+      </ul>
+      <div class="m02-hero__actions">
+        <a class="btn btn--primary" href="#workbench">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          进入标引工作台
+        </a>
+        <button class="btn btn--ghost" type="button" data-open-config>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 1.6v2M8 12.4v2M1.6 8h2M12.4 8h2M3.5 3.5l1.4 1.4M11.1 11.1l1.4 1.4M12.5 3.5l-1.4 1.4M4.9 11.1l-1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          配置大模型
+        </button>
+      </div>
+    </div>
+
+    <aside class="m02-hero__side">
+      <div class="m02-seal" aria-hidden="true">
+        <span class="m02-seal__orbit m02-seal__orbit--a"></span>
+        <span class="m02-seal__orbit m02-seal__orbit--b"></span>
+        <span class="m02-seal__tick"></span>
+        <strong>02</strong>
+        <em>THEMATIC<br>INDEXING</em>
+      </div>
+      <dl class="m02-hero__stats">
+        <div><dt>标引环节</dt><dd><b>2</b><span>环节</span></dd></div>
+        <div><dt>操作步骤</dt><dd><b>7</b><span>步骤</span></dd></div>
+        <div><dt>本体层级</dt><dd><b>3</b><span>层级</span></dd></div>
+        <div><dt>形式主题词</dt><dd><b>65</b><span>词</span></dd></div>
+      </dl>
+    </aside>
+  </section>
+
+  <div class="module-layout">
+    <div class="m02-main">
+
+      <!-- =================================================================
+           定义与案例
+           ================================================================= -->
+      <section data-collapse class="m02-section" id="method" aria-labelledby="m02-method-title">
+        <header class="m02-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>01 · DEFINITION</p>
+          <h2 class="m02-section__title" id="m02-method-title">把任务范式立为通用本体，再落到领域与实体</h2>
+          <p class="m02-section__desc">
+            主题化标引不从零发明一套分类，而是把领域知识工程学的任务范式作为通用本体：
+            先固定「两系统五要素」，再按领域分类分级长出领域本体，最后把真实实体挂到领域本体之下。
+          </p>
+        </header>
+
+        <div class="m02-def-grid">
+          <article class="panel m02-def reveal">
+            <p class="m02-def__quote">
+              “从本体论的视角看，主题化标引就是把领域知识工程学的任务范式作为通用本体，
+              在聚焦特定领域后，基于通用本体构建领域本体，继而建立与领域内实体的关联关系。”
+            </p>
+            <dl class="m02-facts">
+              <div>
+                <dt>标引对象</dt>
+                <dd>形式化搜集形成的预置信息资源，以及其中出现的客观要素</dd>
+              </div>
+              <div>
+                <dt>标注维度</dt>
+                <dd>形式属性（符号 / 体裁 / 形态）与内容属性（两系统五要素）</dd>
+              </div>
+              <div>
+                <dt>关系指引</dt>
+                <dd>把本体与本体、本体与实体之间的关联明确为可推理的关系</dd>
+              </div>
+              <div>
+                <dt>产出物</dt>
+                <dd>通用本体 → 领域本体 → 实例 三层结构组成的领域本体库</dd>
+              </div>
+              <div>
+                <dt>执行角色</dt>
+                <dd>知识萃取师，配合 IT 工程师完成自动化标注与指引</dd>
+              </div>
+            </dl>
+            <p class="m02-def__foot">
+              从系统论的相互关联原理看，系统由要素之间的相互关联、相互作用组成。
+              稳定联系构成系统的结构，本质联系形成系统的规律；主题化标引要建立的，
+              正是预置资源之间稳定、可追溯、可推理的关系。
+            </p>
+          </article>
+
+          <article class="panel m02-case reveal" aria-labelledby="m02-case-title">
+            <header class="m02-case__head">
+              <div>
+                <p class="eyebrow">CASE · 冬虫夏草</p>
+                <h3 id="m02-case-title">从一段法规原文标出客体与行为</h3>
+              </div>
+              <span class="pill pill--sm">客体 → 行为</span>
+            </header>
+
+            <div class="m02-annot" aria-label="冬虫夏草标注示例">
+              <p class="m02-annot__doc">
+                <span class="m02-annot__title">西藏自治区冬虫夏草采集管理暂行办法</span>
+                第一条 为了规范<span class="m02-annot__mark m02-annot__mark--object" data-annot="object" tabindex="0">冬虫夏草</span>（以下简称“虫草”）
+                <span class="m02-annot__mark m02-annot__mark--action" data-annot="action" tabindex="0">采集</span>秩序，维护、改善草原生态环境，
+                根据《中华人民共和国草原法》《中华人民共和国野生植物保护条例》和其他相关法律、法规的规定，
+                结合自治区实际，制定本办法。
+              </p>
+              <p class="m02-annot__relation" aria-hidden="true">
+                <span>客体 · 冬虫夏草</span>
+                <svg viewBox="0 0 150 18" preserveAspectRatio="none"><path d="M2 14C40 2 106 2 146 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 4"/><path d="M146 12l-7-4M146 12l-8 3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                <em>作用于</em>
+                <svg viewBox="0 0 150 18" preserveAspectRatio="none"><path d="M2 12C40 2 106 2 146 14" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M146 14l-7-4M146 14l-8 3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                <span>行为 · 采集</span>
+              </p>
+            </div>
+
+            <ul class="m02-annot__tags">
+              <li><span>客体</span>冬虫夏草 → 藏药 / 客体 / 药材</li>
+              <li><span>行为</span>采集 → 政务系统 / 行为 / 采集管理</li>
+              <li><span>关系</span>冬虫夏草 --作用于--> 采集</li>
+            </ul>
+            <p class="m02-case__note">
+              同一个「采集」，在对象系统里是客体被作用的动作，在主动系统里又是政府实施管理的行为。
+              标引必须同时说明它落在哪个系统、哪个要素，关系才可推理。
+            </p>
+          </article>
+        </div>
+
+        <ul class="m02-principles">
+          <li class="m02-principle reveal">
+            <span class="m02-principle__index">01</span>
+            <h3>通用本体固定</h3>
+            <p>主动系统、对象系统与五要素不随领域修改，保证跨领域可比。</p>
+          </li>
+          <li class="m02-principle reveal">
+            <span class="m02-principle__index">02</span>
+            <h3>领域本体分级</h3>
+            <p>用分类分级方法长出领域词，并与通用本体建立映射关系。</p>
+          </li>
+          <li class="m02-principle reveal">
+            <span class="m02-principle__index">03</span>
+            <h3>标注必有依据</h3>
+            <p>每个标注都回到原文片段，杜绝“看起来合理”的编造。</p>
+          </li>
+          <li class="m02-principle reveal">
+            <span class="m02-principle__index">04</span>
+            <h3>关系可追溯</h3>
+            <p>三元组落到具体要素和原文，才能被存储、分析与推理消费。</p>
+          </li>
+        </ul>
+      </section>
+
+      <!-- =================================================================
+           本体库三层结构
+           ================================================================= -->
+      <section data-collapse class="m02-section" id="ontology" aria-labelledby="m02-ontology-title">
+        <header class="m02-section__head m02-section__head--row reveal">
+          <div>
+            <p class="eyebrow"><span class="eyebrow__line"></span>02 · OUTPUT</p>
+            <h2 class="m02-section__title" id="m02-ontology-title">产出：通用本体 → 领域本体 → 实例</h2>
+            <p class="m02-section__desc">
+              本体库把特定领域的真实世界用语义表示：灰色区域是固定的通用本体，绿色区域是按藏药领域
+              分类分级生长的领域本体，右侧是挂在领域本体下的真实实体。
+            </p>
+          </div>
+          <div class="m02-layerbar" role="group" aria-label="图层筛选">
+            <button class="m02-layerbar__btn is-active" type="button" data-layer="all">全部</button>
+            <button class="m02-layerbar__btn" type="button" data-layer="general">通用本体</button>
+            <button class="m02-layerbar__btn" type="button" data-layer="domain">领域本体</button>
+            <button class="m02-layerbar__btn" type="button" data-layer="instance">实例</button>
+          </div>
+        </header>
+
+        <div class="panel m02-onto reveal" data-onto-stage>
+          <div class="m02-onto__stage">
+            <svg class="m02-onto__svg" viewBox="0 0 1180 660" role="img" aria-label="藏药领域本体库三层结构示意图">
+              <defs>
+                <marker id="m02-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M0 0L10 5L0 10z" fill="currentColor"/>
+                </marker>
+                <marker id="m02-arrow-solid" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0 0L10 5L0 10z" fill="#2dd4bf"/>
+                </marker>
+                <linearGradient id="m02-band-general" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="rgba(127,152,182,.14)"/>
+                  <stop offset="1" stop-color="rgba(127,152,182,.04)"/>
+                </linearGradient>
+                <linearGradient id="m02-band-domain" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="rgba(45,212,191,.13)"/>
+                  <stop offset="1" stop-color="rgba(45,212,191,.03)"/>
+                </linearGradient>
+                <linearGradient id="m02-band-instance" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="rgba(224,165,46,.12)"/>
+                  <stop offset="1" stop-color="rgba(224,165,46,.03)"/>
+                </linearGradient>
+              </defs>
+
+              <!-- 三层底色 -->
+              <g class="m02-onto__bands">
+                <rect x="16" y="54" width="352" height="580" rx="16" fill="url(#m02-band-general)" stroke="rgba(127,196,235,.12)"/>
+                <rect x="396" y="54" width="356" height="580" rx="16" fill="url(#m02-band-domain)" stroke="rgba(45,212,191,.18)"/>
+                <rect x="780" y="54" width="384" height="580" rx="16" fill="url(#m02-band-instance)" stroke="rgba(224,165,46,.18)"/>
+              </g>
+              <g class="m02-onto__band-labels">
+                <text x="36" y="38" class="m02-svg-label">通用本体 · GENERAL</text>
+                <text x="416" y="38" class="m02-svg-label m02-svg-label--teal">领域本体 · DOMAIN</text>
+                <text x="800" y="38" class="m02-svg-label m02-svg-label--gold">实例 · INSTANCE</text>
+              </g>
+
+              <!-- 通用本体 -->
+              <g class="m02-svg-layer" data-svg-layer="general">
+                <g class="m02-svg-node m02-svg-node--general">
+                  <rect x="60" y="96" width="140" height="56" rx="10"/>
+                  <text x="130" y="122">政务系统</text>
+                  <text x="130" y="140" class="m02-svg-sub">主动系统</text>
+                </g>
+                <g class="m02-svg-node m02-svg-node--general">
+                  <rect x="60" y="196" width="140" height="56" rx="10"/>
+                  <text x="130" y="222">对象系统</text>
+                  <text x="130" y="240" class="m02-svg-sub">被作用对象</text>
+                </g>
+                <path d="M92 152v22M128 152v22" class="m02-svg-edge" marker-end="url(#m02-arrow)"/>
+                <text x="110" y="182" class="m02-svg-edge-label">强相关 · 互作用</text>
+
+                <g class="m02-svg-node m02-svg-node--element">
+                  <rect x="262" y="92" width="86" height="40" rx="8"/>
+                  <text x="305" y="117">主体</text>
+                </g>
+                <g class="m02-svg-node m02-svg-node--element">
+                  <rect x="262" y="148" width="86" height="40" rx="8"/>
+                  <text x="305" y="173">行为</text>
+                </g>
+                <g class="m02-svg-node m02-svg-node--element">
+                  <rect x="262" y="204" width="86" height="40" rx="8"/>
+                  <text x="305" y="229">客体</text>
+                </g>
+                <g class="m02-svg-node m02-svg-node--element">
+                  <rect x="262" y="260" width="86" height="40" rx="8"/>
+                  <text x="305" y="285">时间</text>
+                </g>
+                <g class="m02-svg-node m02-svg-node--element">
+                  <rect x="262" y="316" width="86" height="40" rx="8"/>
+                  <text x="305" y="341">空间</text>
+                </g>
+                <path d="M200 224h28M200 224l24-114h30M200 224l24-58h30M200 224l24 0h30M200 224l24 58h30M200 224l24 114h30" class="m02-svg-edge m02-svg-edge--thin"/>
+                <text x="208" y="252" class="m02-svg-edge-label">包含</text>
+
+                <g class="m02-svg-note">
+                  <rect x="60" y="392" width="290" height="96" rx="10"/>
+                  <text x="76" y="418" class="m02-svg-note-title">固定不变</text>
+                  <text x="76" y="440">任务范式：主动系统 / 对象系统 × 五要素</text>
+                  <text x="76" y="462">任何领域都复用同一套通用本体</text>
+                </g>
+              </g>
+
+              <!-- 领域本体 -->
+              <g class="m02-svg-layer" data-svg-layer="domain">
+                <g class="m02-svg-node m02-svg-node--domain">
+                  <rect x="440" y="112" width="130" height="52" rx="10"/>
+                  <text x="505" y="135">藏医生</text>
+                  <text x="505" y="153" class="m02-svg-sub">领域主体</text>
+                </g>
+                <g class="m02-svg-node m02-svg-node--attr">
+                  <rect x="600" y="76" width="126" height="30" rx="7"/>
+                  <text x="663" y="96">姓名</text>
+                </g>
+                <g class="m02-svg-node m02-svg-node--attr">
+                  <rect x="600" y="114" width="126" height="30" rx="7"/>
+                  <text x="663" y="134">性别</text>
+                </g>
+                <g class="m02-svg-node m02-svg-node--attr">
+                  <rect x="600" y="152" width="126" height="30" rx="7"/>
+                  <text x="663" y="172">年龄</text>
+                </g>
+                <g class="m02-svg-node m02-svg-node--attr">
+                  <rect x="600" y="190" width="126" height="30" rx="7"/>
+                  <text x="663" y="210">职称</text>
+                </g>
+                <path d="M570 128l30 0M570 128l30-34M570 128l30 0M570 128l30 34M570 128l30 70" class="m02-svg-edge m02-svg-edge--thin"/>
+                <text x="578" y="120" class="m02-svg-edge-label">属性</text>
+
+                <g class="m02-svg-node m02-svg-node--domain">
+                  <rect x="440" y="404" width="130" height="52" rx="10"/>
+                  <text x="505" y="427">藏药</text>
+                  <text x="505" y="445" class="m02-svg-sub">领域客体</text>
+                </g>
+                <g class="m02-svg-node m02-svg-node--attr">
+                  <rect x="600" y="352" width="126" height="30" rx="7"/>
+                  <text x="663" y="372">名称</text>
+                </g>
+                <g class="m02-svg-node m02-svg-node--attr">
+                  <rect x="600" y="390" width="126" height="30" rx="7"/>
+                  <text x="663" y="410">成分</text>
+                </g>
+                <g class="m02-svg-node m02-svg-node--attr">
+                  <rect x="600" y="428" width="126" height="30" rx="7"/>
+                  <text x="663" y="448">性状</text>
+                </g>
+                <g class="m02-svg-node m02-svg-node--attr">
+                  <rect x="600" y="466" width="126" height="30" rx="7"/>
+                  <text x="663" y="486">用法</text>
+                </g>
+                <path d="M570 430l30 0M570 430l30-57M570 430l30-19M570 430l30 19M570 430l30 57" class="m02-svg-edge m02-svg-edge--thin"/>
+
+                <path d="M505 164v240" class="m02-svg-edge m02-svg-edge--relation" marker-end="url(#m02-arrow-solid)"/>
+                <text x="516" y="292" class="m02-svg-edge-label m02-svg-edge-label--teal">使用</text>
+
+                <path d="M348 112h62M348 224h62" class="m02-svg-edge m02-svg-edge--map" marker-end="url(#m02-arrow)"/>
+                <text x="352" y="100" class="m02-svg-edge-label">映射</text>
+                <path d="M348 224c40 0 40 200 62 200" class="m02-svg-edge m02-svg-edge--map" marker-end="url(#m02-arrow)"/>
+                <text x="378" y="318" class="m02-svg-edge-label">映射</text>
+
+                <g class="m02-svg-note m02-svg-note--teal">
+                  <rect x="412" y="540" width="310" height="74" rx="10"/>
+                  <text x="428" y="566" class="m02-svg-note-title">分类分级 · 映射</text>
+                  <text x="428" y="588">领域词从五要素长出，仍挂回通用本体</text>
+                </g>
+              </g>
+
+              <!-- 实例 -->
+              <g class="m02-svg-layer" data-svg-layer="instance">
+                <g class="m02-svg-node m02-svg-node--instance">
+                  <rect x="832" y="176" width="300" height="58" rx="10"/>
+                  <text x="982" y="202">神猴二十五味肺病丸</text>
+                  <text x="982" y="220" class="m02-svg-sub">藏药 · 实例</text>
+                </g>
+                <path d="M780 430c30-40 24-224 52-224" class="m02-svg-edge m02-svg-edge--instance" marker-end="url(#m02-arrow)"/>
+                <text x="790" y="322" class="m02-svg-edge-label m02-svg-edge-label--gold">实例</text>
+
+                <g class="m02-svg-node m02-svg-node--attr m02-svg-node--attr-wide">
+                  <rect x="832" y="272" width="300" height="38" rx="8"/>
+                  <text x="850" y="296" class="m02-svg-attr-key">成分</text>
+                  <text x="908" y="296" class="m02-svg-attr-val">檀香、悬钩木、石灰华、红花等</text>
+                </g>
+                <g class="m02-svg-node m02-svg-node--attr m02-svg-node--attr-wide">
+                  <rect x="832" y="320" width="300" height="38" rx="8"/>
+                  <text x="850" y="344" class="m02-svg-attr-key">性状</text>
+                  <text x="908" y="344" class="m02-svg-attr-val">本品为褐色水丸</text>
+                </g>
+                <g class="m02-svg-node m02-svg-node--attr m02-svg-node--attr-wide">
+                  <rect x="832" y="368" width="300" height="38" rx="8"/>
+                  <text x="850" y="392" class="m02-svg-attr-key">用法</text>
+                  <text x="908" y="392" class="m02-svg-attr-val">一次 2~3 丸，一日 2~3 次</text>
+                </g>
+                <g class="m02-svg-node m02-svg-node--attr m02-svg-node--attr-wide">
+                  <rect x="832" y="416" width="300" height="38" rx="8"/>
+                  <text x="850" y="440" class="m02-svg-attr-key">名称</text>
+                  <text x="908" y="440" class="m02-svg-attr-val">神猴二十五味肺病丸</text>
+                </g>
+                <path d="M982 234v38M982 310v10M982 358v10M982 406v10" class="m02-svg-edge m02-svg-edge--thin"/>
+                <text x="992" y="258" class="m02-svg-edge-label">属性</text>
+
+                <g class="m02-svg-note m02-svg-note--gold">
+                  <rect x="812" y="500" width="330" height="86" rx="10"/>
+                  <text x="828" y="526" class="m02-svg-note-title">实例层</text>
+                  <text x="828" y="548">领域本体对应的真实实体，携带属性与关系</text>
+                  <text x="828" y="570">可直接进入逻辑化存储与关联化分析</text>
+                </g>
+              </g>
+            </svg>
+
+            <div class="m02-onto__legend">
+              <span><i class="m02-legend-dot m02-legend-dot--general"></i>通用本体</span>
+              <span><i class="m02-legend-dot m02-legend-dot--domain"></i>领域本体</span>
+              <span><i class="m02-legend-dot m02-legend-dot--instance"></i>实例</span>
+              <span class="m02-onto__legend-hint">点击右上角图层可单独查看</span>
+            </div>
+          </div>
+
+          <div class="m02-layer-cards">
+            <article class="m02-layer-card m02-layer-card--general">
+              <header><span>L1</span><h3>通用本体</h3><em>FIXED</em></header>
+              <p>以任务范式为主：主动系统、对象系统，以及主体 / 行为 / 客体 / 时间 / 空间五要素。</p>
+              <p class="m02-layer-card__tag">跨领域复用，不随领域修改</p>
+            </article>
+            <article class="m02-layer-card m02-layer-card--domain">
+              <header><span>L2</span><h3>领域本体</h3><em>MAPPED</em></header>
+              <p>在通用本体下分类分级构建的领域类目，如藏医生、藏药，并与五要素建立映射。</p>
+              <p class="m02-layer-card__tag">按领域新增，映射回通用本体</p>
+            </article>
+            <article class="m02-layer-card m02-layer-card--instance">
+              <header><span>L3</span><h3>实例</h3><em>ENTITY</em></header>
+              <p>领域本体对应的真实实体，如神猴二十五味肺病丸，携带属性与关系。</p>
+              <p class="m02-layer-card__tag">可推理、可追溯、可复用</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           第一环节 · 属性标注
+           ================================================================= -->
+      <section data-collapse class="m02-section" id="attributes" aria-labelledby="m02-attr-title">
+        <header class="m02-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>03 · ATTRIBUTE ANNOTATION</p>
+          <h2 class="m02-section__title" id="m02-attr-title">第一环节 · 属性标注：形式与内容双线标注</h2>
+          <p class="m02-section__desc">
+            先建词集，再设计样例模板，最后交给 IT 工程师实现自动化。
+            形式主题词集回答“这是什么形态的信息”，内容主题词集回答“它落在哪个系统、哪个要素”。
+          </p>
+        </header>
+
+        <ol class="m02-flow" aria-label="属性标注四步">
+          <li class="m02-flow__step">
+            <span class="m02-flow__num">01</span>
+            <div><h3>设置形式主题词集</h3><p>符号、体裁、形态分类分级</p></div>
+          </li>
+          <li class="m02-flow__step">
+            <span class="m02-flow__num">02</span>
+            <div><h3>设置内容主题词集</h3><p>两系统五要素 + 领域新增词</p></div>
+          </li>
+          <li class="m02-flow__step">
+            <span class="m02-flow__num">03</span>
+            <div><h3>设计标注样例模板</h3><p>用样例说明与校验标注成果</p></div>
+          </li>
+          <li class="m02-flow__step">
+            <span class="m02-flow__num">04</span>
+            <div><h3>自动化标注</h3><p>初级辅助 / 高级机器学习</p></div>
+          </li>
+        </ol>
+
+        <div class="panel m02-tabs-panel reveal">
+          <div class="m02-tabs" role="tablist" aria-label="属性标注内容">
+            <button class="m02-tab is-active" type="button" role="tab" aria-selected="true" data-tab="formal-set">形式主题词集</button>
+            <button class="m02-tab" type="button" role="tab" aria-selected="false" data-tab="content-set">内容主题词集</button>
+            <button class="m02-tab" type="button" role="tab" aria-selected="false" data-tab="template-set">标注样例模板</button>
+            <button class="m02-tab" type="button" role="tab" aria-selected="false" data-tab="auto-set">自动标注</button>
+          </div>
+
+          <!-- 形式主题词集 -->
+          <div class="m02-tabpanel is-active" id="formal-set" role="tabpanel">
+            <div class="m02-wordset">
+              <article class="m02-wordset__branch">
+                <header><span class="m02-wordset__icon">符</span><div><h3>符号</h3><p>承载信息的符号形态</p></div><b>5</b></header>
+                <ul class="m02-chips">
+                  <li>文字</li><li>音频</li><li>视频</li><li>图表</li><li>公式</li>
+                </ul>
+              </article>
+              <article class="m02-wordset__branch m02-wordset__branch--wide">
+                <header><span class="m02-wordset__icon">体</span><div><h3>体裁</h3><p>信息的文体与文献类型</p></div><b>26</b></header>
+                <div class="m02-wordset__group">
+                  <h4>公文 <span>15</span></h4>
+                  <ul class="m02-chips m02-chips--dense">
+                    <li>决议</li><li>决定</li><li>命令（令）</li><li>公报</li><li>公告</li><li>通告</li>
+                    <li>意见</li><li>通知</li><li>通报</li><li>报告</li><li>请示</li><li>批复</li>
+                    <li>议案</li><li>函</li><li>纪要</li>
+                  </ul>
+                </div>
+                <div class="m02-wordset__group">
+                  <h4>现代文学 <span>6</span></h4>
+                  <ul class="m02-chips m02-chips--dense">
+                    <li>诗歌</li><li>议论文</li><li>记叙文</li><li>小说</li><li>说明文</li><li>散文</li>
+                  </ul>
+                </div>
+                <div class="m02-wordset__group">
+                  <h4>新闻学 <span>5</span></h4>
+                  <ul class="m02-chips m02-chips--dense">
+                    <li>消息</li><li>特写</li><li>通讯</li><li>专访</li><li>评论</li>
+                  </ul>
+                </div>
+              </article>
+              <article class="m02-wordset__branch">
+                <header><span class="m02-wordset__icon">态</span><div><h3>形态</h3><p>信息的作用与粒度</p></div><b>11</b></header>
+                <div class="m02-wordset__group">
+                  <h4>作用 <span>5</span></h4>
+                  <ul class="m02-chips m02-chips--dense">
+                    <li>数据</li><li>信息</li><li>知识</li><li>情报</li><li>方案</li>
+                  </ul>
+                </div>
+                <div class="m02-wordset__group">
+                  <h4>粒度 <span>6</span></h4>
+                  <ul class="m02-chips m02-chips--dense">
+                    <li>篇</li><li>章</li><li>节</li><li>条</li><li>款</li><li>项</li>
+                  </ul>
+                </div>
+              </article>
+            </div>
+            <p class="m02-tabnote">
+              默认形式主题词集按 4 个层级组织（文档口径共 65 个词），一级「形式」，二级「符号 / 体裁 / 形态」，
+              三、四级为具体词。此处展开三条主枝；词表可按任务调整，但标注结果必须来自词集，不能自造。
+            </p>
+          </div>
+
+          <!-- 内容主题词集 -->
+          <div class="m02-tabpanel" id="content-set" role="tabpanel" hidden>
+            <div class="m02-content-grid">
+              <div class="m02-twosys">
+                <article class="m02-twosys__side m02-twosys__side--active">
+                  <header><span>ACTIVE</span><h3>主动系统</h3><p>提出目标、实施治理的一方</p></header>
+                  <ul class="m02-elementlist">
+                    <li><b>主体</b><span>政府 / 部门 / 组织</span></li>
+                    <li><b>行为</b><span>管理 / 检查 / 处罚</span></li>
+                    <li><b>客体</b><span>被治理的事项</span></li>
+                    <li><b>时间</b><span>治理发生的时间</span></li>
+                    <li><b>空间</b><span>治理覆盖的区域</span></li>
+                  </ul>
+                </article>
+                <div class="m02-twosys__link" aria-hidden="true">
+                  <span>强相关</span>
+                  <svg viewBox="0 0 20 60"><path d="M10 4v52M4 10l6-6 6 6M4 50l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+                  <span>互作用</span>
+                </div>
+                <article class="m02-twosys__side">
+                  <header><span>OBJECT</span><h3>对象系统</h3><p>被作用、被描述的一方</p></header>
+                  <ul class="m02-elementlist">
+                    <li><b>主体</b><span>藏医生 / 采集者</span></li>
+                    <li><b>行为</b><span>采集 / 使用</span></li>
+                    <li><b>客体</b><span>藏药 / 虫草</span></li>
+                    <li><b>时间</b><span>采集期 / 使用期</span></li>
+                    <li><b>空间</b><span>青藏高原 / 产区</span></li>
+                  </ul>
+                </article>
+              </div>
+
+              <div class="m02-theme-tree">
+                <header>
+                  <p class="eyebrow">THEME TREE · 政务系统</p>
+                  <h3>内容主题词集是分类分级的结果</h3>
+                  <p>通用词「行为」不变，领域在其下新增职能、功能、对策等分支。</p>
+                </header>
+                <ul class="m02-tree">
+                  <li>
+                    <span class="m02-tree__node m02-tree__node--lv1">政务系统</span>
+                    <ul>
+                      <li>
+                        <span class="m02-tree__node m02-tree__node--lv2">行为</span>
+                        <ul>
+                          <li>
+                            <span class="m02-tree__node m02-tree__node--lv3">职能</span>
+                            <ul class="m02-tree__leaves">
+                              <li>经济调节</li><li>市场监管</li><li>社会管理</li><li>公共服务</li><li>生态保护</li>
+                            </ul>
+                          </li>
+                          <li>
+                            <span class="m02-tree__node m02-tree__node--lv3">功能</span>
+                            <ul class="m02-tree__leaves">
+                              <li>发现</li><li>预测</li><li>预警</li><li>告警</li><li>评估</li><li>判定</li>
+                            </ul>
+                          </li>
+                          <li>
+                            <span class="m02-tree__node m02-tree__node--lv3">对策</span>
+                            <ul class="m02-tree__leaves">
+                              <li>决策</li><li>决策支持</li><li>方案选择</li><li>服务领导</li><li>制定方案</li><li>提供情报</li>
+                            </ul>
+                          </li>
+                          <li>
+                            <span class="m02-tree__node m02-tree__node--lv3">执行</span>
+                            <ul class="m02-tree__leaves">
+                              <li>行政许可</li><li>行政检查</li><li>行政处罚</li><li>行政强制</li>
+                              <li>行政奖励</li><li>行政给付</li><li>行政征收</li><li>其他类</li>
+                            </ul>
+                          </li>
+                          <li>
+                            <span class="m02-tree__node m02-tree__node--lv3">监督</span>
+                            <ul class="m02-tree__leaves">
+                              <li>内部监督</li><li>外部监督</li>
+                            </ul>
+                          </li>
+                        </ul>
+                      </li>
+                    </ul>
+                  </li>
+                </ul>
+                <p class="m02-tabnote">
+                  与形式标注不同，内容标注的结果不来自词集，而是把原文内容按分类分级原则
+                  “放置”到通用主题词下，形成映射关系。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 标注样例模板 -->
+          <div class="m02-tabpanel" id="template-set" role="tabpanel" hidden>
+            <div class="m02-template-head">
+              <div>
+                <p class="eyebrow">TEMPLATE · TYPICAL EVENT</p>
+                <h3>典型事件标注模板</h3>
+                <p>
+                  一个典型事件往往涉及任务范式中的所有要素。设计模板先说明要标注什么，
+                  再用样例解释；对飞行检查通报的标注，直接关系业务模型的建立。
+                </p>
+              </div>
+              <span class="pill pill--sm">对象系统 · 五要素</span>
+            </div>
+            <div class="m02-table-wrap">
+              <table class="m02-table m02-table--event">
+                <caption class="sr-only">对飞行检查通报的典型事件标注样例</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">事件</th>
+                    <th scope="col">问题</th>
+                    <th scope="col">主体</th>
+                    <th scope="col">行为</th>
+                    <th scope="col">客体</th>
+                    <th scope="col">时间</th>
+                    <th scope="col">空间</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td rowspan="2"><strong>对珠海亿邦制药股份有限公司飞行检查和处理结果通报</strong></td>
+                    <td>多批次产品无菌进行复检，首次无菌检查不合格，企业未结合生产情况全面偏差分析，第二次无菌检查合格后即成品放行。</td>
+                    <td>珠海亿邦制药股份有限公司</td>
+                    <td><span class="m02-token">无菌检查</span><span class="m02-token">复检</span><span class="m02-token">全面偏差分析</span><span class="m02-token">成品放行</span></td>
+                    <td>注射用克林霉素磷酸酯（规格 0.3g）</td>
+                    <td>2017 年 8 月</td>
+                    <td>/</td>
+                  </tr>
+                  <tr>
+                    <td>企业未对因培养温度失控影响的 5 批注射用克林霉素磷酸酯和 2 批注射用左卡尼汀的无菌检验结果，进行全面的风险评估，也未重新取样进行检验。</td>
+                    <td>珠海亿邦制药股份有限公司</td>
+                    <td><span class="m02-token">风险评估</span><span class="m02-token">重新取样</span><span class="m02-token">无菌检验</span></td>
+                    <td>5 批注射用克林霉素磷酸酯、2 批注射用左卡尼汀</td>
+                    <td>2017 年 8 月 23—25 日</td>
+                    <td>/</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="m02-tabnote">
+              模板固定了「事件—问题—主体—行为—客体—时间—空间」七列。同一事件可拆成多个问题行，
+              每行都必须能填满五要素；填不满的字段要显式标注为「/」，避免留下隐性缺口。
+            </p>
+          </div>
+
+          <!-- 自动标注 -->
+          <div class="m02-tabpanel" id="auto-set" role="tabpanel" hidden>
+            <div class="m02-auto-grid">
+              <article class="m02-auto-card">
+                <header><span>LEVEL 1</span><h3>初级自动化</h3></header>
+                <p>把前两步数字化，由软件辅助知识萃取师完成标注。人负责判断，机器负责表单、校验与批量操作。</p>
+                <ul>
+                  <li>基础属性配置：唯一资源号、标题、发布者、发布日期</li>
+                  <li>扩展属性配置：按体裁补充属性名与数据类型</li>
+                  <li>形态标注：按篇、章、节、条、款、项标注粒度</li>
+                  <li>自动分段 + 人工分段，碎片化资源</li>
+                </ul>
+              </article>
+              <article class="m02-auto-card m02-auto-card--adv">
+                <header><span>LEVEL 2</span><h3>高级自动化</h3></header>
+                <p>计算机根据前两步的成果进行机器学习，在标注过程中不再需要知识萃取师干预。</p>
+                <ul>
+                  <li>从样例中学习标注模式，批量预测形式与内容属性</li>
+                  <li>本体识别、本体推理组件自动抽取关系</li>
+                  <li>异常结果回流人工复核，形成持续训练闭环</li>
+                  <li>适合规模大、体裁稳定的预置资源库</li>
+                </ul>
+              </article>
+            </div>
+
+            <div class="m02-systemmock" aria-label="领域知识生产管理系统界面示意">
+              <header class="m02-systemmock__bar">
+                <div class="m02-systemmock__dots" aria-hidden="true"><i></i><i></i><i></i></div>
+                <strong>修改信息资源</strong>
+                <span>领域知识生产管理系统</span>
+                <b>×</b>
+              </header>
+              <div class="m02-systemmock__tabs" role="presentation">
+                <span class="is-active">属性&amp;标签</span><span>正文内容</span><span>附件</span><span>重点段落</span><span>相关资源</span><span>资源词云</span><span>本体识别</span>
+              </div>
+              <div class="m02-systemmock__body">
+                <div class="m02-systemmock__section">
+                  <h4>基础属性</h4>
+                  <div class="m02-systemmock__fields">
+                    <label><span>唯一资源号</span><input type="text" value="5dd607dd84ae189c5f873254" readonly></label>
+                    <label><span>标题</span><input type="text" value="中共中央关于坚持和完善中国特色社会主义制度 推进国家治理体系和治理能力现代化若干重大问题的决定" readonly></label>
+                    <label><span>发布者</span><input type="text" value="共产党员网" readonly></label>
+                    <label><span>发布日期</span><input type="text" value="2019-10-31 11:42:23" readonly></label>
+                    <label><span>归属领域</span><input type="text" value="中国共产党" readonly></label>
+                    <label><span>体裁</span><input type="text" value="决定" readonly></label>
+                    <label><span>粒度</span><input type="text" value="篇" readonly></label>
+                    <label><span>来源</span><input type="text" value="共产党员网" readonly></label>
+                    <label><span>有效时间</span><input type="text" value="永久" readonly></label>
+                    <label><span>失效状态</span><input type="text" value="正常" readonly></label>
+                  </div>
+                </div>
+                <div class="m02-systemmock__section">
+                  <h4>扩展属性</h4>
+                  <div class="m02-systemmock__ext">
+                    <div class="m02-systemmock__ext-row"><span>属性名</span><span>中文名称</span><span>数据类型</span><span>值</span></div>
+                    <div class="m02-systemmock__ext-row"><span>domain</span><span>归属领域</span><span>单选</span><span>中国共产党</span></div>
+                    <div class="m02-systemmock__ext-row"><span>genre</span><span>体裁</span><span>单选</span><span>决定</span></div>
+                  </div>
+                </div>
+                <div class="m02-systemmock__section m02-systemmock__section--split">
+                  <div>
+                    <h4>形态标注 · 自动分段</h4>
+                    <ul class="m02-segtree">
+                      <li>目录</li>
+                      <li class="is-open">一、决定稿起草背景和考虑
+                        <ul>
+                          <li>第 1 段</li><li>第 2 段</li><li>第 3 段</li><li>第 4 段</li>
+                        </ul>
+                      </li>
+                      <li class="is-open">二、起草过程
+                        <ul>
+                          <li>第 1 段</li><li>第 2 段</li><li>第 3 段</li>
+                        </ul>
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="m02-systemmock__preview">
+                    <p>受中央政治局委托，我就《中共中央关于坚持和完善中国特色社会主义制度、推进国家治理体系和治理能力现代化若干重大问题的决定》起草情况向全会作说明。</p>
+                    <p class="m02-systemmock__preview-mark">一、决定稿起草背景和考虑</p>
+                    <p>我们刚刚庆祝了中华人民共和国成立 70 周年。新中国 70 年取得的历史性成就充分证明，中国特色社会主义制度是当代中国发展进步的根本保证。</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p class="m02-tabnote">
+              自动标注不是替代知识萃取师，而是把“已经设计好的词集与模板”固化进工具。
+              初级与高级的分界，是标注过程中是否还需要人的干预。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           第二环节 · 关系指引
+           ================================================================= -->
+      <section data-collapse class="m02-section" id="relations" aria-labelledby="m02-rel-title">
+        <header class="m02-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>04 · RELATION GUIDANCE</p>
+          <h2 class="m02-section__title" id="m02-rel-title">第二环节 · 关系指引：让本体与实体连起来</h2>
+          <p class="m02-section__desc">
+            属性标注回答“有什么”，关系指引回答“它们之间是什么关系”。
+            通用本体库预置了关系词，领域再按哲学、计算机科学、形式逻辑三个范围扩展。
+          </p>
+        </header>
+
+        <ol class="m02-flow m02-flow--three" aria-label="关系指引三步">
+          <li class="m02-flow__step">
+            <span class="m02-flow__num">01</span>
+            <div><h3>设置关系主题词集</h3><p>为关系指引提供基础值</p></div>
+          </li>
+          <li class="m02-flow__step">
+            <span class="m02-flow__num">02</span>
+            <div><h3>设计关系样例模板</h3><p>说明并校验指引成果</p></div>
+          </li>
+          <li class="m02-flow__step">
+            <span class="m02-flow__num">03</span>
+            <div><h3>自动化指引</h3><p>本体识别 + 本体推理</p></div>
+          </li>
+        </ol>
+
+        <div class="m02-rel-grid">
+          <article class="panel m02-relmap reveal">
+            <header class="m02-relmap__head">
+              <div>
+                <p class="eyebrow">PARADIGM MAP</p>
+                <h3>任务范式中的核心关系</h3>
+              </div>
+              <span class="pill pill--sm">17 组通用关系词</span>
+            </header>
+            <svg class="m02-relmap__svg" viewBox="0 0 620 400" role="img" aria-label="以行为为中心的通用关系示意图">
+              <defs>
+                <marker id="m02-rel-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                  <path d="M0 0L10 5L0 10z" fill="currentColor"/>
+                </marker>
+              </defs>
+              <g class="m02-relmap__edges">
+                <path d="M162 98L246 182" marker-end="url(#m02-rel-arrow)"/>
+                <text x="196" y="146" class="m02-relmap__label" text-anchor="middle">实施 / 实施者</text>
+                <path d="M162 322L246 236" marker-end="url(#m02-rel-arrow)"/>
+                <text x="194" y="286" class="m02-relmap__label" text-anchor="middle">利用 / 利用于</text>
+                <path d="M310 88V164" marker-end="url(#m02-rel-arrow)"/>
+                <text x="320" y="130" class="m02-relmap__label">作用条件</text>
+                <path d="M372 186L482 140" marker-end="url(#m02-rel-arrow)"/>
+                <text x="424" y="156" class="m02-relmap__label" text-anchor="middle">实现 / 实现行为</text>
+                <path d="M372 232L482 306" marker-end="url(#m02-rel-arrow)"/>
+                <text x="424" y="282" class="m02-relmap__label" text-anchor="middle">解决 / 解决行为</text>
+                <path d="M522 112V82" marker-end="url(#m02-rel-arrow)"/>
+                <text x="510" y="102" class="m02-relmap__label" text-anchor="end">表现 / 表现指标</text>
+              </g>
+              <g class="m02-relmap__nodes">
+                <g class="m02-relmap__node"><rect x="248" y="164" width="124" height="64" rx="12"/><text x="310" y="192">行为</text><text x="310" y="210" class="m02-svg-sub">ACTION</text></g>
+                <g class="m02-relmap__node"><rect x="58" y="76" width="104" height="44" rx="9"/><text x="110" y="102">主体</text></g>
+                <g class="m02-relmap__node"><rect x="58" y="300" width="104" height="44" rx="9"/><text x="110" y="326">客体</text></g>
+                <g class="m02-relmap__node"><rect x="250" y="44" width="120" height="44" rx="9"/><text x="310" y="70">时间 / 空间</text></g>
+                <g class="m02-relmap__node"><rect x="470" y="40" width="104" height="40" rx="9"/><text x="522" y="65">指标</text></g>
+                <g class="m02-relmap__node"><rect x="484" y="112" width="104" height="44" rx="9"/><text x="536" y="138">目标</text></g>
+                <g class="m02-relmap__node"><rect x="484" y="300" width="104" height="44" rx="9"/><text x="536" y="326">问题</text></g>
+              </g>
+            </svg>
+            <p class="m02-relmap__note">
+              图中为中心主链示例。文档中的任务范式图共 17 组关系词，
+              如主体与行为为「实施 / 实施者」，行为与目标为「实现 / 实现行为」。
+            </p>
+          </article>
+
+          <article class="panel m02-reltable reveal">
+            <header class="m02-reltable__head">
+              <p class="eyebrow">RELATION WORDS</p>
+              <h3>关系主题词集 · 主链</h3>
+            </header>
+            <div class="m02-table-wrap">
+              <table class="m02-table m02-table--rel">
+                <thead><tr><th scope="col">起点</th><th scope="col">关系词</th><th scope="col">终点</th></tr></thead>
+                <tbody>
+                  <tr><td>主体</td><td><b>实施 / 实施者</b></td><td>行为</td></tr>
+                  <tr><td>行为</td><td><b>实现 / 实现行为</b></td><td>目标</td></tr>
+                  <tr><td>行为</td><td><b>解决 / 解决行为</b></td><td>问题</td></tr>
+                  <tr><td>主体</td><td><b>利用 / 利用于</b></td><td>客体</td></tr>
+                  <tr><td>时间 · 空间</td><td><b>作用条件 / 作用于</b></td><td>行为</td></tr>
+                  <tr><td>主体</td><td><b>提出 / 提出者</b></td><td>问题</td></tr>
+                  <tr><td>目标</td><td><b>表现 / 表现指标</b></td><td>指标</td></tr>
+                  <tr><td>领域</td><td><b>管理 / 受限于</b></td><td>主体</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="m02-reltable__note">
+              关系词是成对出现的：正向词用于从 A 指向 B，反向词用于从 B 指回 A。
+              标注时两个方向都要能说通，关系才算成立。
+            </p>
+          </article>
+        </div>
+
+        <div class="m02-ranges">
+          <article class="m02-range reveal">
+            <span class="m02-range__index">哲学</span>
+            <h3>矛盾与整体部分</h3>
+            <p>主要矛盾 / 次要矛盾、主要方面 / 次要方面、内因 / 外因；整体部分关系（a 组成 b）。</p>
+          </article>
+          <article class="m02-range reveal">
+            <span class="m02-range__index">计算机科学</span>
+            <h3>实体关系基数</h3>
+            <p>一对一 1:1、一对多 1:n、多对多 m:n，为实体关系提供可计算的约束。</p>
+          </article>
+          <article class="m02-range reveal">
+            <span class="m02-range__index">形式逻辑</span>
+            <h3>概念间关系</h3>
+            <p>全同于、上属 / 下属（上位 / 下位概念）、交叉于、全异于。</p>
+          </article>
+        </div>
+
+        <div class="panel m02-relcase reveal">
+          <header class="m02-relcase__head">
+            <div>
+              <p class="eyebrow">CASE · ORGANIZATION</p>
+              <h3>关系样例模板：部门之间的「父类」关系</h3>
+              <p>在组织建设领域，政务系统本体库要重点标识不同部门概念之间的层级关系，用关系词「父类」表示。</p>
+            </div>
+            <span class="pill pill--sm">父类</span>
+          </header>
+          <div class="m02-relcase__body">
+            <div class="m02-table-wrap">
+              <table class="m02-table">
+                <thead>
+                  <tr><th scope="col">名称</th><th scope="col">主管领域</th><th scope="col">使用领域</th><th scope="col">归属系统</th><th scope="col">行政层级</th><th scope="col">父类</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>中共广东省委组织部办公室</td><td>中国共产党-组织</td><td>中国共产党-组织</td><td>政务系统</td><td>省级</td><td class="m02-cell-key">中共广东省委组织部</td></tr>
+                  <tr><td>中共广东省委组织部干部一处</td><td>中国共产党-组织</td><td>中国共产党-组织</td><td>政务系统</td><td>省级</td><td class="m02-cell-key">中共广东省委组织部</td></tr>
+                  <tr><td>中共广州市白云区委组织部办公室</td><td>中国共产党-组织</td><td>中国共产党-组织</td><td>政务系统</td><td>区级</td><td class="m02-cell-key">中共广州市白云区委组织部</td></tr>
+                  <tr><td>中共广州市白云区委组织部组织一科</td><td>中国共产党-组织</td><td>中国共产党-组织</td><td>政务系统</td><td>区级</td><td class="m02-cell-key">中共广州市白云区委组织部</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="m02-orgtree" aria-label="部门父子关系示意">
+              <div class="m02-orgtree__row">
+                <span class="m02-orgtree__node m02-orgtree__node--root">中共广东省委组织部</span>
+                <span class="m02-orgtree__tag">省级</span>
+              </div>
+              <ul>
+                <li>办公室 <span>父类 → 省委组织部</span></li>
+                <li>干部一处 <span>父类 → 省委组织部</span></li>
+              </ul>
+              <div class="m02-orgtree__row">
+                <span class="m02-orgtree__node m02-orgtree__node--root">中共广州市白云区委组织部</span>
+                <span class="m02-orgtree__tag">区级</span>
+              </div>
+              <ul>
+                <li>办公室 <span>父类 → 白云区委组织部</span></li>
+                <li>组织一科 <span>父类 → 白云区委组织部</span></li>
+              </ul>
+            </div>
+          </div>
+          <p class="m02-relcase__note">
+            自动化指引同自动化标注一样分两级：初级由知识萃取师在关系词集上做半自动指引；
+            高级通过机器学习完成关系抽取，并由预置的本体识别、本体推理组件校验。
+          </p>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           工作台
+           ================================================================= -->
+      <section class="m02-section m02-workbench" id="workbench" aria-labelledby="m02-workbench-title">
+        <header class="m02-section__head m02-section__head--row reveal">
+          <div>
+            <p class="eyebrow"><span class="eyebrow__line"></span>05 · WORKBENCH</p>
+            <h2 class="m02-section__title" id="m02-workbench-title">工作台 · 大模型辅助的一次完整标引</h2>
+            <p class="m02-section__desc">
+              四个步骤驱动一次标引：形式标注 → 内容标注 → 关系指引 → 本体库组装。
+              每步结果都能人工复核、修改后再进入下一步。
+            </p>
+          </div>
+          <div class="m02-modelbar" data-modelbar>
+            <span class="m02-modelbar__dot" data-llm-dot></span>
+            <div class="m02-modelbar__text">
+              <strong data-llm-name>检测大模型配置…</strong>
+              <span data-llm-detail>支持任意 OpenAI 兼容接口</span>
+            </div>
+            <button class="btn btn--ghost m02-modelbar__btn" type="button" data-open-config>配置</button>
+          </div>
+        </header>
+
+        <div class="dke-bridgebar" data-dke-bridgebar>
+          <div class="dke-bridgebar__lead">
+            <strong><i></i>初始化就绪</strong>
+            <p>把本次标引结果保存到项目主题知识账本，让它参与就绪检查。</p>
+          </div>
+          <label><span>目标项目</span><select data-dke-project aria-label="选择要保存到的初始化项目"><option value="">正在读取项目…</option></select></label>
+          <a href="/dke" data-dke-project-link>打开项目工作台 →</a>
+          <span class="dke-bridgebar__status" data-dke-bridge-status role="status" aria-live="polite"></span>
+        </div>
+
+        <div class="panel m02-wb reveal">
+          <ol class="m02-stepper" data-stepper aria-label="标引步骤">
+            <li>
+              <button class="m02-stepper__btn is-active" type="button" data-step-to="1" aria-current="step">
+                <span class="m02-stepper__num">01</span>
+                <span class="m02-stepper__label">形式主题标注</span>
+                <span class="m02-stepper__state" data-step-state="1">待生成</span>
+              </button>
+            </li>
+            <li>
+              <button class="m02-stepper__btn" type="button" data-step-to="2">
+                <span class="m02-stepper__num">02</span>
+                <span class="m02-stepper__label">内容主题标注</span>
+                <span class="m02-stepper__state" data-step-state="2">待生成</span>
+              </button>
+            </li>
+            <li>
+              <button class="m02-stepper__btn" type="button" data-step-to="3">
+                <span class="m02-stepper__num">03</span>
+                <span class="m02-stepper__label">关系指引</span>
+                <span class="m02-stepper__state" data-step-state="3">待生成</span>
+              </button>
+            </li>
+            <li>
+              <button class="m02-stepper__btn" type="button" data-step-to="4">
+                <span class="m02-stepper__num">04</span>
+                <span class="m02-stepper__label">本体库组装与校验</span>
+                <span class="m02-stepper__state" data-step-state="4">待生成</span>
+              </button>
+            </li>
+          </ol>
+
+          <div class="m02-wb__body">
+            <div class="m02-wb__form">
+              <div class="m02-form-panel" data-form-step="1">
+                <div class="m02-form-panel__head">
+                  <p class="eyebrow">STEP 01 · ATTRIBUTE</p>
+                  <h3>形式主题标注</h3>
+                  <p>给出领域、任务与资源原文，模型按符号、体裁、形态标注，并给出粒度与原文依据。</p>
+                </div>
+                <div class="m02-form-grid">
+                  <label class="m02-field">
+                    <span>领域</span>
+                    <input type="text" data-input="domain" value="藏药" autocomplete="off">
+                  </label>
+                  <label class="m02-field">
+                    <span>任务范式</span>
+                    <input type="text" data-input="task" value="冬虫夏草采集治理" autocomplete="off">
+                  </label>
+                </div>
+                <div class="m02-form-grid">
+                  <label class="m02-field">
+                    <span>资源标题</span>
+                    <input type="text" data-input="resource_title" value="西藏自治区冬虫夏草采集管理暂行办法" autocomplete="off">
+                  </label>
+                  <label class="m02-field">
+                    <span>来源</span>
+                    <input type="text" data-input="source" value="西藏自治区人民政府" autocomplete="off">
+                  </label>
+                </div>
+                <label class="m02-field">
+                  <span>待标引素材</span>
+                  <textarea rows="8" data-input="material">西藏自治区冬虫夏草采集管理暂行办法
+第一章 总则
+第一条 为了规范冬虫夏草（以下简称“虫草”）采集秩序，维护、改善草原生态环境，根据《中华人民共和国草原法》《中华人民共和国野生植物保护条例》和其他相关法律、法规的规定，结合自治区实际，制定本办法。
+第二条 在自治区行政区域内采集虫草、管理采集活动、保护虫草资源应当遵守本办法。
+第三条 县级以上人民政府及有关部门应当按照依法保护、科学规划、合理利用、规范采集和促进农牧民增收的原则，对虫草采集活动实施管理，实现经济效益、环境效益和社会效益的统一。
+第四条 自治区各级农牧行政主管部门负责本行政区域的虫草采集管理、虫草资源保护工作。</textarea>
+                </label>
+                <div class="m02-form-inline">
+                  <button class="btn btn--ghost" type="button" data-sample-material>载入示例素材</button>
+                  <button class="btn btn--ghost" type="button" data-run-sample="1">用内置样例</button>
+                  <button class="btn btn--primary m02-run" type="button" data-run="1">
+                    <span>生成形式标注</span>
+                  </button>
+                </div>
+                <p class="m02-form-panel__hint">形式标注只看“信息长什么样”，不看“信息讲了什么”，这是不受专业知识约束的关键。</p>
+              </div>
+
+              <div class="m02-form-panel" data-form-step="2" hidden>
+                <div class="m02-form-panel__head">
+                  <p class="eyebrow">STEP 02 · ATTRIBUTE</p>
+                  <h3>内容主题标注</h3>
+                  <p>承接第一步，把原文内容放进两系统五要素，并给出领域主题词路径。</p>
+                </div>
+                <div class="m02-chain" data-chain="content">
+                  <span class="m02-chain__label">承接第一步</span>
+                  <p data-chain-text="content">尚未生成形式标注，建议先完成第一步。</p>
+                </div>
+                <label class="m02-field">
+                  <span>素材（可随复核意见微调）</span>
+                  <textarea rows="7" data-input="material_2"></textarea>
+                </label>
+                <div class="m02-form-inline">
+                  <button class="btn btn--ghost" type="button" data-run-sample="2">用内置样例</button>
+                  <button class="btn btn--primary m02-run" type="button" data-run="2">
+                    <span>生成内容标注</span>
+                  </button>
+                </div>
+                <p class="m02-form-panel__hint">内容标注的结果不是从词集里挑词，而是把原文放到通用主题词之下，形成映射。</p>
+              </div>
+
+              <div class="m02-form-panel" data-form-step="3" hidden>
+                <div class="m02-form-panel__head">
+                  <p class="eyebrow">STEP 03 · RELATION</p>
+                  <h3>关系指引</h3>
+                  <p>为已经标出的主体、行为、客体、时间、空间建立三元组，并给出关系词与依据。</p>
+                </div>
+                <div class="m02-chain" data-chain="relation">
+                  <span class="m02-chain__label">承接第二步</span>
+                  <p data-chain-text="relation">尚未生成内容标注，建议先完成第二步。</p>
+                </div>
+                <div class="m02-form-inline">
+                  <button class="btn btn--ghost" type="button" data-run-sample="3">用内置样例</button>
+                  <button class="btn btn--primary m02-run" type="button" data-run="3">
+                    <span>生成关系指引</span>
+                  </button>
+                </div>
+                <p class="m02-form-panel__hint">关系必须成对可逆：说得出「谁实施谁」，也要说得出「谁被谁实施」。</p>
+              </div>
+
+              <div class="m02-form-panel" data-form-step="4" hidden>
+                <div class="m02-form-panel__head">
+                  <p class="eyebrow">STEP 04 · ONTOLOGY</p>
+                  <h3>本体库组装与校验</h3>
+                  <p>把前三步成果组装为通用本体、领域本体、实例三层结构，并执行入库校验。</p>
+                </div>
+                <div class="m02-chain" data-chain="ontology">
+                  <span class="m02-chain__label">承接第三步</span>
+                  <p data-chain-text="ontology">尚未生成关系指引，建议先完成第三步。</p>
+                </div>
+                <div class="m02-form-inline">
+                  <button class="btn btn--ghost" type="button" data-run-sample="4">用内置样例</button>
+                  <button class="btn btn--primary m02-run" type="button" data-run="4">
+                    <span>生成本体库与校验</span>
+                  </button>
+                </div>
+                <p class="m02-form-panel__hint">校验不通过时必须回到前面环节重标，直到本体与实例都能追溯到原文。</p>
+              </div>
+
+              <div class="m02-wb__nav">
+                <button class="btn btn--ghost" type="button" data-prev>上一步</button>
+                <button class="btn" type="button" data-next>下一步</button>
+              </div>
+            </div>
+
+            <div class="m02-wb__result" data-result aria-live="polite">
+              <div class="m02-result__empty">
+                <span class="m02-result__icon" aria-hidden="true">
+                  <svg viewBox="0 0 48 48"><circle cx="18" cy="18" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="32" cy="14" r="4" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="30" cy="32" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M23 20l6-4M22 24l4 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                </span>
+                <strong>等待生成</strong>
+                <p>配置大模型后由模型生成；未配置时自动使用内置样例，方便先看完整效果。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           工程要点
+           ================================================================= -->
+      <section data-collapse class="m02-section" id="engineering" aria-labelledby="m02-eng-title">
+        <header class="m02-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>06 · ENGINEERING</p>
+          <h2 class="m02-section__title" id="m02-eng-title">把标引做成可复用的工程</h2>
+        </header>
+
+        <div class="m02-eng">
+          <article class="panel m02-eng__card reveal">
+            <span class="m02-eng__index">01</span>
+            <h3>词表先行</h3>
+            <p>形式、内容、关系三类词集是标引的“尺子”。词表不稳定，标注结果就不可比较。</p>
+          </article>
+          <article class="panel m02-eng__card reveal">
+            <span class="m02-eng__index">02</span>
+            <h3>样例校验</h3>
+            <p>每个模板都配样例，用样例检验模板效果，也用它训练初级与高级自动化。</p>
+          </article>
+          <article class="panel m02-eng__card reveal">
+            <span class="m02-eng__index">03</span>
+            <h3>人工托底</h3>
+            <p>初级自动化由人判断，高级自动化留出复核通道；标引责任始终在人。</p>
+          </article>
+        </div>
+
+        <div class="panel m02-next reveal">
+          <div>
+            <p class="eyebrow">NEXT METHOD</p>
+            <h3>03 逻辑化存储</h3>
+            <p>本体库建好后，以本体为骨架组织知识对象与关系，形成可推理、可追溯、可演化的存储结构。</p>
+          </div>
+          <a class="btn" href="/module/m03">继续 → 逻辑化存储</a>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ===================================================================
+         侧栏
+         =================================================================== -->
+    <aside class="module-side">
+      <div class="panel side-card reveal">
+        <header class="side-card__head">
+          <h2>同组模块</h2>
+          <span class="pill pill--sm">{{ siblings|length }}</span>
+        </header>
+        <ul class="side-list">
+          {% for sibling in siblings %}
+          <li>
+            <a class="side-list__item {% if sibling.code == module.code %}is-current{% endif %}" href="{{ sibling.href }}">
+              <span class="side-list__text">
+                <strong>{{ sibling.title }}</strong>
+                <em>{{ sibling.en_title }}</em>
+              </span>
+              <span class="side-list__go" aria-hidden="true">→</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="panel side-card m02-side-status reveal" data-side-status>
+        <header class="side-card__head">
+          <h2>标引工作台</h2>
+          <span class="pill pill--sm" data-side-badge>待开始</span>
+        </header>
+        <div class="m02-side-model">
+          <span class="m02-modelbar__dot" data-llm-dot></span>
+          <div>
+            <strong data-llm-name>检测中…</strong>
+            <span data-llm-detail>支持 OpenAI 兼容接口</span>
+          </div>
+        </div>
+        <ol class="m02-side-steps">
+          <li data-side-step="1"><i></i><span>形式主题标注</span><em data-side-value="1">未生成</em></li>
+          <li data-side-step="2"><i></i><span>内容主题标注</span><em data-side-value="2">未生成</em></li>
+          <li data-side-step="3"><i></i><span>关系指引</span><em data-side-value="3">未生成</em></li>
+          <li data-side-step="4"><i></i><span>本体库组装</span><em data-side-value="4">未生成</em></li>
+        </ol>
+        <div class="m02-side-count">
+          <div><span>标注条目</span><strong data-side-annotations>0</strong></div>
+          <div><span>关系三元组</span><strong data-side-triples>0</strong></div>
+          <div><span>本体实例</span><strong data-side-instances>0</strong></div>
+        </div>
+        <button class="btn btn--ghost m02-side-reset" type="button" data-reset>重置流程</button>
+      </div>
+
+      <div class="panel side-card m02-role-card reveal">
+        <p class="eyebrow">ROLE</p>
+        <h2>知识萃取师</h2>
+        <p>
+          利用主题化标引方法的工程角色。以任务范式为准绳，给预置资源标注形式与内容属性，
+          再用关系把本体与实体连接起来。
+        </p>
+        <ul>
+          <li>先立通用本体，再长领域本体</li>
+          <li>每个标注都能回到原文</li>
+          <li>关系成对、可逆、可推理</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <nav class="module-pager" aria-label="模块翻页">
+    <a class="module-pager__link" href="/module/m01">
+      <span class="module-pager__dir">上一方法</span>
+      <strong>形式化搜集</strong>
+      <em>FORMALIZED COLLECTION</em>
+    </a>
+    <a class="module-pager__home" href="/">首页</a>
+    <a class="module-pager__link module-pager__link--next" href="/module/m03">
+      <span class="module-pager__dir">下一方法</span>
+      <strong>逻辑化存储</strong>
+      <em>LOGICAL STORAGE</em>
+    </a>
+  </nav>
+</main>
+
+<!-- =====================================================================
+     大模型配置弹窗
+     ===================================================================== -->
+<dialog class="m02-dialog" id="m02-config-dialog" aria-labelledby="m02-config-title">
+  <div class="m02-dialog__panel" data-config-form>
+    <header class="m02-dialog__head">
+      <div>
+        <p class="eyebrow">MODEL GATEWAY</p>
+        <h2 id="m02-config-title">配置大模型</h2>
+        <p>支持任意 OpenAI 兼容的 <code>/chat/completions</code> 接口；配置保存在本机 SQLite，不会上传。</p>
+      </div>
+      <button class="m02-dialog__close" type="button" data-close-config aria-label="关闭配置弹窗">×</button>
+    </header>
+
+    <div class="m02-presets" data-presets aria-label="服务商预设"></div>
+
+    <div class="m02-dialog__grid">
+      <label class="m02-field">
+        <span>服务商</span>
+        <select data-config-field="provider"></select>
+      </label>
+      <label class="m02-field">
+        <span>模型名称</span>
+        <input type="text" data-config-field="model" placeholder="deepseek-chat" autocomplete="off">
+      </label>
+    </div>
+    <label class="m02-field">
+      <span>Base URL</span>
+      <input type="text" data-config-field="base_url" placeholder="https://api.deepseek.com/v1" autocomplete="off" spellcheck="false">
+    </label>
+    <label class="m02-field">
+      <span>API Key</span>
+      <input type="password" data-config-field="api_key" placeholder="留空表示保留已保存的 Key" autocomplete="off">
+      <em class="m02-field__hint" data-key-hint>尚未保存 Key</em>
+    </label>
+
+    <div class="m02-dialog__grid">
+      <label class="m02-field">
+        <span>温度 Temperature <b data-temp-value>0.3</b></span>
+        <input type="range" min="0" max="1.5" step="0.1" value="0.3" data-config-field="temperature">
+      </label>
+      <label class="m02-field">
+        <span>最大输出 Tokens</span>
+        <input type="number" min="256" max="16000" step="256" value="3072" data-config-field="max_tokens">
+      </label>
+    </div>
+
+    <label class="m02-check">
+      <input type="checkbox" data-config-field="clear_key">
+      清除已保存的 API Key
+    </label>
+
+    <div class="m02-dialog__result" data-config-result aria-live="polite"></div>
+
+    <footer class="m02-dialog__foot">
+      <p>也支持环境变量 <code>SWM_LLM_BASE_URL</code> / <code>SWM_LLM_MODEL</code> / <code>SWM_LLM_API_KEY</code>。</p>
+      <div>
+        <button class="btn btn--ghost" type="button" data-test-config>测试连接</button>
+        <button class="btn btn--primary" type="button" data-save-config>保存配置</button>
+      </div>
+    </footer>
+  </div>
+</dialog>
+
+<div class="m02-toast" id="m02-toast" role="status" aria-live="polite"></div>
+<noscript>
+  <p class="m02-noscript">工作台需要启用 JavaScript；页面内容本身可以直接阅读。</p>
+</noscript>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/dke-bridge.js') }}" defer></script>
+<script src="{{ url_for('static', path='js/m02.js') }}" defer></script>
+{% endblock %}

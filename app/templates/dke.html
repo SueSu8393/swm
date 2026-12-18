@@ -1,0 +1,600 @@
+{% extends "base.html" %}
+
+{% block title %}{% if view == 'library' %}预置构件中心{% else %}初始化就绪 · 项目工作台{% endif %} · {{ site.name }}{% endblock %}
+{% block description %}初始化就绪层：以 SWM 为语义底座，管理预置信息构件与领域知识工程师两本账，以项目基线快照通过就绪门禁。{% endblock %}
+{% block body_class %}page-dke page-dke--{{ view }}{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/dke.css') }}">
+{% endblock %}
+
+{% block main %}
+{% set state = detail.readiness.state if detail %}
+{% set ready = detail.readiness if detail %}
+{% set status_label = {'pending': '待核验', 'verified': '已核验', 'rejected': '已退回'} %}
+<main id="main" class="dke-shell" data-dke-page data-dke-view="{{ view }}" {% if detail %}data-dke-project="{{ detail.project.id }}"{% endif %}>
+  <header class="dke-hero reveal">
+    <div class="dke-hero__copy">
+      <p class="eyebrow"><span class="eyebrow__line"></span>DKE · INITIALIZATION READINESS</p>
+      {% if view == 'library' %}
+      <h1>预置构件<span>中心</span></h1>
+      <p class="dke-hero__lead">十八库是知识生产的原料。这里把「已列分类」升级为可入库、可核验、可版本化的项目资产。</p>
+      {% else %}
+      <h1>初始化<span>就绪</span></h1>
+      <p class="dke-hero__lead">先就绪，再生产。把预置信息构件、主题知识、领域工程师与数字角色，连成一条可核验的知识生产线。</p>
+      {% endif %}
+    </div>
+    <div class="dke-hero__aside" aria-label="设计原则">
+      <span class="dke-version">PILOT · PHASE 01</span>
+      <blockquote>让每一份知识<br>都有来源、有版本、有责任人。</blockquote>
+      <div class="dke-hero__seal"><i></i><span>SWM 语义底座沿用，不另造同构词表</span></div>
+    </div>
+  </header>
+
+  <div class="dke-topbar reveal">
+    {% if projects %}
+    <label class="dke-projectpick" for="dke-project-switch">
+      <span>当前项目</span>
+      <select id="dke-project-switch" data-dke-project-switch aria-label="切换初始化项目">
+        {% for item in projects %}
+        <option value="{{ item.id }}" {% if current and item.id == current.id %}selected{% endif %}>{{ item.name }}{% if item.is_demo %} · 示例{% endif %}</option>
+        {% endfor %}
+      </select>
+    </label>
+    {% endif %}
+    <nav class="dke-tabs" aria-label="初始化就绪视图">
+      <a class="dke-tab {% if view == 'workspace' %}is-active{% endif %}" href="/dke{% if current %}?project={{ current.id }}{% endif %}">
+        <span>项目工作台</span><em>WORKSPACE</em>
+      </a>
+      <a class="dke-tab {% if view == 'library' %}is-active{% endif %}" href="/dke/library{% if current %}?project={{ current.id }}{% endif %}">
+        <span>预置构件中心</span><em>18 LIBRARIES</em>
+      </a>
+    </nav>
+    <button class="dke-newbtn" type="button" data-dke-open-project>
+      <span aria-hidden="true">＋</span> 新建项目
+    </button>
+  </div>
+
+  {% if not detail %}
+  <section class="panel dke-empty reveal">
+    <span class="dke-empty__mark">00</span>
+    <h2>还没有初始化项目</h2>
+    <p>先定义一个项目的四全底图、目标用户与任务边界，再从两本账开始积累证据。</p>
+    <button class="btn btn--primary" type="button" data-dke-open-project>创建第一个项目</button>
+  </section>
+  {% elif view == 'workspace' %}
+  {% set project = detail.project %}
+  {% set r = detail.readiness %}
+
+  <!-- 项目范围 -->
+  <section class="panel dke-project reveal" aria-labelledby="dke-project-title">
+    <div class="dke-project__head">
+      <div>
+        <p class="eyebrow">PILOT PROJECT · 四全底图与任务边界</p>
+        <h2 id="dke-project-title">{{ project.name }}</h2>
+        <p class="dke-project__desc">{{ project.description or '尚无项目说明。' }}</p>
+        <div class="dke-badges">
+          {% if project.is_demo %}<span class="dke-badge dke-badge--sample">示例项目 · 不含已核验证据</span>{% else %}<span class="dke-badge dke-badge--real">真实项目</span>{% endif %}
+          <span class="dke-badge">{{ project.required_libraries|length }} 个必需库</span>
+          <span class="dke-badge">项目 ID · {{ project.id }}</span>
+        </div>
+      </div>
+      <div class="dke-state dke-state--{{ state.code }}">
+        <span>当前状态 / LIFECYCLE</span>
+        <strong>{{ state.label }}</strong>
+        <em>{{ state.en }}</em>
+      </div>
+    </div>
+    <div class="dke-stateflow" aria-label="就绪阶段">
+      {% set steps = [('exploring','探索'), ('scope_locked','范围明确'), ('ready_to_release','待放行'), ('released','已放行')] %}
+      {% set order = {'exploring': 0, 'scope_locked': 1, 'ready_to_release': 2, 'released': 3} %}
+      {% for code, label in steps %}
+      <div class="dke-stateflow__step {% if order[state.code] >= loop.index0 %}is-done{% endif %} {% if state.code == code %}is-current{% endif %}">
+        <i></i><span>{{ label }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <dl class="dke-scope">
+      <div><dt>行业</dt><dd>{{ project.industry or '待填写' }}</dd></div>
+      <div><dt>领域</dt><dd>{{ project.domain or '待填写' }}</dd></div>
+      <div><dt>层级</dt><dd>{{ project.level or '待填写' }}</dd></div>
+      <div><dt>区域</dt><dd>{{ project.region or '待填写' }}</dd></div>
+      <div class="dke-scope__wide"><dt>目标用户</dt><dd>{{ project.target_user or '待填写' }}</dd></div>
+      <div class="dke-scope__full"><dt>任务边界</dt><dd>{{ project.task_boundary or '待填写' }}</dd></div>
+      {% if project.deliverables %}<div class="dke-scope__full"><dt>计划交付物</dt><dd>{{ project.deliverables }}</dd></div>{% endif %}
+    </dl>
+  </section>
+
+  <!-- 两本账 -->
+  <section class="dke-ledgers" aria-label="两本账：就绪总览">
+    <article class="panel dke-ledger dke-ledger--object {% if r.object.ready %}is-ready{% endif %} reveal">
+      <header class="dke-ledger__head">
+        <span class="dke-ledger__icon" aria-hidden="true">
+          <svg viewBox="0 0 40 40"><path d="M8 10.5 20 5l12 5.5v18L20 34 8 28.5Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 10.5 20 16l12-5.5M20 16v18M14 7.7l12 5.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+        </span>
+        <div><p class="eyebrow">LEDGER 01 · OBJECT</p><h3>客体账 <small>预置信息构件</small></h3></div>
+        <span class="dke-badge {% if r.object.ready %}dke-badge--ok{% else %}dke-badge--warn{% endif %}">{{ '已就绪' if r.object.ready else '待补齐' }}</span>
+      </header>
+      <div class="dke-ledger__hero">
+        <strong>{{ r.object.library_progress }}<small>%</small></strong>
+        <div><span>必需库覆盖</span><p>已有效覆盖 {{ r.object.covered_libraries|length }} / {{ r.object.required_libraries|length }} 个库</p></div>
+      </div>
+      <div class="dke-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ r.object.library_progress }}" aria-label="必需库覆盖率"><i style="width: {{ r.object.library_progress }}%"></i></div>
+      <div class="dke-ledger__metrics">
+        <div><span>已核验资源</span><strong>{{ r.object.verified_resources }}<small> 条</small></strong></div>
+        <div><span>主题知识覆盖</span><strong>{{ r.object.theme_covered|length }}<small> / {{ r.object.theme_total }}</small></strong></div>
+        <div><span>待核验候选</span><strong>{{ r.object.pending_resources }}<small> 条</small></strong></div>
+      </div>
+      <div class="dke-gaps">
+        {% for code in r.object.missing_libraries[:5] %}
+        <span class="dke-gap">缺 {{ library_items|selectattr('code','equalto',code)|map(attribute='name')|first }}</span>
+        {% endfor %}
+        {% if r.object.missing_libraries|length > 5 %}<span class="dke-gap">… 另有 {{ r.object.missing_libraries|length - 5 }} 个库</span>{% endif %}
+        {% for key in r.object.theme_missing[:3] %}<span class="dke-gap dke-gap--theme">缺 {{ key }}</span>{% endfor %}
+        {% if r.object.theme_missing|length > 3 %}<span class="dke-gap dke-gap--theme">… 另有 {{ r.object.theme_missing|length - 3 }} 个要素</span>{% endif %}
+        {% if r.object.ready %}<span class="dke-gap dke-gap--done">两本客体子账均已就绪</span>{% endif %}
+      </div>
+      <footer class="dke-ledger__foot">
+        <a href="#resources">补充预置资源 <span aria-hidden="true">↓</span></a>
+        <a href="#knowledge">补充主题知识 <span aria-hidden="true">↓</span></a>
+        <a href="/dke/library?project={{ project.id }}">全量十八库 <span aria-hidden="true">→</span></a>
+      </footer>
+    </article>
+
+    <article class="panel dke-ledger dke-ledger--subject {% if r.subject.ready %}is-ready{% endif %} reveal">
+      <header class="dke-ledger__head">
+        <span class="dke-ledger__icon" aria-hidden="true">
+          <svg viewBox="0 0 40 40"><circle cx="20" cy="13" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 33c.7-7 5.1-11 12-11s11.3 4 12 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M15 26v-3.5M25 26v-3.5M11 33h18" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
+        </span>
+        <div><p class="eyebrow">LEDGER 02 · SUBJECT</p><h3>主体账 <small>工程师与数字人</small></h3></div>
+        <span class="dke-badge {% if r.subject.ready %}dke-badge--ok{% else %}dke-badge--warn{% endif %}">{{ '已就绪' if r.subject.ready else '待补齐' }}</span>
+      </header>
+      <div class="dke-ledger__hero">
+        <strong>{{ r.subject.capability_progress }}<small>%</small></strong>
+        <div><span>自然人基础能力覆盖</span><p>已覆盖 {{ r.subject.capabilities_covered|length }} / 4 项工程基础能力</p></div>
+      </div>
+      <div class="dke-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ r.subject.capability_progress }}" aria-label="基础能力覆盖率"><i style="width: {{ r.subject.capability_progress }}%"></i></div>
+      <div class="dke-ledger__metrics">
+        <div><span>已核验自然人</span><strong>{{ r.subject.natural_verified }}<small> 位</small></strong></div>
+        <div><span>已核验数字角色</span><strong>{{ r.subject.digital_verified }}<small> 个</small></strong></div>
+        <div><span>数字人最低要求</span><strong>1<small> 个</small></strong></div>
+      </div>
+      <div class="dke-gaps">
+        {% for cap in r.subject.capabilities_missing %}<span class="dke-gap dke-gap--cap">缺能力 · {{ cap }}</span>{% endfor %}
+        {% if not r.subject.digital_gate %}<span class="dke-gap dke-gap--cap">缺已核验的数字角色及模型绑定</span>{% endif %}
+        {% if r.subject.ready %}<span class="dke-gap dke-gap--done">四项基础能力与数字角色均已就绪</span>{% endif %}
+      </div>
+      <footer class="dke-ledger__foot">
+        <a href="#actors">补充工程师 / 数字角色 <span aria-hidden="true">↓</span></a>
+      </footer>
+    </article>
+  </section>
+
+  <!-- 就绪门禁 -->
+  <section class="panel dke-gate {% if r.released %}is-released{% elif r.formal_ready %}is-ready{% else %}is-blocked{% endif %} reveal" aria-labelledby="dke-gate-title">
+    <div class="dke-gate__side">
+      <p class="eyebrow">READINESS GATE</p>
+      <h2 id="dke-gate-title">就绪门禁</h2>
+      <p>{{ r.state.desc }}</p>
+      <div class="dke-gate__rule"><span>硬门禁</span>范围锁定 + 客体就绪 + 主体就绪</div>
+    </div>
+    <div class="dke-gate__main">
+      {% if r.released %}
+      <div class="dke-released">
+        <span class="dke-released__stamp" aria-hidden="true">✓</span>
+        <div>
+          <h3>基线快照 #{{ r.snapshot.id }} 已冻结</h3>
+          <p>{{ r.snapshot.note }}</p>
+          <code class="dke-digest">SHA-256 · {{ r.snapshot.digest[:24] }}…</code>
+          <p class="dke-muted">批准人：{{ r.snapshot.created_by }}　·　{{ r.snapshot.created_at }}　·　后续运行应引用这个基线</p>
+        </div>
+      </div>
+      {% elif r.formal_ready %}
+      <div class="dke-release">
+        <div><h3>两轴就绪，可冻结基线</h3><p>冻结后生成不可变快照，记录当前资源、主题知识与主体版本。</p></div>
+        <form class="dke-releaseform" data-dke-form="release">
+          <label><span>批准人</span><input name="created_by" type="text" value="项目负责人" maxlength="100" required></label>
+          <label class="dke-releaseform__note"><span>批准说明</span><input name="note" type="text" maxlength="500" placeholder="就绪门禁通过，冻结初始化基线。" /></label>
+          <button class="dke-btn dke-btn--solid" type="submit">批准并冻结基线 <span aria-hidden="true">→</span></button>
+        </form>
+      </div>
+      {% else %}
+      <div class="dke-blockers">
+        <div class="dke-blockers__head"><strong>距离正式放行还有 {{ r.blockers|length }} 项阻塞</strong><span>均已定位到账本与责任人</span></div>
+        <ol>
+          {% for b in r.blockers %}
+          <li class="dke-blocker dke-blocker--{{ b.axis }}">
+            <span class="dke-blocker__num">{{ '%02d'|format(loop.index) }}</span>
+            <div><strong>{{ b.title }}</strong><p>{{ b.detail }}</p></div>
+          </li>
+          {% endfor %}
+        </ol>
+        <p class="dke-gate__footnote"><span class="dot dot--amber"></span>内置样例与待核验候选会进入账本，但不计入正式放行；点击「核验通过」前请确认来源真实、可追溯。</p>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- 客体账：预置信息资源 -->
+  <section class="panel dke-ledger-section reveal" id="resources" aria-labelledby="dke-res-title">
+    <header class="dke-sectionhead">
+      <div>
+        <p class="eyebrow">OBJECT LEDGER · PRESET INFORMATION</p>
+        <h2 id="dke-res-title">预置信息资源 <small>十八库 · 项目子账</small></h2>
+        <p>从总库或工作台进入的条目先成为候选；经核验且非内置样例的条目，才计入对应必需库的覆盖。</p>
+      </div>
+      <div class="dke-sectionhead__meta"><strong>{{ detail.resources|length }}</strong><span>项目条目</span></div>
+    </header>
+    <div class="dke-reqstrip" aria-label="必需库覆盖">
+      {% for item in library_items if item.required %}
+      <a class="dke-req {% if item.counts.verified > 0 %}is-covered{% elif item.counts.pending + item.counts.sample_pending > 0 %}is-pending{% endif %}"
+         href="/dke/library?project={{ project.id }}#lib-{{ item.code }}" title="{{ item.name }}：{{ item.flow }}">
+        <i aria-hidden="true"></i><span>{{ item.name }}</span>
+        <em>{% if item.counts.verified > 0 %}{{ item.counts.verified }} 已核验{% elif item.counts.sample_pending > 0 %}{{ item.counts.sample_pending }} 样例待换{% elif item.counts.pending > 0 %}{{ item.counts.pending }} 待核验{% else %}待补证{% endif %}</em>
+      </a>
+      {% endfor %}
+    </div>
+
+    {% if detail.resources %}
+    <div class="dke-items" aria-live="polite">
+      {% for item in detail.resources %}
+      <article class="dke-item dke-item--{{ item.status }} {% if item.is_sample %}is-sample{% endif %}">
+        <div class="dke-item__main">
+          <div class="dke-item__badges">
+            <span class="dke-tag dke-tag--teal">{{ '%02d'|format(library_items|selectattr('code','equalto',item.library_code)|map(attribute='index')|first) }} · {{ item.library_name }}</span>
+            {% if item.is_sample %}<span class="dke-tag dke-tag--sample">内置样例 · 不可核验</span>{% elif item.created_by.startswith('m01') %}<span class="dke-tag dke-tag--source">m01 导入</span>{% else %}<span class="dke-tag dke-tag--source">手工登记</span>{% endif %}
+            <span class="dke-tag">{{ '开源' if item.origin == 'open' else '闭源' }}</span>
+            <span class="dke-status dke-status--{{ item.status }}">{{ status_label[item.status] }}</span>
+          </div>
+          <h3>{{ item.title }}</h3>
+          {% if item.publisher or item.published_at or item.genre %}
+          <p class="dke-item__meta">{% if item.publisher %}<span>{{ item.publisher }}</span>{% endif %}{% if item.published_at %}<span>{{ item.published_at }}</span>{% endif %}{% if item.genre %}<span>{{ item.genre }}</span>{% endif %}</p>
+          {% endif %}
+          {% if item.summary %}<p class="dke-item__summary">{{ item.summary }}</p>{% endif %}
+          {% if item.source_url %}<a class="dke-item__link" href="{{ item.source_url }}" target="_blank" rel="noopener noreferrer">查看来源 ↗</a>{% endif %}
+          {% if item.status == 'verified' %}<p class="dke-item__audit">核验通过于 {{ item.verified_at }}　·　计入正式客体账</p>{% endif %}
+          {% if item.status == 'rejected' %}<p class="dke-item__audit dke-item__audit--rejected">已退回 · 可恢复为待审</p>{% endif %}
+        </div>
+        <div class="dke-item__actions">
+          {% if item.status == 'pending' %}
+            {% if item.is_sample %}
+            <button class="dke-mini dke-mini--primary" type="button" disabled title="内置样例仅用于演示，不能作为正式证据">样例不可核验</button>
+            {% else %}
+            <button class="dke-mini dke-mini--primary" type="button" data-dke-action="resource" data-dke-id="{{ item.id }}" data-dke-status="verified">✓ 核验通过</button>
+            {% endif %}
+            <button class="dke-mini" type="button" data-dke-action="resource" data-dke-id="{{ item.id }}" data-dke-status="rejected">退回</button>
+          {% elif item.status == 'verified' %}
+            <button class="dke-mini" type="button" data-dke-action="resource" data-dke-id="{{ item.id }}" data-dke-status="pending">撤回为待审</button>
+          {% else %}
+            <button class="dke-mini" type="button" data-dke-action="resource" data-dke-id="{{ item.id }}" data-dke-status="pending">恢复待审</button>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="dke-emptyin">
+      <div class="dke-emptyin__mark">18 → 0</div>
+      <div><strong>客体账还没有资源条目</strong><p>可以在 <a href="/module/m01?project={{ project.id }}">m01 形式化搜集</a> 生成并点击「保存到项目」，也可在下方手工登记一条有真实来源的资源。</p></div>
+    </div>
+    {% endif %}
+
+    <details class="dke-fold">
+      <summary><span aria-hidden="true">＋</span> 登记一条真实资源 <small>进入待核验，不直接计入覆盖</small></summary>
+      <form class="dke-form dke-form--resource" data-dke-form="add-resource">
+        <div class="dke-form__grid">
+          <label><span>资源库 <b>*</b></span>
+            <select name="library_code" required>
+              {% for lib in catalog.libraries %}<option value="{{ lib.code }}">{{ '%02d'|format(loop.index) }} · {{ lib.name }}</option>{% endfor %}
+            </select>
+          </label>
+          <label class="dke-form__wide"><span>资源标题 <b>*</b></span><input name="title" type="text" maxlength="500" required placeholder="例如：某项现行有效的法律、政策、标准、事件或数据的标题"></label>
+          <label><span>发布者 / 制定机关</span><input name="publisher" type="text" maxlength="300" placeholder="来源机构名称"></label>
+          <label><span>体裁</span><input name="genre" type="text" maxlength="120" placeholder="法律、通知、标准、领导指示…"></label>
+          <label><span>发布日期</span><input name="published_at" type="date"></label>
+          <label><span>来源属性</span><select name="origin"><option value="open">开源 · 公开渠道</option><option value="closed">闭源 · 特定用户提供</option></select></label>
+          <label class="dke-form__wide"><span>来源地址</span><input name="source_url" type="url" maxlength="1000" placeholder="https://…（可选，须为可核对的权威来源）"></label>
+          <label class="dke-form__full"><span>摘要 / 说明</span><textarea name="summary" rows="2" maxlength="3000" placeholder="填写可核对的内容摘要、版本、生效状态或来源限制。"></textarea></label>
+        </div>
+        <div class="dke-form__foot"><p><span class="dot dot--amber"></span>登记后为待核验；请由责任人核对原始来源后再点「核验通过」。</p><button class="dke-btn dke-btn--solid" type="submit">登记为待核验资源</button></div>
+      </form>
+    </details>
+  </section>
+
+  <!-- 客体账：主题知识 -->
+  <section class="panel dke-ledger-section reveal" id="knowledge" aria-labelledby="dke-knowledge-title">
+    <header class="dke-sectionhead">
+      <div>
+        <p class="eyebrow">OBJECT LEDGER · THEMATIC KNOWLEDGE</p>
+        <h2 id="dke-knowledge-title">主题知识库 <small>七元范式覆盖</small></h2>
+        <p>m02 标引结果经审核后成为项目知识候选；七元全部有已核验、非样例的知识依据，客体账才算就绪。</p>
+      </div>
+      <div class="dke-sectionhead__meta"><strong>{{ r.object.theme_covered|length }}<small>/{{ r.object.theme_total }}</small></strong><span>要素已覆盖</span></div>
+    </header>
+    <div class="dke-seven">
+      {% for el in catalog.elements %}
+      {% set counts = r.object.theme_counts[el.key] %}
+      <article class="dke-el {% if counts.verified > 0 %}is-verified{% elif counts.pending > 0 %}is-pending{% endif %}">
+        <header><span class="dke-el__idx">{{ '%02d'|format(loop.index) }}</span><em>{{ el.en }}</em></header>
+        <h3>{{ el.key }}</h3>
+        <p>{{ el.hint }}</p>
+        <footer>
+          {% if counts.verified > 0 %}<span class="dke-el__ok">✓ 已核验 {{ counts.verified }}</span>
+          {% elif counts.pending > 0 %}<span class="dke-el__wait">待核验 {{ counts.pending }}</span>
+          {% else %}<span class="dke-el__none">待补证</span>{% endif %}
+        </footer>
+      </article>
+      {% endfor %}
+    </div>
+
+    {% if detail.knowledge %}
+    <div class="dke-items">
+      {% for item in detail.knowledge %}
+      <article class="dke-item dke-item--{{ item.status }} {% if item.is_sample %}is-sample{% endif %}">
+        <div class="dke-item__main">
+          <div class="dke-item__badges">
+            <span class="dke-tag dke-tag--violet">{{ item.element }}</span>
+            {% if item.source_stage.startswith('m02') %}<span class="dke-tag dke-tag--source">{{ item.source_stage|replace('m02·', 'm02 · ') }}</span>{% else %}<span class="dke-tag dke-tag--source">手工登记</span>{% endif %}
+            {% if item.is_sample %}<span class="dke-tag dke-tag--sample">内置样例 · 不可核验</span>{% endif %}
+            <span class="dke-status dke-status--{{ item.status }}">{{ status_label[item.status] }}</span>
+          </div>
+          <h3>{{ item.label }}</h3>
+          {% if item.summary %}<p class="dke-item__summary">{{ item.summary }}</p>{% endif %}
+          <p class="dke-item__evidence"><span>依据</span>{{ item.evidence }}</p>
+          {% if item.status == 'verified' %}<p class="dke-item__audit">核验通过于 {{ item.verified_at }}　·　计入「{{ item.element }}」覆盖</p>{% endif %}
+        </div>
+        <div class="dke-item__actions">
+          {% if item.status == 'pending' %}
+            {% if item.is_sample %}
+            <button class="dke-mini dke-mini--primary" type="button" disabled title="内置样例仅用于演示，不能作为正式证据">样例不可核验</button>
+            {% else %}
+            <button class="dke-mini dke-mini--primary" type="button" data-dke-action="knowledge" data-dke-id="{{ item.id }}" data-dke-status="verified">✓ 核验通过</button>
+            {% endif %}
+            <button class="dke-mini" type="button" data-dke-action="knowledge" data-dke-id="{{ item.id }}" data-dke-status="rejected">退回</button>
+          {% elif item.status == 'verified' %}
+            <button class="dke-mini" type="button" data-dke-action="knowledge" data-dke-id="{{ item.id }}" data-dke-status="pending">撤回为待审</button>
+          {% else %}
+            <button class="dke-mini" type="button" data-dke-action="knowledge" data-dke-id="{{ item.id }}" data-dke-status="pending">恢复待审</button>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="dke-emptyin">
+      <div class="dke-emptyin__mark">7 → 0</div>
+      <div><strong>主题知识库还没有项目条目</strong><p>在 <a href="/module/m02?project={{ project.id }}">m02 主题化标引</a> 生成后点击「保存到项目」；也可手工登记有原文依据的主题知识。</p></div>
+    </div>
+    {% endif %}
+
+    <details class="dke-fold">
+      <summary><span aria-hidden="true">＋</span> 手工登记一条主题知识 <small>归入七元之一，填写原文依据</small></summary>
+      <form class="dke-form" data-dke-form="add-knowledge">
+        <div class="dke-form__grid">
+          <label><span>任务范式要素 <b>*</b></span><select name="element" required>{% for el in catalog.elements %}<option value="{{ el.key }}">{{ el.key }} · {{ el.hint }}</option>{% endfor %}</select></label>
+          <label class="dke-form__wide"><span>知识条目标题 <b>*</b></span><input name="label" type="text" maxlength="500" required placeholder="例如：某政策文件中的公平竞争审查要求"></label>
+          <label class="dke-form__full"><span>摘要 / 关联到项目的问题、目标或任务</span><textarea name="summary" rows="2" maxlength="4000" placeholder="用规范语言说明该知识在项目中的含义与关联。"></textarea></label>
+          <label class="dke-form__full"><span>原文依据 / 来源说明 <b>*</b></span><textarea name="evidence" rows="2" maxlength="4000" required placeholder="写明引文、条款或来源条目；不可核实的内容请勿登记为正式证据。"></textarea></label>
+        </div>
+        <div class="dke-form__foot"><p><span class="dot dot--amber"></span>手工登记属于待核验候选；核验通过后计入对应要素的主题知识覆盖。</p><button class="dke-btn dke-btn--solid" type="submit">登记为待核验知识</button></div>
+      </form>
+    </details>
+  </section>
+
+  <!-- 主体账 -->
+  <section class="panel dke-ledger-section reveal" id="actors" aria-labelledby="dke-actors-title">
+    <header class="dke-sectionhead">
+      <div>
+        <p class="eyebrow">SUBJECT LEDGER · ENGINEERS &amp; DIGITAL ROLES</p>
+        <h2 id="dke-actors-title">领域知识工程师 <small>自然人与数字人双轨</small></h2>
+        <p>自然人按四项基础能力与交付物证据核验；数字角色必须有模型、绑定知识与工具边界的说明。人机同标，人负其责。</p>
+      </div>
+      <div class="dke-sectionhead__meta"><strong>{{ detail.actors|length }}</strong><span>主体档案</span></div>
+    </header>
+    <div class="dke-caps">
+      {% for cap in catalog.capabilities %}
+      <div class="dke-cap {% if cap.key in r.subject.capabilities_covered %}is-covered{% endif %}">
+        <span class="dke-cap__check" aria-hidden="true">{{ '✓' if cap.key in r.subject.capabilities_covered else '○' }}</span>
+        <div><strong>{{ cap.key }}</strong><p>{{ cap.deliverable }}</p></div>
+        <em>{{ '已覆盖' if cap.key in r.subject.capabilities_covered else '待认证' }}</em>
+      </div>
+      {% endfor %}
+    </div>
+    {% if detail.actors %}
+    <div class="dke-actors">
+      {% for item in detail.actors %}
+      <article class="dke-actor dke-actor--{{ item.kind }} dke-actor--{{ item.status }}">
+        <header>
+          <span class="dke-actor__avatar" aria-hidden="true">{{ '人' if item.kind == 'natural' else '模' }}</span>
+          <div><small>{{ '自然人工程师' if item.kind == 'natural' else '数字人 · 数字角色' }}</small><h3>{{ item.name }}</h3><p>{{ item.role }}</p></div>
+          <span class="dke-status dke-status--{{ item.status }}">{{ status_label[item.status] }}</span>
+        </header>
+        {% if item.kind == 'natural' %}
+        <div class="dke-actor__caps">{% for cap in item.capabilities %}<span>{{ cap }}</span>{% else %}<span class="is-empty">未登记基础能力</span>{% endfor %}</div>
+        {% else %}
+        <p class="dke-actor__binding"><span>模型与知识绑定</span>{{ item.credential or '尚未填写绑定说明' }}</p>
+        {% endif %}
+        {% if item.status == 'verified' %}<p class="dke-item__audit">核验通过于 {{ item.verified_at }}</p>{% endif %}
+        <div class="dke-item__actions">
+          {% if item.status == 'pending' %}
+          <button class="dke-mini dke-mini--primary" type="button" data-dke-action="actor" data-dke-id="{{ item.id }}" data-dke-status="verified">✓ 核验通过</button>
+          <button class="dke-mini" type="button" data-dke-action="actor" data-dke-id="{{ item.id }}" data-dke-status="rejected">退回</button>
+          {% elif item.status == 'verified' %}
+          <button class="dke-mini" type="button" data-dke-action="actor" data-dke-id="{{ item.id }}" data-dke-status="pending">撤回为待审</button>
+          {% else %}
+          <button class="dke-mini" type="button" data-dke-action="actor" data-dke-id="{{ item.id }}" data-dke-status="pending">恢复待审</button>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="dke-emptyin">
+      <div class="dke-emptyin__mark">01 + 01</div>
+      <div><strong>主体账尚未登记任何档案</strong><p>至少需要一位已核验自然人覆盖四项基础能力，以及一个已核验、绑定了模型与知识版本的数字角色。</p></div>
+    </div>
+    {% endif %}
+    <details class="dke-fold">
+      <summary><span aria-hidden="true">＋</span> 登记自然人或数字角色 <small>进入待核验；数字角色需填写模型与知识绑定</small></summary>
+      <form class="dke-form" data-dke-form="add-actor">
+        <div class="dke-form__grid">
+          <label><span>主体类型 <b>*</b></span><select name="kind" required><option value="natural">自然人工程师</option><option value="digital">数字人 · 数字角色</option></select></label>
+          <label><span>姓名 / 角色名 <b>*</b></span><input name="name" type="text" maxlength="120" required placeholder="真实姓名，或数字角色名称（如「公平竞争标引助手 v1」）"></label>
+          <label><span>职责角色 <b>*</b></span><input name="role" type="text" maxlength="160" required placeholder="如 领域知识工程师、情报整编师、数字标引助手…"></label>
+          <label class="dke-form__full"><span>模型、知识绑定与工具边界说明 <small>数字角色必填；自然人可填培训、认证或代表交付物</small></span><textarea name="credential" rows="2" maxlength="1500" placeholder="数字角色示例：模型名称与版本；绑定 SWM 词表／项目本体版本；可用工具与数据范围；复核责任人。"></textarea></label>
+        </div>
+        <fieldset class="dke-capcheck">
+          <legend>已具备 / 已认证的四项基础能力 <small>主体核验时将按自然人的能力并集检查 4/4 覆盖</small></legend>
+          {% for cap in catalog.capabilities %}
+          <label><input type="checkbox" name="capabilities" value="{{ cap.key }}"><span><strong>{{ cap.key }}</strong><small>{{ cap.deliverable }}</small></span></label>
+          {% endfor %}
+        </fieldset>
+        <div class="dke-form__foot"><p><span class="dot dot--amber"></span>登记后为待核验；认证与批准应由有资格的评审人依据证据确认。</p><button class="dke-btn dke-btn--solid" type="submit">登记主体档案</button></div>
+      </form>
+    </details>
+  </section>
+
+  <!-- 运行留痕 -->
+  <section class="panel dke-ledger-section dke-runs reveal" id="runs" aria-labelledby="dke-runs-title">
+    <header class="dke-sectionhead">
+      <div>
+        <p class="eyebrow">RUN LEDGER · TRACEABILITY</p>
+        <h2 id="dke-runs-title">工作台运行留痕 <small>服务端持久化</small></h2>
+        <p>m01 / m02 保存的结果进入服务端账本，可跨浏览器、跨会话继续审核。相同结果重复保存自动去重。</p>
+      </div>
+      <div class="dke-sectionhead__meta"><strong>{{ detail.runs|length }}</strong><span>运行记录</span></div>
+    </header>
+    {% if detail.runs %}
+    <div class="dke-tablewrap">
+      <table class="dke-table">
+        <thead><tr><th>时间</th><th>来源</th><th>运行标题</th><th>生成来源</th></tr></thead>
+        <tbody>
+          {% for run in detail.runs %}
+          <tr>
+            <td>{{ run.created_at }}</td>
+            <td><span class="dke-tag dke-tag--teal">{{ run.method }} · {{ run.stage }}</span></td>
+            <td>{{ run.title or '（未命名运行）' }}</td>
+            <td>{% if run.source == 'sample' %}<span class="dke-tag dke-tag--sample">内置样例</span>{% else %}<span class="dke-tag dke-tag--source">{{ run.model or run.source }}</span>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="dke-emptyin dke-emptyin--slim"><div class="dke-emptyin__mark">I → P → O</div><div><strong>还没有保存过工作台成果</strong><p>在 <a href="/module/m01?project={{ project.id }}">m01</a> 或 <a href="/module/m02?project={{ project.id }}">m02</a> 的结果工具栏点击「保存到项目」即可开始留痕。</p></div></div>
+    {% endif %}
+  </section>
+
+  {% else %}
+  <!-- 预置构件中心 -->
+  <section class="panel dke-library_intro reveal">
+    {% if detail %}
+    <div>
+      <p class="eyebrow">LIBRARY VIEW · {{ detail.project.name }}</p>
+      <h2>十八库，一张项目资产地图</h2>
+      <p>下面每一个库都是原稿定义的独立构件类型。SWM 已有的行业、领域、层级、区域及词表数据仍在底座使用；项目账本只记录经过核验的「条目」。<strong>已列分类不等于已有馆藏。</strong></p>
+    </div>
+    <div class="dke-libsummary">
+      <div><strong>18</strong><span>预置资源库</span></div>
+      <div><strong>{{ detail.readiness.object.required_libraries|length }}</strong><span>本项目必需</span></div>
+      <div><strong>{{ detail.readiness.object.verified_resources }}</strong><span>已核验条目</span></div>
+      <div><strong>{{ detail.readiness.object.pending_resources }}</strong><span>待核验候选</span></div>
+    </div>
+    {% else %}
+    <div><p class="eyebrow">LIBRARY VIEW</p><h2>十八库，一张项目资产地图</h2><p>没有当前项目时，这里展示原稿的十八库目录与底座起点；创建项目后可按项目查看已核验与待核验条目。</p></div>
+    {% endif %}
+  </section>
+
+  {% for group in catalog.groups %}
+  <section class="dke-libsection reveal" aria-labelledby="dke-libgroup-{{ loop.index }}">
+    <header class="dke-libsection__head">
+      <div>
+        <p class="eyebrow">{{ 'KNOWLEDGE & CONTENT' if loop.first else 'SUBJECT & OPERATING ELEMENTS' }} · GROUP 0{{ loop.index }}</p>
+        <h2 id="dke-libgroup-{{ loop.index }}">{{ group }} <small>{{ '十一库 · 文献与知识原料' if loop.first else '七库 · 主体与运行要素' }}</small></h2>
+      </div>
+      <p>{% if loop.first %}m01 的分类体系已列示这十一库；本阶段将其变成可保存、可核验的项目条目。{% else %}这七库在原稿十八库中属于主体、行为、客体、时空与运行要素的基础信息；m01 当前未列，可在项目客体账中直接登记。{% endif %}</p>
+    </header>
+    <div class="dke-libgrid">
+      {% for item in library_items if item.group == group %}
+      <article class="dke-libcard {% if item.required %}is-required{% endif %} {% if item.counts.verified > 0 %}is-covered{% endif %}" id="lib-{{ item.code }}">
+        <header class="dke-libcard__head">
+          <span class="dke-libcard__no">{{ '%02d'|format(item.index) }}</span>
+          <div><h3>{{ item.name }}</h3><p>主要流向 · {{ item.flow }}</p></div>
+        </header>
+        <div class="dke-libcard__flags">
+          {% if item.required %}<span class="dke-tag dke-tag--teal">试点必需库</span>{% else %}<span class="dke-tag">非必需 · 可扩展</span>{% endif %}
+          {% if item.counts.verified > 0 %}<span class="dke-status dke-status--verified">已覆盖</span>
+          {% elif item.required and item.counts.sample_pending > 0 %}<span class="dke-status dke-status--pending">样例待替换</span>
+          {% elif item.required and item.counts.pending > 0 %}<span class="dke-status dke-status--pending">待核验</span>
+          {% elif item.required %}<span class="dke-status dke-status--missing">待补证</span>
+          {% else %}<span class="dke-status">可选</span>{% endif %}
+        </div>
+        <p class="dke-libcard__base"><span>底座与起点</span>{{ item.base }}</p>
+        <div class="dke-libcard__counts">
+          <div class="is-ok"><strong>{{ item.counts.verified }}</strong><span>已核验</span></div>
+          <div class="is-wait"><strong>{{ item.counts.pending }}</strong><span>待核验</span></div>
+          <div class="is-sample"><strong>{{ item.counts.sample_pending }}</strong><span>样例待换</span></div>
+        </div>
+        <footer class="dke-libcard__foot">
+          {% if item.in_m01 %}<a href="/module/m01{% if current %}?project={{ current.id }}{% endif %}">m01 工作台 <span aria-hidden="true">→</span></a>{% else %}<span class="dke-muted">m01 未列 · 从客体账登记</span>{% endif %}
+          {% if current %}<a href="/dke?project={{ current.id }}#resources">项目客体账 <span aria-hidden="true">→</span></a>{% endif %}
+        </footer>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+
+  <section class="panel dke-foundation reveal" aria-labelledby="dke-foundation-title">
+    <div>
+      <p class="eyebrow">SWM FOUNDATION · 已具备的存量资产</p>
+      <h2 id="dke-foundation-title">底座继续沿用，<br>融入的是运行层。</h2>
+      <p>本页不复制、不替换既有 SWM 词表与信息实体主数据；项目资源与知识条目只做引用和证据挂接。</p>
+    </div>
+    <div class="dke-foundation__grid">
+      <article><span>01</span><strong>SWM 本体工作台</strong><p>474 个类 · 12 个关系 · 6 个函数 · 34 个个体；OWL / RDF 导入导出。</p></article>
+      <article><span>02</span><strong>信息本体网 · 词表</strong><p>13 级 · 13,632 个词表节点；社会底图、任务范式、信息表达三分支。</p></article>
+      <article><span>03</span><strong>信息实体库 · 四全底图</strong><p>行业 20／97／473／1,382 四级；市场监管领域树 138 节点；层级与行政区划基础数据。</p></article>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- 新建项目 -->
+  <dialog class="dke-dialog" id="dke-project-dialog" aria-labelledby="dke-project-dialog-title">
+    <form class="dke-dialog__panel dke-form" data-dke-form="create-project">
+      <header class="dke-dialog__head">
+        <div><p class="eyebrow">NEW INITIALIZATION PROJECT</p><h2 id="dke-project-dialog-title">新建初始化项目</h2><p>先定义边界，再由两本账证明它已就绪。</p></div>
+        <button class="dke-dialog__close" type="button" data-dke-close-project aria-label="关闭新建项目窗口">×</button>
+      </header>
+      <div class="dke-dialog__body">
+        <div class="dke-form__grid">
+          <label class="dke-form__full"><span>项目名称 <b>*</b></span><input name="name" type="text" maxlength="160" required placeholder="例如：某领域知识工程初始化试点"></label>
+          <label class="dke-form__full"><span>项目说明</span><textarea name="description" rows="2" maxlength="1200" placeholder="说明试点目标、边界与当前所处阶段。"></textarea></label>
+          <label class="dke-form__wide"><span>行业（全行业底图）</span><input name="industry" type="text" maxlength="300" placeholder="可填门类至最小细分行业"></label>
+          <label><span>层级（全层级底图）</span><input name="level" type="text" maxlength="120" placeholder="如 中央／省级／市级／县级"></label>
+          <label class="dke-form__wide"><span>领域（全领域底图）</span><input name="domain" type="text" maxlength="300" placeholder="如 市场监督管理 / 竞争政策协调 / 公平竞争审查"></label>
+          <label><span>区域（全区域底图）</span><input name="region" type="text" maxlength="160" placeholder="如 全国或具体行政区划"></label>
+          <label class="dke-form__wide"><span>目标用户</span><input name="target_user" type="text" maxlength="500" placeholder="特定组织、角色岗位或代表性用户群"></label>
+          <label class="dke-form__wide"><span>计划交付物</span><input name="deliverables" type="text" maxlength="600" placeholder="如 顶层设计框线图、场景设计、原型 PRD…"></label>
+          <label class="dke-form__full"><span>任务边界</span><textarea name="task_boundary" rows="2" maxlength="1500" placeholder="本项目要完成什么任务、解决什么问题、不做什么。"></textarea></label>
+        </div>
+        <fieldset class="dke-libpick" data-dke-required-group>
+          <legend>试点必需库 <b>*</b><small>至少选 1 个；就绪门禁将逐个检查是否存在已核验的正式条目</small></legend>
+          {% for lib in catalog.libraries %}
+          <label><input type="checkbox" name="required_libraries" value="{{ lib.code }}" {% if lib.code in catalog.default_required %}checked{% endif %}><span><em>{{ '%02d'|format(loop.index) }}</em>{{ lib.name }}</span></label>
+          {% endfor %}
+        </fieldset>
+      </div>
+      <footer class="dke-dialog__foot">
+        <p><span class="dot dot--amber"></span>新项目从「探索／范围明确」开始；系统不会预置伪造证据。</p>
+        <div><button class="dke-btn" type="button" data-dke-close-project>取消</button><button class="dke-btn dke-btn--solid" type="submit">创建项目并进入 →</button></div>
+      </footer>
+    </form>
+  </dialog>
+  <div class="dke-toast" data-dke-toast role="status" aria-live="polite"></div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/dke.js') }}" defer></script>
+{% endblock %}

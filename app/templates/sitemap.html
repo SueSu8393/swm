@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}站点地图 · {{ site.name }}{% endblock %}
+{% block body_class %}page-sitemap{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/page.css') }}">
+{% endblock %}
+
+{% block main %}
+<main id="main" class="sitemap-page">
+  <header class="sitemap-head panel reveal">
+    <div class="sitemap-head__copy">
+      <p class="eyebrow">SITE MAP · 全站导航</p>
+      <h1 class="sitemap-head__title">站点地图 <span>SITEMAP</span></h1>
+      <p class="sitemap-head__desc">平台的全部模块页面、数据接口与开发入口。所有页面均已接入路由，内容可独立开发。</p>
+    </div>
+    <div class="sitemap-head__stats">
+      <div><strong>{{ stats.groups }}</strong><span>分组</span></div>
+      <div><strong>{{ stats.modules }}</strong><span>模块</span></div>
+      <div><strong>{{ stats.visits }}</strong><span>累计访问</span></div>
+    </div>
+  </header>
+
+  <div class="sitemap-groups">
+    {% for group in groups %}
+    <section class="panel sitemap-group reveal" style="--reveal-delay: {{ loop.index0 * 60 }}ms">
+      <header class="sitemap-group__head">
+        <div>
+          <p class="eyebrow">{{ group.en_name }}</p>
+          <h2>{{ group.name }}</h2>
+        </div>
+        <span class="pill pill--sm">{{ grouped[group.key]|length }}</span>
+      </header>
+      <p class="sitemap-group__desc">{{ group.description }}</p>
+      <ul class="sitemap-links">
+        {% for module in grouped[group.key] %}
+        <li>
+          <a href="{{ module.href }}">
+            <span class="sitemap-links__text">
+              <strong>{{ module.title }}</strong>
+              <em>{{ module.en_title }}</em>
+            </span>
+            <span class="sitemap-links__go" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+  </div>
+
+  <section class="panel sitemap-dev reveal">
+    <header class="sitemap-group__head">
+      <span class="sitemap-group__index">API</span>
+      <div>
+        <p class="eyebrow">DEVELOPER ENTRY</p>
+        <h2>开发入口</h2>
+      </div>
+    </header>
+    <div class="sitemap-dev__grid">
+      <a class="dev-link" href="/api/docs" target="_blank" rel="noopener"><strong>/api/docs</strong><span>Swagger 交互式接口文档</span></a>
+      <a class="dev-link" href="/api/openapi.json" target="_blank" rel="noopener"><strong>/api/openapi.json</strong><span>OpenAPI 规范</span></a>
+      <a class="dev-link" href="/api/modules" target="_blank" rel="noopener"><strong>/api/modules</strong><span>全部模块 JSON</span></a>
+      <a class="dev-link" href="/api/stats" target="_blank" rel="noopener"><strong>/api/stats</strong><span>平台统计 JSON</span></a>
+    </div>
+  </section>
+</main>
+{% endblock %}

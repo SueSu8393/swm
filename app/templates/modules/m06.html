@@ -1,0 +1,1048 @@
+{% extends "base.html" %}
+{% block title %}结构化表达 · {{ site.name }}{% endblock %}
+{% block description %}结构化表达是领域知识工程八种生产方法的第六种：在任务范式下，以特定任务场景为导向，以人和机为信息传递对象，通过设计调用模板库和指令库等预置资源，向特定场景输出确定性信息的生产方法。{% endblock %}
+{% block body_class %}page-module page-m06{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/page.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/m06.css') }}?v=1">
+{% endblock %}
+
+{% block main %}
+<main id="main" class="m06-page">
+
+  <nav class="crumbs" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span class="crumbs__sep">/</span>
+    <a href="/sitemap">{{ group.name }}</a>
+    <span class="crumbs__sep">/</span>
+    <span class="crumbs__current" aria-current="page">{{ module.title }}</span>
+  </nav>
+
+  <!-- =====================================================================
+       Hero · 方法档案
+       ===================================================================== -->
+  <section class="m06-hero panel panel--methods reveal" aria-labelledby="m06-title">
+    <div class="m06-hero__main">
+      <p class="eyebrow">
+        <span class="eyebrow__line"></span>DKE · METHOD 06
+        <span class="m06-hero__en">STRUCTURED EXPRESSION</span>
+      </p>
+      <h1 class="m06-hero__title" id="m06-title">结构化表达</h1>
+      <p class="m06-hero__sub">让情报、方案与指令以确定的形式，抵达人和机</p>
+      <p class="m06-hero__desc">
+        结构化表达是在任务范式下，以特定任务场景为导向，以人和机为信息传递对象，
+        通过设计调用模板库和指令库等预置资源，实现向特定场景下输出确定性信息的生产方法。
+        同一份信息，对人是一份固定体裁与格式的公文，对机是一条字段与操作码确定的指令。
+      </p>
+      <ul class="m06-hero__tags" aria-label="方法关键词">
+        <li class="tag tag--amber">模板库</li>
+        <li class="tag tag--teal">指令库</li>
+        <li class="tag tag--violet">体裁 · 符号 · 形态</li>
+        <li class="tag">实体 → 本体</li>
+        <li class="tag tag--gold">确定性输出</li>
+      </ul>
+      <div class="m06-hero__actions">
+        <a class="btn btn--primary" href="#workbench">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          进入表达工作台
+        </a>
+        <button class="btn btn--ghost" type="button" data-open-config>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 1.6v2M8 12.4v2M1.6 8h2M12.4 8h2M3.5 3.5l1.4 1.4M11.1 11.1l1.4 1.4M12.5 3.5l-1.4 1.4M4.9 11.1l-1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          配置大模型
+        </button>
+      </div>
+      <div class="m06-hero__flow" aria-label="表达路径">
+        <span><b>01</b>表达需求</span>
+        <i>→</i>
+        <span><b>02</b>资源匹配</span>
+        <i>→</i>
+        <span><b>03</b>模板与指令</span>
+        <i>→</i>
+        <span><b>04</b>确定性输出</span>
+      </div>
+    </div>
+
+    <aside class="m06-hero__side">
+      <div class="m06-engine" role="img" aria-label="结构化表达的工程链路：关联化分析与数量化计算给出模型需求，结构化表达调用模板库与指令库，分别向人输出情报和方案、向机输出指令">
+        <div class="m06-engine__in">
+          <span>关联化分析</span>
+          <span>数量化计算</span>
+        </div>
+        <div class="m06-engine__pipe"><i>模型需求</i><b>↓</b></div>
+        <div class="m06-engine__core">
+          <strong>结构化表达</strong>
+          <em>内容 × 形式</em>
+        </div>
+        <div class="m06-engine__pipe m06-engine__pipe--split"><i>优先调用 · 其次设计</i><b>↓</b></div>
+        <div class="m06-engine__res">
+          <div><b>模板库</b><i>体裁 · 符号 · 形态</i></div>
+          <div><b>指令库</b><i>格式 · 寻址 · 功能</i></div>
+        </div>
+        <div class="m06-engine__pipe m06-engine__pipe--split"><i>确定性输出</i><b>↓</b></div>
+        <div class="m06-engine__out">
+          <span>人<em>情报 / 方案</em></span>
+          <span>机<em>结构化指令</em></span>
+        </div>
+      </div>
+      <dl class="m06-hero__stats">
+        <div><dt>实现环节</dt><dd><b>2</b><span>个</span></dd></div>
+        <div><dt>预置资源</dt><dd><b>2</b><span>类</span></dd></div>
+        <div><dt>形式设计</dt><dd><b>3</b><span>步</span></dd></div>
+        <div><dt>内容设计</dt><dd><b>2</b><span>步</span></dd></div>
+      </dl>
+    </aside>
+  </section>
+
+  <div class="module-layout">
+    <div class="m06-main">
+
+      <!-- =================================================================
+           定义与位置
+           ================================================================= -->
+      <section data-collapse class="m06-section" id="definition" aria-labelledby="m06-def-title">
+        <header class="m06-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>01 · DEFINITION</p>
+          <h2 class="m06-section__title" id="m06-def-title">内容的确定，来自形式的预先设计</h2>
+          <p class="m06-section__desc">
+            结构化表达是知识产品设计的最后一道工序：形式化搜集、主题化标引、逻辑化存储完成了输入与处理，
+            结构化表达确定产品输出的内容和形式。自此，情报、方案与指令都有了确定的表示方式。
+          </p>
+        </header>
+
+        <div class="m06-def-grid">
+          <article class="panel m06-def reveal">
+            <p class="m06-def__quote">“这个预警信息的内容和形式、以及预警指令都是预先被设计为结构化的。” </p>
+            <dl class="m06-facts">
+              <div>
+                <dt>输入</dt>
+                <dd>关联化分析与数量化计算给出的业务模型与表达需求，以及已标引的信息本体、实体库与主题词表</dd>
+              </div>
+              <div>
+                <dt>输出</dt>
+                <dd>预置资源中的模板库与指令库，以及向人和机输出的确定性信息：情报、方案、指令</dd>
+              </div>
+              <div>
+                <dt>成果形态</dt>
+                <dd>模板库面向人，按体裁与知识谱系组织；指令库面向机，是特定任务下可执行指令的集合</dd>
+              </div>
+              <div>
+                <dt>执行角色</dt>
+                <dd>领域知识工程师；在特定任务场景中确定信息内容与信息组合的结构</dd>
+              </div>
+            </dl>
+            <p class="m06-def__foot">
+              在信息机制中，「标识」解决的是客观世界里事物辨别的问题。结构化表达以展示特定信息组合的方式，
+              把新知识信息标识出来，解决了情报、方案和指令的表示问题。
+            </p>
+          </article>
+
+          <article class="panel m06-contrast reveal">
+            <header class="m06-contrast__head">
+              <div>
+                <p class="eyebrow">THREE FORMS</p>
+                <h3>情报 · 方案 · 指令</h3>
+              </div>
+              <span class="pill pill--sm">同一份知识 · 三种标识</span>
+            </header>
+            <div class="m06-contrast__cols">
+              <div class="m06-track m06-track--causal">
+                <h4>情报</h4>
+                <p>把监测与研判结果整理为简报、报告，供决策机关了解下情、制定政策。</p>
+                <ul>
+                  <li>体裁：简报 / 报告</li>
+                  <li>对象：领导与决策机关</li>
+                </ul>
+              </div>
+              <div class="m06-track m06-track--corr">
+                <h4>方案</h4>
+                <p>把处置思路组织为通知、方案与规范，指导跨部门、跨层级的行动。</p>
+                <ul>
+                  <li>体裁：通知 / 方案</li>
+                  <li>对象：执行部门与企业</li>
+                </ul>
+              </div>
+            </div>
+            <div class="m06-track m06-track--causal" style="margin-top:14px">
+              <h4>指令</h4>
+              <p>把处置动作固化为分级指令，由平台按字段、阈值与通道直接执行，形成可审计的动作记录。</p>
+              <ul>
+                <li>体裁：指令格式 · 操作码 · 寻址方式</li>
+                <li>对象：第三方监管平台 / 企业系统</li>
+              </ul>
+            </div>
+            <p class="m06-contrast__note">
+              结构化表达的前提，是信息属性中的内容与形式都已被标引；否则同一份信息在人与机两侧会出现两套口径。
+            </p>
+          </article>
+        </div>
+
+        <ul class="m06-principles">
+          <li class="m06-principle reveal">
+            <span class="m06-principle__index">01</span>
+            <h3>先形式，后内容</h3>
+            <p>体裁、符号、形态决定信息长什么样；实体、本体决定信息说什么。顺序颠倒，模板就会返工。</p>
+          </li>
+          <li class="m06-principle reveal">
+            <span class="m06-principle__index">02</span>
+            <h3>能复用就不新建</h3>
+            <p>任一领域的风险预警模板可跨领域调用，差异只在被赋值的实体，而不是重写模板。</p>
+          </li>
+          <li class="m06-principle reveal">
+            <span class="m06-principle__index">03</span>
+            <h3>本体赋值</h3>
+            <p>只有把模板中的实体替换为本体库中的本体，才能实现信息组合的自动化表达。</p>
+          </li>
+          <li class="m06-principle reveal">
+            <span class="m06-principle__index">04</span>
+            <h3>人和机同源</h3>
+            <p>简报与指令共用同一份本体与实体，避免对人一套、对机一套。</p>
+          </li>
+        </ul>
+      </section>
+
+      <!-- =================================================================
+           预置资源
+           ================================================================= -->
+      <section data-collapse class="m06-section" id="resources" aria-labelledby="m06-res-title">
+        <header class="m06-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>02 · PRESET RESOURCES</p>
+          <h2 class="m06-section__title" id="m06-res-title">模板库管体裁，指令库管动作</h2>
+          <p class="m06-section__desc">
+            结构化表达的成果，就是预置资源中的模板库与指令库。模板库按体裁与知识谱系组织，面向人的阅读；
+            指令库按任务与等级组织，面向机器的执行。
+          </p>
+        </header>
+
+        <div class="m06-res-grid">
+          <article class="panel m06-res-card reveal">
+            <header class="m06-res-card__head">
+              <div>
+                <p class="eyebrow">LIBRARY 01</p>
+                <h3>模板库</h3>
+              </div>
+              <span class="pill pill--sm">对人输出</span>
+            </header>
+            <p class="m06-res-card__desc">
+              各种体裁形式（通知、报告、简报等）及知识谱系关系的模板库。体裁分类已在本体库中完成，
+              模板之间可以按谱系相互派生。
+            </p>
+            <ul class="m06-res-list">
+              <li>
+                <b>简报模板</b>
+                <span>风险预警、工作进展，向决策机关报送情报</span>
+                <em>情报 · 条</em>
+              </li>
+              <li>
+                <b>报告模板</b>
+                <span>专项情况、年度总结，系统陈述事实与结论</span>
+                <em>情报 · 篇</em>
+              </li>
+              <li>
+                <b>通知模板</b>
+                <span>工作部署、风险提示，向下级与对象系统传达要求</span>
+                <em>方案 · 条</em>
+              </li>
+              <li>
+                <b>方案模板</b>
+                <span>处置方案、监管模式，组织跨部门行动</span>
+                <em>方案 · 节</em>
+              </li>
+              <li>
+                <b>法律草案模板</b>
+                <span>按编、章、节、条、款、项组织规范文本</span>
+                <em>规范 · 条</em>
+              </li>
+            </ul>
+            <p class="m06-res-card__foot">
+              知识谱系：报告 ⊃ 简报 ⊃ 通知，可由上位体裁派生下位体裁，公共字段自动继承。
+            </p>
+          </article>
+
+          <article class="panel m06-res-card reveal">
+            <header class="m06-res-card__head">
+              <div>
+                <p class="eyebrow">LIBRARY 02</p>
+                <h3>指令库</h3>
+              </div>
+              <span class="pill pill--sm">对机输出</span>
+            </header>
+            <p class="m06-res-card__desc">
+              计算机在特定任务下所能执行的全部指令的集合，是指令系统的子集。指令按风险等级与处置时限组织，
+              每条指令都有固定的操作码、寻址方式与功能。
+            </p>
+            <ul class="m06-res-list m06-res-list--cmd">
+              <li>
+                <b><i class="m06-level m06-level--red"></i>红色预警指令</b>
+                <span>立即推送短信、语音与公文，1 小时内现场核查</span>
+                <em>0x31 · 预警</em>
+              </li>
+              <li>
+                <b><i class="m06-level m06-level--orange"></i>橙色预警指令</b>
+                <span>推送短信与公文，24 小时内核查</span>
+                <em>0x32 · 预警</em>
+              </li>
+              <li>
+                <b><i class="m06-level m06-level--yellow"></i>黄色预警指令</b>
+                <span>推送短信提示，3 个工作日内核查</span>
+                <em>0x33 · 预警</em>
+              </li>
+              <li>
+                <b>采集指令</b>
+                <span>按监测指标读取企业生产经营系统与设备数据</span>
+                <em>0x11 · 采集</em>
+              </li>
+              <li>
+                <b>校验指令</b>
+                <span>与本体阈值比对，判定是否触发与去重</span>
+                <em>0x21 · 校验</em>
+              </li>
+            </ul>
+            <p class="m06-res-card__foot">
+              指令与模板不是两套内容：同一份风险判定，既生成简报正文，也生成带参数与阈值的指令。
+            </p>
+          </article>
+        </div>
+
+        <div class="panel m06-res-note reveal">
+          <span class="m06-res-note__mark" aria-hidden="true">◎</span>
+          <p>
+            <strong>预置资源从哪里来</strong>：形式化搜集阶段采集的模板、公文范本与指令清单，经主题化标引后进入本体库，
+            再在结构化表达阶段沉淀为可调用的模板库与指令库。模板与指令越用越全，后续任务越不需要重新设计。
+          </p>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           两个实现环节
+           ================================================================= -->
+      <section data-collapse class="m06-section" id="pipeline" aria-labelledby="m06-pipeline-title">
+        <header class="m06-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>03 · PIPELINE</p>
+          <h2 class="m06-section__title" id="m06-pipeline-title">优先调用，其次设计</h2>
+          <p class="m06-section__desc">
+            在业务模型确定的表达需求基础上，先看预置资源里有没有现成模板和指令；
+            有就直接调用并向人和机输出，没有才进入新模板与新指令的设计。设计完成后再入库，成为下一次的预置资源。
+          </p>
+        </header>
+
+        <div class="m06-pipeline">
+          <article class="panel m06-pipeline__step reveal" style="--tone: var(--cyan)">
+            <div class="m06-pipeline__top">
+              <span class="m06-pipeline__num">01</span>
+              <h3>优先调用预置资源</h3>
+            </div>
+            <p>
+              模板库中有任一领域的风险预警模板，其他任务发送风险预警时，只需在模板库内直接调用。
+              不同领域只替换被赋值的实体，公共结构与格式保持不变。
+            </p>
+            <div class="m06-pipeline__pre">
+              <span>调用示例</span>
+              <ul>
+                <li>藏药 · 冬虫夏草温度风险预警</li>
+                <li>危化品 · 气割动火作业风险预警</li>
+                <li>同一简报模板，赋值的实体不同</li>
+              </ul>
+            </div>
+            <div class="m06-pipeline__io">
+              <span>输出</span>
+              <strong>简报 / 报告 + 分级指令</strong>
+            </div>
+          </article>
+
+          <article class="panel m06-pipeline__step reveal" style="--tone: var(--amber)">
+            <div class="m06-pipeline__top">
+              <span class="m06-pipeline__num">02</span>
+              <h3>其次设计新模板与新指令</h3>
+            </div>
+            <p>
+              预置资源中没有相应模板时，按信息的内容和形式属性设计。新模板从形式上选体裁、符号、形态，
+              从内容上选实体、替换本体；新指令从形式上选编程语言类型，从内容上设计语言功能。
+            </p>
+            <div class="m06-pipeline__pre">
+              <span>设计路径</span>
+              <ul>
+                <li>模板：形式三步骤 + 内容两步骤</li>
+                <li>指令：格式 · 寻址 · 类型功能</li>
+                <li>指令流程：初拟 → 试编 → 测试 → 改组</li>
+              </ul>
+            </div>
+            <div class="m06-pipeline__io">
+              <span>输出</span>
+              <strong>新模板 + 新指令 → 入库</strong>
+            </div>
+          </article>
+        </div>
+
+        <div class="m06-pipeline__loop reveal">
+          <span class="m06-flow__loop-icon" aria-hidden="true">↺</span>
+          <p>
+            <strong>入库与回流</strong>：新设计的模板与指令写入预置资源，下一次同类任务即可直接调用；
+            调用中发现字段缺失，则回到设计环节补齐，而不是每次从零编写。
+          </p>
+        </div>
+
+        <figure class="m06-figure reveal">
+          <img src="{{ url_for('static', path='img/m06/method-flow.png') }}"
+               alt="结构化表达的设计与使用过程：关联化分析与数量化计算给出模型需求，进入结构化表达后优先调用预置资源中的模板库与指令库；其次设计新模板与新指令，生成信息并入库，最后向人和机输出信息。"
+               loading="lazy" width="1623" height="608">
+          <figcaption>
+            <span>FIGURE 01</span>
+            结构化表达的设计与使用过程：需求 → 优先调用 / 其次设计 → 入库 → 向人和机输出
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- =================================================================
+           设计五步骤
+           ================================================================= -->
+      <section data-collapse class="m06-section" id="design" aria-labelledby="m06-design-title">
+        <header class="m06-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>04 · DESIGN</p>
+          <h2 class="m06-section__title" id="m06-design-title">形式三步、内容两步，把模板设计做完整</h2>
+          <p class="m06-section__desc">
+            无论新模板还是新指令，都从信息的形式和内容两个方面设计。形式决定信息的呈现方式，
+            内容决定信息被赋值的最小单元。
+          </p>
+        </header>
+
+        <div class="m06-design-grid">
+          <article class="panel m06-design-step reveal">
+            <span class="m06-design-step__num">01</span>
+            <p class="eyebrow">FORM 01</p>
+            <h3>选定体裁</h3>
+            <p>依据任务场景选择适合的体裁。体裁分类已在本体库中完成，选定即可继承该体裁的固定结构。</p>
+            <span class="m06-design-step__tag">形式</span>
+          </article>
+          <article class="panel m06-design-step reveal">
+            <span class="m06-design-step__num">02</span>
+            <p class="eyebrow">FORM 02</p>
+            <h3>选定符号</h3>
+            <p>确定信息用文字、图表、图像、视频还是音频承载。风险预警简报可加入历史预警折线图，辅助判断紧急程度。</p>
+            <span class="m06-design-step__tag">形式</span>
+          </article>
+          <article class="panel m06-design-step reveal">
+            <span class="m06-design-step__num">03</span>
+            <p class="eyebrow">FORM 03</p>
+            <h3>选定形态</h3>
+            <p>确定模板的作用、粒度与格式：作用（情报 / 方案 / 指令）、粒度（条 / 篇 / 章）、格式（字体字号行距与排版）。</p>
+            <span class="m06-design-step__tag">形式</span>
+          </article>
+          <article class="panel m06-design-step reveal">
+            <span class="m06-design-step__num">04</span>
+            <p class="eyebrow">CONTENT 01</p>
+            <h3>选择实体</h3>
+            <p>找出模板中需要赋值的实体：时间点、省份、企业、数量、占比。每一处占位都对应一个待赋值的位置。</p>
+            <span class="m06-design-step__tag m06-design-step__tag--content">内容</span>
+          </article>
+          <article class="panel m06-design-step reveal">
+            <span class="m06-design-step__num">05</span>
+            <p class="eyebrow">CONTENT 02</p>
+            <h3>替换本体</h3>
+            <p>把实体替换为本体库中的本体，完成本体赋值。例如「8 月 31 日」替换为「时间点」本体后再取值。</p>
+            <span class="m06-design-step__tag m06-design-step__tag--content">内容</span>
+          </article>
+        </div>
+
+        <div class="m06-design-split">
+          <article class="panel m06-eng__card reveal">
+            <span class="m06-eng__index">TEMPLATE</span>
+            <h3>新模板：五步设计</h3>
+            <p>形式三步（体裁、符号、形态）+ 内容两步（选择实体、替换本体）。模板确定后，正文可由程序按参数自动生成。</p>
+            <ul class="m06-design-list">
+              <li><b>形态三要素</b><span>作用 · 粒度 · 格式</span></li>
+              <li><b>格式示例</b><span>标题小标宋二号、正文仿宋三号、行距固定值 28 磅</span></li>
+              <li><b>赋值示例</b><span>「截止 8 月 31 日」中的日期 → 时间点本体</span></li>
+            </ul>
+          </article>
+
+          <article class="panel m06-eng__card reveal">
+            <span class="m06-eng__index">COMMAND</span>
+            <h3>新指令：格式与功能</h3>
+            <p>指令是 CPU 中控制器发布的操作命令，指令库是特定任务下所需执行指令的集合。设计要覆盖格式、寻址、类型与功能。</p>
+            <ul class="m06-design-list">
+              <li><b>指令格式</b><span>地址结构 · 操作码结构</span></li>
+              <li><b>寻址方式</b><span>直接 / 间接 / 寄存器</span></li>
+              <li><b>类型与功能</b><span>信息采集 · 风险预警 · 指令推送</span></li>
+              <li><b>语言类型</b><span>Java · PHP · Python · 伪代码</span></li>
+              <li><b>设计流程</b><span>初拟 → 试编 → 测试 → 改组</span></li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           案例
+           ================================================================= -->
+      <section data-collapse class="m06-section" id="cases" aria-labelledby="m06-cases-title">
+        <header class="m06-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>05 · CASE</p>
+          <h2 class="m06-section__title" id="m06-cases-title">三个场景，三种确定下来的信息</h2>
+          <p class="m06-section__desc">
+            危化品简报展示模板与本体赋值，六味地黄丸展示预置资源的组合调用，法律草案展示体裁对内容的硬约束。
+          </p>
+        </header>
+
+        <div class="panel m06-case reveal" data-case>
+          <div class="m06-case__tabs" role="tablist" aria-label="结构化表达案例">
+            <button class="m06-case__tab is-active" type="button" role="tab" aria-selected="true"
+                    aria-controls="m06-case-hazard" data-case-tab="hazard">危化品 · 风险预警简报</button>
+            <button class="m06-case__tab" type="button" role="tab" aria-selected="false"
+                    aria-controls="m06-case-herb" data-case-tab="herb">中药 · 六味地黄丸配料监管</button>
+            <button class="m06-case__tab" type="button" role="tab" aria-selected="false"
+                    aria-controls="m06-case-law" data-case-tab="law">法律草案 · 体裁约束</button>
+          </div>
+
+          <div class="m06-case__panel" id="m06-case-hazard" role="tabpanel" data-case-panel="hazard">
+            <p class="m06-case__lead">
+              2019 年 8 月，全国苯胺生产企业精馏单元风险监测共发现 10 家企业存在风险。以简报体裁向应急管理部领导报送，
+              企业名称脱敏、省份与数量由本体赋值，红色文字就是模板中被替换的实体位置。
+            </p>
+            <div class="m06-gallery m06-gallery--two">
+              <figure>
+                <img src="{{ url_for('static', path='img/m06/report-1.png') }}" alt="危险化学品安全监督管理风险预警简报第 1 页：红头、发文字号、主送机关与标题" loading="lazy" width="596" height="764">
+                <figcaption>第 1 页 · 红头、发文字号、主送机关</figcaption>
+              </figure>
+              <figure>
+                <img src="{{ url_for('static', path='img/m06/report-2.png') }}" alt="风险预警简报第 2 页：风险企业区域分布与风险类型分布" loading="lazy" width="629" height="786">
+                <figcaption>第 2 页 · 区域分布与风险类型</figcaption>
+              </figure>
+              <figure>
+                <img src="{{ url_for('static', path='img/m06/report-3.png') }}" alt="风险预警简报第 3 页：风险预警处置情况、落款与附件" loading="lazy" width="638" height="863">
+                <figcaption>第 3 页 · 处置情况与落款</figcaption>
+              </figure>
+              <figure>
+                <img src="{{ url_for('static', path='img/m06/report-appendix.png') }}" alt="附件 1：2019 年 8 月全国苯胺生产企业精馏单元存在风险的企业名单表格" loading="lazy" width="669" height="600">
+                <figcaption>附件 1 · 企业名单表格</figcaption>
+              </figure>
+            </div>
+            <div class="m06-case__flow" aria-label="简报生成链路">
+              <span>监测数据</span><i>→</i>
+              <span>本体赋值</span><i>→</i>
+              <span>简报模板</span><i>→</i>
+              <span>领导审阅</span>
+            </div>
+            <p class="m06-case__verdict">
+              模板固定了红头、发文字号、三级标题与附件结构；变化的只有实体：
+              「XX 省」替换为省份本体，「XX 家」替换为企业数量本体，「8 月 31 日」替换为时间点本体。
+              正文中不再出现未赋值的占位符，模板才真正成为可自动生成信息的模板。
+            </p>
+          </div>
+
+          <div class="m06-case__panel" id="m06-case-herb" role="tabpanel" data-case-panel="herb" hidden>
+            <p class="m06-case__lead">
+              为保障患者使用中药的用药安全，以知识产品的设计思路实现中药六味地黄丸配料环节的场景化监管：
+              构建联通政府监管部门业务系统与六味地黄丸生产管理系统的第三方监管平台。
+            </p>
+            <div class="m06-preset-bench">
+              <div>
+                <span>工艺标准 · 预置</span>
+                <strong>熟地黄 160g · 茯苓 60g · 牡丹皮 60g</strong>
+                <em>以配方本体与工艺参数本体固化在平台中</em>
+              </div>
+              <div>
+                <span>实时称量 · 采集</span>
+                <strong>电子秤药材称量信息</strong>
+                <em>由采集指令按批次读取并记录</em>
+              </div>
+              <div>
+                <span>判定 · 触发</span>
+                <strong>不满足工艺或生产要求</strong>
+                <em>校验指令比对标准值与实测值，计算偏差</em>
+              </div>
+            </div>
+            <div class="m06-case__flow" aria-label="六味地黄丸配料预警链路">
+              <span>电子秤称量</span><i>→</i>
+              <span>与预置工艺标准比对</span><i>→</i>
+              <span>触发预警指令</span><i>→</i>
+              <span>短信 / 语音 / 公文</span><i>→</i>
+              <span>药监局与企业负责人</span>
+            </div>
+            <div class="m06-herb-res">
+              <article>
+                <b>模板库调用</b>
+                <p>预警公文直接调用「通知模板」与「简报模板」，只替换药品名称、配料批次与实测数量。</p>
+              </article>
+              <article>
+                <b>指令库调用</b>
+                <p>「红色预警指令」在偏差超过阈值时触达药监局负责人，「橙色指令」触达企业质量负责人。</p>
+              </article>
+              <article>
+                <b>通道可配置</b>
+                <p>同一预警可按预置资源选择短信、语音或公文，通道与接收人写在指令参数里，而不是临时拼装。</p>
+              </article>
+            </div>
+            <p class="m06-case__verdict">
+              这个场景说明：结构化表达不是把一段文字写死，而是把「什么情况下、向谁、以什么形式、发什么内容」
+              预先设计成模板与指令的组合。更换药品或剂量，只需更换本体赋值，不必重写系统。
+            </p>
+          </div>
+
+          <div class="m06-case__panel" id="m06-case-law" role="tabpanel" data-case-panel="law" hidden>
+            <p class="m06-case__lead">
+              《国务院工作规则》规定会议的主要任务，包括讨论决定国务院工作中的重要事项、讨论法律草案、审议行政法规草案等。
+              当会议内容主要是讨论法律草案时，草案必须按《立法法》的要求进行表达，例如《浙江省公路条例（草案）》。
+            </p>
+            <div class="m06-gallery m06-gallery--two">
+              <figure>
+                <img src="{{ url_for('static', path='img/m06/law-1.png') }}" alt="法律条款的表达：第六十条至第六十四条，按条依次编号" loading="lazy" width="977" height="685">
+                <figcaption>法律文本 · 按「条」连续编号</figcaption>
+              </figure>
+              <figure>
+                <img src="{{ url_for('static', path='img/m06/law-2.png') }}" alt="《浙江省公路条例（草案）》第一章总则，第一条至第五条" loading="lazy" width="919" height="636">
+                <figcaption>地方性法规草案 · 章、条结构</figcaption>
+              </figure>
+            </div>
+            <div class="m06-law-structure" aria-label="法律文本的体裁结构">
+              <span><b>编</b><em>中文数字</em></span>
+              <span><b>章</b><em>中文数字</em></span>
+              <span><b>节</b><em>中文数字</em></span>
+              <span><b>条</b><em>中文数字</em></span>
+              <span><b>款</b><em>不编号</em></span>
+              <span><b>项</b><em>中文数字加括号</em></span>
+              <span><b>目</b><em>阿拉伯数字</em></span>
+            </div>
+            <p class="m06-case__verdict">
+              体裁在这里不是可选项，而是硬约束：内容必须按编、章、节、条、款、项、目组织，
+              序号必须按《立法法》规定的方式表述。结构化表达要做的，是把这种体裁约束识别出来，并固定为模板规则。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           工作台
+           ================================================================= -->
+      <section class="m06-section m06-workbench" id="workbench" aria-labelledby="m06-workbench-title">
+        <header class="m06-section__head reveal">
+          <div>
+            <p class="eyebrow"><span class="eyebrow__line"></span>06 · WORKBENCH</p>
+            <h2 class="m06-section__title" id="m06-workbench-title">工作台 · 从表达需求到确定性输出</h2>
+            <p class="m06-section__desc">
+              按四个环节驱动一次完整的结构化表达：先判断需求与预置资源，再设计模板、赋值内容，最后生成机器可执行的指令。
+              每个环节都可以人工复核、修改后再进入下一步；未配置大模型时自动使用内置案例。
+            </p>
+          </div>
+          <div class="m06-modelbar" data-modelbar>
+            <span class="m06-modelbar__dot" data-llm-dot></span>
+            <div class="m06-modelbar__text">
+              <strong data-llm-name>检测大模型配置…</strong>
+              <span data-llm-detail>支持任意 OpenAI 兼容接口</span>
+            </div>
+            <button class="btn btn--ghost m06-modelbar__btn" type="button" data-open-config>配置</button>
+          </div>
+        </header>
+
+        <div class="panel m06-wb reveal">
+          <ol class="m06-stepper" data-stepper aria-label="结构化表达环节">
+            <li>
+              <button class="m06-stepper__btn is-active" type="button" data-step-to="1" aria-current="step">
+                <span class="m06-stepper__num">01</span>
+                <span class="m06-stepper__label">需求与资源</span>
+                <span class="m06-stepper__state" data-step-state="1">待生成</span>
+              </button>
+            </li>
+            <li>
+              <button class="m06-stepper__btn" type="button" data-step-to="2">
+                <span class="m06-stepper__num">02</span>
+                <span class="m06-stepper__label">模板设计</span>
+                <span class="m06-stepper__state" data-step-state="2">待生成</span>
+              </button>
+            </li>
+            <li>
+              <button class="m06-stepper__btn" type="button" data-step-to="3">
+                <span class="m06-stepper__num">03</span>
+                <span class="m06-stepper__label">内容与赋值</span>
+                <span class="m06-stepper__state" data-step-state="3">待生成</span>
+              </button>
+            </li>
+            <li>
+              <button class="m06-stepper__btn" type="button" data-step-to="4">
+                <span class="m06-stepper__num">04</span>
+                <span class="m06-stepper__label">指令设计</span>
+                <span class="m06-stepper__state" data-step-state="4">待生成</span>
+              </button>
+            </li>
+          </ol>
+
+          <div class="m06-wb__body">
+            <div class="m06-wb__form">
+              <div class="m06-form-panel" data-form-step="1">
+                <div class="m06-form-panel__head">
+                  <p class="eyebrow">STEP 01</p>
+                  <h3>表达需求与资源匹配</h3>
+                  <p>先确定信息类型与传递对象，再判断预置资源里是否已有可用模板与指令。</p>
+                </div>
+                <label class="m06-field">
+                  <span>领域</span>
+                  <input type="text" data-input="domain" value="危险化学品安全监督管理" autocomplete="off">
+                </label>
+                <label class="m06-field">
+                  <span>任务范式</span>
+                  <input type="text" data-input="task" value="苯胺生产企业精馏单元风险监测与预警报送" autocomplete="off">
+                </label>
+                <label class="m06-field">
+                  <span>信息类型</span>
+                  <select data-input="info_type">
+                    <option value="情报 + 指令" selected>情报 + 指令 · 简报与分级预警</option>
+                    <option value="情报">情报 · 只向人输出</option>
+                    <option value="方案">方案 · 通知与处置方案</option>
+                    <option value="指令">指令 · 只向机输出</option>
+                  </select>
+                </label>
+                <label class="m06-field">
+                  <span>传递对象</span>
+                  <select data-input="audience">
+                    <option value="人和机" selected>人和机 · 领导简报 + 平台指令</option>
+                    <option value="人">人 · 只生成公文</option>
+                    <option value="机">机 · 只生成指令</option>
+                  </select>
+                </label>
+                <label class="m06-field">
+                  <span>任务素材</span>
+                  <textarea rows="6" data-input="material">2019 年 8 月，根据对全国 58 家苯胺生产企业精馏单元情况的监测，共发现 10 家企业存在风险，占全国苯胺生产企业总量的比重为 17.2%；风险类型共 8 类。风险企业主要分布在浙江省（3 家）、江苏省（3 家）、山东省（2 家）；占比分别为 30%、30%、20%。截至 8 月 31 日，10 家风险企业已完成核查，核查比例 100%，处置比例 100%。需要向应急管理部领导报送简报，并向企业与属地监管部门推送分级预警指令。</textarea>
+                </label>
+                <div class="m06-form-inline">
+                  <button class="btn btn--ghost" type="button" data-sample-material="material">载入示例素材</button>
+                  <button class="btn btn--primary m06-run" type="button" data-run="1">
+                    <span>分析需求并匹配资源</span>
+                  </button>
+                </div>
+                <p class="m06-form-panel__hint">先判断「有没有现成的」，再决定「要不要新设计」；这是结构化表达的第一步。</p>
+              </div>
+
+              <div class="m06-form-panel" data-form-step="2" hidden>
+                <div class="m06-form-panel__head">
+                  <p class="eyebrow">STEP 02</p>
+                  <h3>模板设计</h3>
+                  <p>从形式上选定体裁、符号与形态，模型会给出模板大纲与可执行的格式规范。</p>
+                </div>
+                <div class="m06-form-stack">
+                  <label class="m06-field">
+                    <span>体裁</span>
+                    <select data-input="genre">
+                      <option value="简报" selected>简报 · 情报类公文</option>
+                      <option value="报告">报告 · 专项情况</option>
+                      <option value="通知">通知 · 工作部署</option>
+                      <option value="方案">方案 · 处置方案</option>
+                      <option value="法律草案">法律草案 · 编章节条款项</option>
+                    </select>
+                  </label>
+                  <label class="m06-field">
+                    <span>符号</span>
+                    <select data-input="symbols">
+                      <option value="文字 + 图表" selected>文字 + 图表 · 文字为主、表格辅助</option>
+                      <option value="文字">文字 · 纯文本</option>
+                      <option value="文字 + 图表 + 图像">文字 + 图表 + 图像</option>
+                      <option value="文字 + 视频 + 音频">文字 + 视频 + 音频</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="m06-form-stack">
+                  <label class="m06-field">
+                    <span>模板作用</span>
+                    <select data-input="form_role">
+                      <option value="情报" selected>情报 · 供决策参考</option>
+                      <option value="方案">方案 · 指导行动</option>
+                      <option value="指令">指令 · 驱动机器</option>
+                    </select>
+                  </label>
+                  <label class="m06-field">
+                    <span>粒度</span>
+                    <select data-input="granularity">
+                      <option value="条" selected>条 · 每句话固定格式</option>
+                      <option value="篇">篇 · 整篇结构固定</option>
+                      <option value="章">章 · 按章节组织</option>
+                      <option value="节">节 · 按节组织</option>
+                    </select>
+                  </label>
+                </div>
+                <label class="m06-field">
+                  <span>格式要求</span>
+                  <textarea rows="3" data-input="format_note">标题小标宋二号；正文仿宋三号；行距固定值 28 磅；红头 + 发文字号 + 主送机关 + 落款；附件另起一页。</textarea>
+                </label>
+                <label class="m06-field">
+                  <span>补充要求</span>
+                  <textarea rows="2" data-input="template_hint">沿用通用风险预警简报模板，正文按「整体情况—分布情况—处置情况」三段组织，附件给出企业名单表。</textarea>
+                </label>
+                <div class="m06-form-inline">
+                  <button class="btn btn--primary m06-run" type="button" data-run="2">
+                    <span>生成模板</span>
+                  </button>
+                </div>
+                <p class="m06-form-panel__hint">形态就是模板的作用、粒度与格式；格式要写成可执行的版式参数。</p>
+              </div>
+
+              <div class="m06-form-panel" data-form-step="3" hidden>
+                <div class="m06-form-panel__head">
+                  <p class="eyebrow">STEP 03</p>
+                  <h3>内容与本体赋值</h3>
+                  <p>把模板中的实体替换为本体并赋值，输出不含占位符的确定性正文。</p>
+                </div>
+                <label class="m06-field">
+                  <span>成品标题</span>
+                  <input type="text" data-input="document_title" value="关于 2019 年 8 月全国苯胺生产企业风险预警情况的报告" autocomplete="off">
+                </label>
+                <label class="m06-field">
+                  <span>实体与素材</span>
+                  <textarea rows="7" data-input="entity_material">可赋值实体：年份（2019）、月份（8 月）、省份（浙江省 / 江苏省 / 山东省）、企业数量（监测 58 家 / 风险 10 家）、占比（17.2% / 30% / 20%）、时间点（2019 年 8 月 31 日）、风险类型（未按操作规程生产 / 未使用自动化控制设备 / 巡检不合规）、预警次数（3 次 / 2 次 / 2 次）、企业名称（脱敏为 XXXXX 企业，向企业推送时保留全称）。</textarea>
+                </label>
+                <label class="m06-field">
+                  <span>赋值规则</span>
+                  <textarea rows="2" data-input="binding_note">占位符全部替换为本体赋值，不保留未赋值项；数值与素材一致，企业名称按权限脱敏。</textarea>
+                </label>
+                <div class="m06-form-inline">
+                  <button class="btn btn--ghost" type="button" data-sample-material="entity_material">载入实体素材</button>
+                  <button class="btn btn--primary m06-run" type="button" data-run="3">
+                    <span>生成确定性正文</span>
+                  </button>
+                </div>
+                <p class="m06-form-panel__hint">模板只有完成本体赋值，才能让信息组合被自动表达。</p>
+              </div>
+
+              <div class="m06-form-panel" data-form-step="4" hidden>
+                <div class="m06-form-panel__head">
+                  <p class="eyebrow">STEP 04</p>
+                  <h3>指令设计</h3>
+                  <p>把同一份信息转换为机器可执行的指令：格式、寻址、语言类型与语言功能。</p>
+                </div>
+                <div class="m06-form-stack">
+                  <label class="m06-field">
+                    <span>指令等级</span>
+                    <select data-input="command_level">
+                      <option value="红色" selected>红色 · 1 小时内核查</option>
+                      <option value="橙色">橙色 · 24 小时内核查</option>
+                      <option value="黄色">黄色 · 3 个工作日内核查</option>
+                    </select>
+                  </label>
+                  <label class="m06-field">
+                    <span>指令语言</span>
+                    <select data-input="language">
+                      <option value="Python" selected>Python</option>
+                      <option value="Java">Java</option>
+                      <option value="JavaScript">JavaScript</option>
+                      <option value="伪代码">伪代码</option>
+                    </select>
+                  </label>
+                </div>
+                <label class="m06-field">
+                  <span>指令功能目标</span>
+                  <textarea rows="4" data-input="command_goal">按企业标识与监测指标校验阈值，命中红色阈值时向企业负责人与属地监管部门推送短信、语音与公文，同一企业同一小时重复上报时幂等忽略，并给出核查时限。</textarea>
+                </label>
+                <button class="btn btn--primary m06-run" type="button" data-run="4">
+                  <span>生成指令</span>
+                </button>
+                <p class="m06-form-panel__hint">指令从形式上是编程语言类型，从内容上是语言功能；两者都要写清楚。</p>
+              </div>
+
+              <div class="m06-wb__nav">
+                <button class="btn btn--ghost" type="button" data-prev>上一步</button>
+                <button class="btn" type="button" data-next>下一步</button>
+              </div>
+            </div>
+
+            <div class="m06-wb__result" data-result aria-live="polite">
+              <div class="m06-result__empty">
+                <span class="m06-result__icon" aria-hidden="true">
+                  <svg viewBox="0 0 48 48"><path d="M10 10h20l8 8v20H10z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M30 10v8h8M16 24h16M16 30h12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                </span>
+                <strong>等待生成</strong>
+                <p>配置大模型后由模型生成；未配置时自动使用内置案例数据，方便先看完整效果。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           工程要点
+           ================================================================= -->
+      <section data-collapse class="m06-section" id="engineering" aria-labelledby="m06-eng-title">
+        <header class="m06-section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span>07 · ENGINEERING</p>
+          <h2 class="m06-section__title" id="m06-eng-title">把信息表达做成可复用的工程</h2>
+        </header>
+
+        <div class="m06-eng">
+          <article class="panel m06-eng__card reveal">
+            <span class="m06-eng__index">01</span>
+            <h3>体裁先定</h3>
+            <p>体裁决定结构与格式，内容决定赋值。顺序颠倒，模板会反复返工。</p>
+          </article>
+          <article class="panel m06-eng__card reveal">
+            <span class="m06-eng__index">02</span>
+            <h3>本体赋值</h3>
+            <p>模板中的每一处占位都要对应本体，否则信息无法自动生成，也无法校验。</p>
+          </article>
+          <article class="panel m06-eng__card reveal">
+            <span class="m06-eng__index">03</span>
+            <h3>人和机同源</h3>
+            <p>简报与指令共用同一份本体与实体，人的情报与机的动作才保持一致。</p>
+          </article>
+        </div>
+
+        <div class="panel m06-next reveal">
+          <div>
+            <p class="eyebrow">NEXT METHOD</p>
+            <h3>07 反馈化控制</h3>
+            <p>输出之后收集运行反馈，校正本体、模板与指令，让结构化表达在闭环中持续收敛。</p>
+          </div>
+          <a class="btn" href="/module/m07">继续 → 反馈化控制</a>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ===================================================================
+         侧栏
+         =================================================================== -->
+    <aside class="module-side">
+      <div class="panel side-card reveal">
+        <header class="side-card__head">
+          <h2>同组模块</h2>
+          <span class="pill pill--sm">{{ siblings|length }}</span>
+        </header>
+        <ul class="side-list">
+          {% for sibling in siblings %}
+          <li>
+            <a class="side-list__item {% if sibling.code == module.code %}is-current{% endif %}" href="{{ sibling.href }}">
+              <span class="side-list__text">
+                <strong>{{ sibling.title }}</strong>
+                <em>{{ sibling.en_title }}</em>
+              </span>
+              <span class="side-list__go" aria-hidden="true">→</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="panel side-card m06-side-status reveal" data-side-status>
+        <header class="side-card__head">
+          <h2>工作台状态</h2>
+          <span class="pill pill--sm" data-side-badge>待开始</span>
+        </header>
+        <div class="m06-side-model">
+          <span class="m06-modelbar__dot" data-llm-dot></span>
+          <div>
+            <strong data-llm-name>检测中…</strong>
+            <span data-llm-detail>支持 OpenAI 兼容接口</span>
+          </div>
+        </div>
+        <ol class="m06-side-steps">
+          <li data-side-step="1"><i></i><span>需求与资源</span><em data-side-value="1">未生成</em></li>
+          <li data-side-step="2"><i></i><span>模板设计</span><em data-side-value="2">未生成</em></li>
+          <li data-side-step="3"><i></i><span>内容与赋值</span><em data-side-value="3">未生成</em></li>
+          <li data-side-step="4"><i></i><span>指令设计</span><em data-side-value="4">未生成</em></li>
+        </ol>
+        <div class="m06-side-count">
+          <span>已绑定实体</span>
+          <strong data-side-records>0</strong>
+          <span>个</span>
+        </div>
+        <button class="btn btn--ghost m06-side-reset" type="button" data-reset>重置流程</button>
+      </div>
+
+      <div class="panel side-card m06-role-card reveal">
+        <p class="eyebrow">ROLE</p>
+        <h2>表达设计师</h2>
+        <p>
+          结构化表达的执行角色。以任务场景为边界，调用或设计模板与指令，把本体、实体与业务模型转化为人和机都能直接使用的确定性信息。
+        </p>
+        <ul>
+          <li>先看预置资源，再决定是否新设计</li>
+          <li>形式三步、内容两步</li>
+          <li>模板与指令共用一份本体</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <nav class="module-pager" aria-label="模块翻页">
+    <a class="module-pager__link" href="/module/m05">
+      <span class="module-pager__dir">上一方法</span>
+      <strong>数量化计算</strong>
+      <em>QUANTITATIVE COMPUTING</em>
+    </a>
+    <a class="module-pager__home" href="/">首页</a>
+    <a class="module-pager__link module-pager__link--next" href="/module/m07">
+      <span class="module-pager__dir">下一方法</span>
+      <strong>反馈化控制</strong>
+      <em>FEEDBACK CONTROL</em>
+    </a>
+  </nav>
+</main>
+
+<!-- =====================================================================
+     大模型配置弹窗
+     ===================================================================== -->
+<dialog class="m06-dialog" id="m06-config-dialog" aria-labelledby="m06-config-title">
+  <div class="m06-dialog__panel" data-config-form>
+    <header class="m06-dialog__head">
+      <div>
+        <p class="eyebrow">MODEL GATEWAY</p>
+        <h2 id="m06-config-title">配置大模型</h2>
+        <p>支持任意 OpenAI 兼容的 <code>/chat/completions</code> 接口；配置保存在本机 SQLite，不会上传。</p>
+      </div>
+      <button class="m06-dialog__close" type="button" data-close-config aria-label="关闭配置弹窗">×</button>
+    </header>
+
+    <div class="m06-presets" data-presets aria-label="服务商预设"></div>
+
+    <div class="m06-dialog__grid">
+      <label class="m06-field">
+        <span>服务商</span>
+        <select data-config-field="provider"></select>
+      </label>
+      <label class="m06-field">
+        <span>模型名称</span>
+        <input type="text" data-config-field="model" placeholder="deepseek-chat" autocomplete="off">
+      </label>
+    </div>
+    <label class="m06-field">
+      <span>Base URL</span>
+      <input type="text" data-config-field="base_url" placeholder="https://api.deepseek.com/v1" autocomplete="off" spellcheck="false">
+    </label>
+    <label class="m06-field">
+      <span>API Key</span>
+      <input type="password" data-config-field="api_key" placeholder="留空表示保留已保存的 Key" autocomplete="off">
+      <em class="m06-field__hint" data-key-hint>尚未保存 Key</em>
+    </label>
+
+    <div class="m06-dialog__grid">
+      <label class="m06-field">
+        <span>温度 Temperature <b data-temp-value>0.3</b></span>
+        <input type="range" min="0" max="1.5" step="0.1" value="0.3" data-config-field="temperature">
+      </label>
+      <label class="m06-field">
+        <span>最大输出 Tokens</span>
+        <input type="number" min="256" max="16000" step="256" value="3072" data-config-field="max_tokens">
+      </label>
+    </div>
+
+    <label class="m06-check">
+      <input type="checkbox" data-config-field="clear_key">
+      清除已保存的 API Key
+    </label>
+
+    <div class="m06-dialog__result" data-config-result aria-live="polite"></div>
+
+    <footer class="m06-dialog__foot">
+      <p>也支持环境变量 <code>SWM_LLM_BASE_URL</code> / <code>SWM_LLM_MODEL</code> / <code>SWM_LLM_API_KEY</code>。</p>
+      <div>
+        <button class="btn btn--ghost" type="button" data-test-config>测试连接</button>
+        <button class="btn btn--primary" type="button" data-save-config>保存配置</button>
+      </div>
+    </footer>
+  </div>
+</dialog>
+
+<div class="m06-toast" id="m06-toast" role="status" aria-live="polite"></div>
+<noscript>
+  <p class="m06-noscript">工作台需要启用 JavaScript；页面内容本身可以直接阅读。</p>
+</noscript>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/m06.js') }}?v=1" defer></script>
+{% endblock %}
