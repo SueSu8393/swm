@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+{% block title %}设计 · {{ site.name }}{% endblock %}
+{% block description %}产品设计工作台：以《应用智能体产品生产闭环之：产品设计指南》为遵循，从用户设定、宏观建模、微观建模、领域普适产品设计到当期交付产品设计，用五阶段、50 项工作底稿把业务现场沉淀为可生成、可评审、可追溯、可移交的产品定义。{% endblock %}
+{% block body_class %}page-module page-design{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/page.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/design.css') }}">
+{% endblock %}
+
+{% block main %}
+<main id="main" class="dw-page" data-design-app>
+  <nav class="crumbs" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span class="crumbs__sep">/</span>
+    <a href="/sitemap">{{ group.name }}</a>
+    <span class="crumbs__sep">/</span>
+    <span class="crumbs__current" aria-current="page">{{ module.title }}</span>
+  </nav>
+
+  <!-- =====================================================================
+       HERO · 产品设计工作台
+       ===================================================================== -->
+  <section class="panel panel--production dw-hero" aria-labelledby="dw-title">
+    <div class="dw-hero__copy">
+      <p class="eyebrow">
+        <span class="eyebrow__line"></span>PRODUCT PRODUCTION LOOP · 01
+        <span class="dw-hero__en">DESIGN WORKBENCH</span>
+      </p>
+      <h1 class="dw-hero__title" id="dw-title">产品设计<span>工作台</span></h1>
+      <p class="dw-hero__sub">从一条获客线索，到一份可评审、可移交的设计成果包</p>
+      <p class="dw-hero__desc">
+        以《应用智能体产品生产闭环之：产品设计指南》为工程遵循，把通用社会世界模型逐层收敛到最小领域，
+        在 {{ design_guide.phase_count }} 个阶段、{{ design_guide.item_count }} 项工作底稿中，
+        把角色岗位的监测／对策履职场景沉淀为可生成的智能体产品定义。
+      </p>
+      <ul class="dw-hero__tags" aria-label="设计工作台关键词">
+        <li class="tag tag--cyan">逐层收敛</li>
+        <li class="tag">I · P · O 结构化</li>
+        <li class="tag tag--teal">合体三化</li>
+        <li class="tag tag--violet">产品矩阵</li>
+        <li class="tag tag--gold">受控发布</li>
+      </ul>
+      <div class="dw-hero__actions">
+        <a class="btn btn--primary dw-btn" href="#workbench">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          进入设计工作台
+        </a>
+        <a class="btn btn--ghost dw-btn" href="#method">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.5h10v9H3zM5.5 6h5M5.5 8.5h5M5.5 11h3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          查看工程准绳
+        </a>
+      </div>
+      <div class="dw-hero__rules" aria-label="三条设计准绳">
+        <span><i></i>先收敛，再设计</span>
+        <span><i></i>无依据，不改 P</span>
+        <span><i></i>未闭环，不签出</span>
+      </div>
+    </div>
+
+    <aside class="dw-funnel" aria-label="五阶段收敛路径">
+      <div class="dw-funnel__head">
+        <span>CONVERGENCE CHAIN</span>
+        <strong>五阶段 · 逐层收敛</strong>
+      </div>
+      <div class="dw-funnel__stack">
+        {% for phase in design_guide.phases %}
+        <button type="button" class="dw-layer dw-layer--{{ phase.accent }} {% if loop.last %}is-last{% endif %}" style="--w: {{ 100 - loop.index0 * 5.5 }}%" data-jump-phase="{{ phase.id }}" title="进入「{{ phase.title }}」工作底稿">
+          <span class="dw-layer__num">0{{ phase.id }}</span>
+          <span class="dw-layer__body">
+            <strong>{{ phase.title }}</strong>
+            <em>{{ phase.en }}</em>
+          </span>
+          <span class="dw-layer__count">{{ phase.count }}<small>项</small></span>
+        </button>
+        {% endfor %}
+        <span class="dw-funnel__beam" aria-hidden="true"></span>
+      </div>
+      <p class="dw-funnel__foot"><i></i>通用社会世界模型是预置底座，直接调用，不另起自建</p>
+    </aside>
+  </section>
+
+  <!-- =====================================================================
+       WORKBENCH
+       ===================================================================== -->
+  <section class="panel panel--production dw-shell" id="workbench" aria-labelledby="dw-workbench-title">
+    <header class="dw-shell__head">
+      <div class="dw-shell__intro">
+        <p class="eyebrow"><span class="eyebrow__line"></span>DESIGN WORKBENCH · 指南 1216</p>
+        <h2 class="dw-shell__title" id="dw-workbench-title">一个项目，从线索推进到移交</h2>
+        <p class="dw-shell__desc">在左侧选阶段与工作项，逐项填写交付物；在矩阵中选定当期节点；在评审发布区让问题闭环、让版本受控。</p>
+      </div>
+      <div class="dw-shell__tools">
+        <label class="dw-projectpicker" for="dw-project-select">
+          <span class="dw-projectpicker__label">当前设计项目</span>
+          <span class="dw-projectpicker__control">
+            <i class="dw-projectpicker__dot" aria-hidden="true"></i>
+            <select id="dw-project-select" aria-label="切换设计项目"></select>
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2.5 4.2 3.5 3.6 3.5-3.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </label>
+        <button type="button" class="dw-ibtn" id="dw-new-project" aria-label="新建空白设计项目">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>新建项目</span>
+        </button>
+        <button type="button" class="dw-ibtn" id="dw-export-btn" aria-label="导出设计成果包">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2v7.4M5.2 7l2.8 2.8L10.8 7M2.8 10.3v2.8h10.4v-2.8" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>导出设计包</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="dw-kpis" id="dw-kpis" aria-label="项目设计指标"></div>
+
+    <div class="dw-tabs" role="tablist" aria-label="设计工作区视图">
+      <button type="button" class="dw-tab is-active" role="tab" id="dw-tab-overview" aria-controls="dw-panel-overview" aria-selected="true" data-view="overview">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5h4.2v4.2H2.5zM9.3 2.5h4.2v4.2H9.3zM2.5 9.3h4.2v4.2H2.5zM9.3 9.3h4.2v4.2H9.3z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+        设计总览
+      </button>
+      <button type="button" class="dw-tab" role="tab" id="dw-tab-workbench" aria-controls="dw-panel-workbench" aria-selected="false" tabindex="-1" data-view="workbench">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.2h7.2L12.8 4.8V13.8H3zM10 2.4v2.7h2.7M5.3 7.3h5.4M5.3 9.8h5.4M5.3 12.1h3.3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        阶段工作台
+        <span class="dw-tab__meta" id="dw-tab-meta-workbench"></span>
+      </button>
+      <button type="button" class="dw-tab" role="tab" id="dw-tab-matrix" aria-controls="dw-panel-matrix" aria-selected="false" tabindex="-1" data-view="matrix">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.4 3h3v10h-3zM6.5 3h3.1v10H6.5zM10.7 3h2.9v10h-2.9z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M2.4 6h11.2M2.4 10h11.2" fill="none" stroke="currentColor" stroke-width="1" opacity=".55"/></svg>
+        产品矩阵
+        <span class="dw-tab__meta" id="dw-tab-meta-matrix"></span>
+      </button>
+      <button type="button" class="dw-tab" role="tab" id="dw-tab-governance" aria-controls="dw-panel-governance" aria-selected="false" tabindex="-1" data-view="governance">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.9 13 3.8v4.1c0 3-2 5.1-5 6.2-3-1.1-5-3.2-5-6.2V3.8zM5.5 8l1.8 1.8 3.3-3.6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        评审发布
+        <span class="dw-tab__meta" id="dw-tab-meta-governance"></span>
+      </button>
+    </div>
+
+    <div class="dw-views">
+      <section class="dw-view" id="dw-panel-overview" role="tabpanel" aria-labelledby="dw-tab-overview" data-view-panel="overview">
+        <div class="dw-loading-skeleton" aria-hidden="true"><i></i><i></i><i></i></div>
+      </section>
+      <section class="dw-view" id="dw-panel-workbench" role="tabpanel" aria-labelledby="dw-tab-workbench" data-view-panel="workbench" hidden></section>
+      <section class="dw-view" id="dw-panel-matrix" role="tabpanel" aria-labelledby="dw-tab-matrix" data-view-panel="matrix" hidden></section>
+      <section class="dw-view" id="dw-panel-governance" role="tabpanel" aria-labelledby="dw-tab-governance" data-view-panel="governance" hidden></section>
+    </div>
+
+    <div class="dw-busy" id="dw-busy" aria-live="polite" hidden>
+      <span class="dw-spinner" aria-hidden="true"></span>
+      <span id="dw-busy-text">正在读取设计项目…</span>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       设计信条 · 来自指南的硬约束
+       ===================================================================== -->
+  <section class="dw-method" id="method" aria-labelledby="dw-method-title">
+    <header class="dw-method__head">
+      <div>
+        <p class="eyebrow"><span class="eyebrow__line"></span>ENGINEERING CREED · 设计准绳</p>
+        <h2 class="dw-method__title" id="dw-method-title">五步是路径，六条是底线</h2>
+      </div>
+      <p class="dw-method__desc">工作台把这些写在指南里的硬约束，做成字段校验、流程闸门与不可变版本——不是海报上的口号。</p>
+    </header>
+    <div class="dw-creed">
+      <article class="dw-creed__item">
+        <span class="dw-creed__num">01</span>
+        <h3>逐层收敛，不另起自建</h3>
+        <p>统一出发点只能是通用社会世界模型；最小行业一锁定即约束建库边界，不外溢到相邻行业，同概念跨层级保持同一定义。</p>
+        <em>CONVERGENCE</em>
+      </article>
+      <article class="dw-creed__item">
+        <span class="dw-creed__num">02</span>
+        <h3>先开源，后闭源；闭源须合法授权</h3>
+        <p>行业库先开源建库；组织、领域与模拟优化逐层引入闭源信息，最小必要、逐项留痕，模拟产品不是最终交付的正式产品。</p>
+        <em>EVIDENCE &amp; CONSENT</em>
+      </article>
+      <article class="dw-creed__item">
+        <span class="dw-creed__num">03</span>
+        <h3>还原真实履职，不擅改职责流程</h3>
+        <p>尊重现有业务实际，完整覆盖监测、决策支持、决策、执行、监督。综合部门只做信息保障与任务督查，不生成解决方案、不担业务内容责任。</p>
+        <em>REALITY FIRST</em>
+      </article>
+      <article class="dw-creed__item">
+        <span class="dw-creed__num">04</span>
+        <h3>标准本体词在后台，用户话术在前台</h3>
+        <p>模型推理、规则匹配与底层运算统一使用标准本体词；界面展示业务人员熟悉的叫法。一个本体词可对应多条话术，映射可维护，本体定义本身不被改写。</p>
+        <em>SEMANTIC ALIGNMENT</em>
+      </article>
+      <article class="dw-creed__item">
+        <span class="dw-creed__num">05</span>
+        <h3>能自动的充分自动，该由人判断的必须留人</h3>
+        <p>遵循“尽其所能、灵活服务”；需人判断、否决、担责的节点必须保留人机交互。三规则逐配置校验：a 选、b 列技术跟踪、c 与 d 不选，反馈时延写成可测毫秒。</p>
+        <em>HUMAN IN THE LOOP</em>
+      </article>
+      <article class="dw-creed__item">
+        <span class="dw-creed__num">06</span>
+        <h3>问题闭环才签出，版本只增不改</h3>
+        <p>内部评审覆盖设计、本体、业务三视角，问题全部闭环才能签出；用户业务线与 IT 线逐条采纳／不采纳并写明理由。确认后范围外不新增成本，变更走独立流程并形成增量版本。</p>
+        <em>CONTROLLED DELIVERY</em>
+      </article>
+    </div>
+  </section>
+
+  <noscript>
+    <p class="dw-noscript">设计工作台需要启用 JavaScript，以读取项目、保存工作底稿并运行评审发布流程。</p>
+  </noscript>
+</main>
+
+<!-- 新建项目 -->
+<dialog class="dw-dialog" id="dw-project-dialog" aria-labelledby="dw-project-dialog-title">
+  <form class="dw-dialog__form" id="dw-project-form" method="dialog" novalidate>
+    <header class="dw-dialog__head">
+      <div>
+        <p class="eyebrow">NEW DESIGN PROJECT</p>
+        <h2 id="dw-project-dialog-title">新建空白设计项目</h2>
+        <p>系统将初始化五阶段、{{ design_guide.item_count }} 项工作底稿。固定框架（十种决策场景、综合部门四类信息保障）会自动带入，其余由你逐项填写。</p>
+      </div>
+      <button type="button" class="dw-dialog__close" data-close-dialog aria-label="关闭新建项目窗口">×</button>
+    </header>
+    <div class="dw-dialog__body dw-formgrid">
+      <label class="dw-field"><span class="dw-field__label">项目名称 <i>*</i></span><input class="dw-input" name="name" required minlength="2" maxlength="120" placeholder="如：对公信贷贷后风险闭环设计" autocomplete="off"></label>
+      <label class="dw-field"><span class="dw-field__label">目标用户组织机构</span><input class="dw-input" name="org_name" maxlength="120" placeholder="如：某城市商业银行（演示）" autocomplete="off"></label>
+      <label class="dw-field"><span class="dw-field__label">最小行业</span><input class="dw-input" name="industry" maxlength="120" placeholder="如：J6620 货币银行服务" autocomplete="off"></label>
+      <label class="dw-field"><span class="dw-field__label">锁定领域</span><input class="dw-input" name="domain" maxlength="120" placeholder="如：对公信贷贷后风险管理" autocomplete="off"></label>
+      <label class="dw-field dw-field--wide"><span class="dw-field__label">任务 / 问题 / 目标</span><input class="dw-input" name="task" maxlength="500" placeholder="本次设计要完成的任务、解决的问题或实现的目标" autocomplete="off"></label>
+      <label class="dw-field"><span class="dw-field__label">设计负责人 / 团队</span><input class="dw-input" name="owner" maxlength="80" placeholder="默认：产品设计组" autocomplete="off"></label>
+      <label class="dw-field"><span class="dw-field__label">项目说明</span><textarea class="dw-input" name="description" rows="3" maxlength="1000" placeholder="范围、边界、备注；如为演示或虚构数据请明确标注"></textarea></label>
+      <p class="dw-formnote dw-field--wide">空白项目不会自动生成任何业务结论；所有底稿初始为“待开始”。</p>
+    </div>
+    <footer class="dw-dialog__foot">
+      <button type="button" class="btn btn--ghost dw-btn" data-close-dialog>取消</button>
+      <button type="submit" class="btn btn--primary dw-btn">创建并开始设计</button>
+    </footer>
+  </form>
+</dialog>
+
+<!-- 报告预览 -->
+<dialog class="dw-dialog dw-dialog--wide" id="dw-report-dialog" aria-labelledby="dw-report-dialog-title">
+  <div class="dw-dialog__form">
+    <header class="dw-dialog__head">
+      <div>
+        <p class="eyebrow">DESIGN REPORT · LIVE COMPOSITE</p>
+        <h2 id="dw-report-dialog-title">设计完整报告</h2>
+        <p id="dw-report-meta">由当前工作底稿实时汇总，逐项对应全部交付物。</p>
+      </div>
+      <button type="button" class="dw-dialog__close" data-close-dialog aria-label="关闭报告预览">×</button>
+    </header>
+    <div class="dw-dialog__body dw-reportbody">
+      <div class="dw-reportloading" id="dw-report-loading"><span class="dw-spinner" aria-hidden="true"></span>正在汇总设计报告…</div>
+      <pre class="dw-reportpre" id="dw-report-preview" tabindex="0" aria-label="设计完整报告 Markdown 内容"></pre>
+    </div>
+    <footer class="dw-dialog__foot">
+      <span class="dw-dialog__note">报告可随时刷新；发布后的正式成果包版本由“评审发布”中的不可变快照锁定。</span>
+      <button type="button" class="btn btn--ghost dw-btn" data-close-dialog>关闭</button>
+      <a class="btn btn--primary dw-btn" id="dw-report-download" href="#" download>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2v7.4M5.2 7l2.8 2.8L10.8 7M2.8 10.3v2.8h10.4v-2.8" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        下载设计成果包
+      </a>
+    </footer>
+  </div>
+</dialog>
+
+<!-- 发起设计变更 -->
+<dialog class="dw-dialog" id="dw-change-dialog" aria-labelledby="dw-change-dialog-title">
+  <form class="dw-dialog__form" id="dw-change-form" method="dialog" novalidate>
+    <header class="dw-dialog__head">
+      <div>
+        <p class="eyebrow">DESIGN CHANGE REQUEST</p>
+        <h2 id="dw-change-dialog-title">发起独立设计变更</h2>
+        <p>已确认或已发布的基线下，只有登记开放的设计变更才可以修改工作底稿；再次发布时形成增量版本，原版本快照保持不变。</p>
+      </div>
+      <button type="button" class="dw-dialog__close" data-close-dialog aria-label="关闭设计变更窗口">×</button>
+    </header>
+    <div class="dw-dialog__body dw-formgrid">
+      <label class="dw-field dw-field--wide"><span class="dw-field__label">变更标题 <i>*</i></span><input class="dw-input" name="title" required minlength="2" maxlength="120" placeholder="如：新增区域行业风险因子" autocomplete="off"></label>
+      <label class="dw-field dw-field--wide"><span class="dw-field__label">变更原因与依据 <i>*</i></span><textarea class="dw-input" name="reason" required rows="3" maxlength="2000" placeholder="说明需求来源、法规/制度/业务依据；口头临时需求不得直接作为变更依据"></textarea></label>
+      <label class="dw-field"><span class="dw-field__label">影响的工作项 / 交付物</span><input class="dw-input" name="affected" maxlength="500" placeholder="如：5.5 个性化适配、5.2.2、5.4.3" autocomplete="off"></label>
+      <label class="dw-field"><span class="dw-field__label">影响初判</span><textarea class="dw-input" name="impact" rows="3" maxlength="2000" placeholder="是否改动 P 处理逻辑、范围与成本、需重新评审的范围等"></textarea></label>
+    </div>
+    <footer class="dw-dialog__foot">
+      <span class="dw-dialog__note">变更登记后将留痕于项目，并关闭为开放状态，待下一次发布时归档。</span>
+      <button type="button" class="btn btn--ghost dw-btn" data-close-dialog>取消</button>
+      <button type="submit" class="btn btn--primary dw-btn">登记变更并解锁编辑</button>
+    </footer>
+  </form>
+</dialog>
+
+<div class="dw-toast" id="dw-toast" role="status" aria-live="polite"></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/design.js') }}" defer></script>
+{% endblock %}

@@ -176,6 +176,116 @@ CREATE TABLE IF NOT EXISTS dke_snapshots (
 );
 
 CREATE INDEX IF NOT EXISTS idx_dke_snapshots_project ON dke_snapshots (project_id, id DESC);
+
+-- ---------------------------------------------------------------------------
+-- 产品设计工作台（design）：五阶段工作底稿、评审台账、确认、发布与变更
+-- 与 DKE 初始化实验数据一样保存在 swm.db 中，独立表、独立生命周期。
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS design_projects (
+    id          TEXT PRIMARY KEY,
+    name        TEXT NOT NULL,
+    org_name    TEXT NOT NULL DEFAULT '',
+    industry    TEXT NOT NULL DEFAULT '',
+    domain      TEXT NOT NULL DEFAULT '',
+    task        TEXT NOT NULL DEFAULT '',
+    owner       TEXT NOT NULL DEFAULT '',
+    description TEXT NOT NULL DEFAULT '',
+    status      TEXT NOT NULL DEFAULT 'designing',
+    is_sample   INTEGER NOT NULL DEFAULT 0,
+    created_at  TEXT NOT NULL DEFAULT '',
+    updated_at  TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS design_deliverables (
+    project_id   TEXT NOT NULL REFERENCES design_projects(id) ON DELETE CASCADE,
+    item_code    TEXT NOT NULL,
+    content_json TEXT NOT NULL DEFAULT '{}',
+    status       TEXT NOT NULL DEFAULT 'pending',
+    saved_at     TEXT NOT NULL DEFAULT '',
+    completed_at TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY (project_id, item_code)
+);
+
+CREATE INDEX IF NOT EXISTS idx_design_deliverables_project ON design_deliverables (project_id, status);
+
+CREATE TABLE IF NOT EXISTS design_review_comments (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id  TEXT NOT NULL REFERENCES design_projects(id) ON DELETE CASCADE,
+    phase       TEXT NOT NULL,
+    perspective TEXT NOT NULL DEFAULT '',
+    reviewer    TEXT NOT NULL,
+    department  TEXT NOT NULL DEFAULT '',
+    comment     TEXT NOT NULL,
+    status      TEXT NOT NULL DEFAULT 'open',
+    resolution  TEXT NOT NULL DEFAULT '',
+    created_at  TEXT NOT NULL DEFAULT '',
+    updated_at  TEXT NOT NULL DEFAULT ''
+);
+
+CREATE INDEX IF NOT EXISTS idx_design_reviews_project ON design_review_comments (project_id, phase, status);
+
+CREATE TABLE IF NOT EXISTS design_review_sessions (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id  TEXT NOT NULL REFERENCES design_projects(id) ON DELETE CASCADE,
+    phase       TEXT NOT NULL,
+    reviewer    TEXT NOT NULL,
+    department  TEXT NOT NULL DEFAULT '',
+    conclusion  TEXT NOT NULL DEFAULT 'pass',
+    note        TEXT NOT NULL DEFAULT '',
+    created_at  TEXT NOT NULL DEFAULT ''
+);
+
+CREATE INDEX IF NOT EXISTS idx_design_sessions_project ON design_review_sessions (project_id, phase);
+
+CREATE TABLE IF NOT EXISTS design_confirmations (
+    project_id  TEXT PRIMARY KEY REFERENCES design_projects(id) ON DELETE CASCADE,
+    doc_no      TEXT NOT NULL,
+    scope       TEXT NOT NULL,
+    signer      TEXT NOT NULL,
+    signed_at   TEXT NOT NULL,
+    note        TEXT NOT NULL DEFAULT '',
+    created_at  TEXT NOT NULL DEFAULT '',
+    updated_at  TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS design_releases (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id    TEXT NOT NULL REFERENCES design_projects(id) ON DELETE CASCADE,
+    version       TEXT NOT NULL,
+    note          TEXT NOT NULL DEFAULT '',
+    meta_json     TEXT NOT NULL DEFAULT '{}',
+    snapshot_json TEXT NOT NULL,
+    digest        TEXT NOT NULL,
+    created_by    TEXT NOT NULL DEFAULT '',
+    created_at    TEXT NOT NULL DEFAULT '',
+    UNIQUE (project_id, version)
+);
+
+CREATE INDEX IF NOT EXISTS idx_design_releases_project ON design_releases (project_id, id DESC);
+
+CREATE TABLE IF NOT EXISTS design_changes (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id  TEXT NOT NULL REFERENCES design_projects(id) ON DELETE CASCADE,
+    title       TEXT NOT NULL,
+    reason      TEXT NOT NULL,
+    affected    TEXT NOT NULL DEFAULT '',
+    impact      TEXT NOT NULL DEFAULT '',
+    status      TEXT NOT NULL DEFAULT 'open',
+    created_at  TEXT NOT NULL DEFAULT '',
+    updated_at  TEXT NOT NULL DEFAULT ''
+);
+
+CREATE INDEX IF NOT EXISTS idx_design_changes_project ON design_changes (project_id, status);
+
+CREATE TABLE IF NOT EXISTS design_activities (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id  TEXT NOT NULL REFERENCES design_projects(id) ON DELETE CASCADE,
+    kind        TEXT NOT NULL,
+    text        TEXT NOT NULL,
+    created_at  TEXT NOT NULL DEFAULT ''
+);
+
+CREATE INDEX IF NOT EXISTS idx_design_activities_project ON design_activities (project_id, id DESC);
 """
 
 

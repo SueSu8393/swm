@@ -16,6 +16,7 @@ from . import db
 from .config import ONTOLOGY_DIR, STATIC_DIR, settings
 from .routers import (
     api,
+    design,
     dke,
     info_entity,
     info_ontology,
@@ -30,7 +31,7 @@ from .routers import (
     ontology,
     pages,
 )
-from .services import dke_readiness
+from .services import design_workbench, dke_readiness
 from .templating import templates
 
 logger = logging.getLogger("swm")
@@ -43,6 +44,8 @@ async def lifespan(app: FastAPI):
     logger.info("SQLite 初始化完成：%s（%s 个分组 / %s 个模块）", settings.db_path, result["groups"], result["modules"])
     if dke_readiness.seed_demo_project():
         logger.info("初始化就绪：已写入示例试点项目（不含任何伪造证据）")
+    if design_workbench.seed_demo():
+        logger.info("产品设计工作台：已写入演示样例与评审台账（全部为虚构示例）")
     yield
     logger.info("服务已停止")
 
@@ -74,6 +77,7 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 app.mount("/ontology", StaticFiles(directory=str(ONTOLOGY_DIR)), name="ontology")
 
 app.include_router(api.router)
+app.include_router(design.router)
 app.include_router(dke.router)
 app.include_router(m01.router)
 app.include_router(m02.router)

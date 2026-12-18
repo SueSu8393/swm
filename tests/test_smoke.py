@@ -41,7 +41,6 @@ class SmokeTest(unittest.TestCase):
             "基于社会世界模型 SWM",
             "产品生产闭环智能体",
             "产品商务闭环智能体",
-            "领域知识工程八种生产方法智能体",
             "金智维人工智能股份有限公司",
             "人力成本",
             "硬件成本",
@@ -49,6 +48,35 @@ class SmokeTest(unittest.TestCase):
             "预算使用",
         ]:
             self.assertIn(text, html)
+        # 八种生产方法不再是首页区块；首页中心位改为产品生产闭环主视觉。
+        self.assertNotIn("领域知识工程八种生产方法智能体", html)
+        self.assertNotIn("DKE · 8 METHODS", html)
+        self.assertNotIn("ring-net.js", html)
+        self.assertIn("prod-hero", html)
+        self.assertNotIn("production-net.js", html)
+        # 左侧栏整体移除：DKE、SWM、商务闭环平铺在顶部一行，生产闭环全宽占据页面。
+        self.assertNotIn("prod-rail", html)
+        self.assertNotIn("side-rail", html)
+        self.assertNotIn("side-stats", html)
+        self.assertNotIn("dash-grid", html)
+        self.assertNotIn("dash-main", html)
+        self.assertIn('class="home-flat"', html)
+        self.assertIn('class="home-top"', html)
+        self.assertIn("dke-tile", html)
+        self.assertIn("swm-tile", html)
+        self.assertGreater(html.index("prod-hero"), html.index('class="home-top"'))
+        self.assertGreater(html.index("prod-hero"), html.index("panel--commerce"))
+        self.assertLess(html.index("prod-hero"), html.index("dke-home"))
+        # 中心不再有文字 / 网络子内容，只保留与左上角 Logo 同源的魔方动画。
+        self.assertIn('id="prod-cube"', html)
+        self.assertIn("brand-cube.js", html)
+        for removed in ["FIVE-STAGE LOOP", "prod-core__label", "prod-core__line"]:
+            self.assertNotIn(removed, html)
+        # 平台概况三项指标进入底部 toolbar。
+        toolbar = html[html.index('class="home-toolbar"'):]
+        self.assertIn('class="home-toolbar__metrics"', toolbar)
+        for label in ["生产方法", "导航模块", "今日访问", 'data-stat="visits_today"']:
+            self.assertIn(label, toolbar)
 
     def test_all_module_pages(self) -> None:
         for module in content.MODULES:
@@ -911,6 +939,8 @@ class SmokeTest(unittest.TestCase):
             "/static/css/kw.css",
             "/static/js/home.js",
             "/static/js/kw.js",
+            "/static/js/brand-cube.js",
+            "/static/js/commerce-net.js",
             "/static/img/kw/hero.mp4",
         ]:
             with self.subTest(path=path):

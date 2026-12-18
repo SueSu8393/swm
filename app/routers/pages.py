@@ -13,7 +13,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from jinja2 import TemplateNotFound
 
 from .. import content, db
-from ..services import dke_readiness, ontology_artifacts, vocabulary
+from ..services import design_workbench, dke_readiness, ontology_artifacts, vocabulary
 from ..templating import templates
 
 router = APIRouter()
@@ -122,6 +122,9 @@ def module_page(request: Request, code: str) -> HTMLResponse:
 
     if module["code"] == "swm-ontology":
         context["ontology_mount"] = ontology_artifacts.page_context()
+
+    if module["code"] == "design":
+        context["design_guide"] = design_workbench.guide_summary()
 
     custom_template = f"modules/{module['code']}.html"
     try:
