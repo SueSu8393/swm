@@ -32,6 +32,7 @@ from .routers import (
     ontology,
     ontology_agent,
     pages,
+    settings as settings_router,
     skills as skills_router,
 )
 from .services import design_studio, design_workbench, dke_readiness, skills
@@ -84,6 +85,7 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 app.mount("/ontology", StaticFiles(directory=str(ONTOLOGY_DIR)), name="ontology")
 
 app.include_router(api.router)
+app.include_router(settings_router.router)
 app.include_router(skills_router.router)
 app.include_router(agent_router.router)
 app.include_router(design.router)

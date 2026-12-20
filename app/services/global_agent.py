@@ -160,6 +160,13 @@ def module_context(path: str = "/", project_id: str | None = None) -> dict[str, 
         key, title, subtitle, description = "home", "首页", "平台总览", "金智维应用智能体原生平台首页，汇集产品生产闭环、商务闭环、初始化就绪与方法模块。"
     elif clean_path.startswith("/dke"):
         key, title, subtitle, description = "dke", "初始化就绪", "领域知识工程初始化条件", "以项目、客体账、主体账、就绪门禁与基线快照管理领域知识工程初始化。"
+    elif clean_path.startswith("/settings"):
+        key, title, subtitle, description = (
+            "settings",
+            "模型设置",
+            "统一的大模型接入",
+            "配置 OpenAI 兼容的大模型 API 地址、模型与 API Key，并测试连通性；保存后方法工作台与智能体共享。",
+        )
     elif clean_path.startswith("/sitemap"):
         key, title, subtitle, description = "sitemap", "站点地图", "全部模块导航", "按分组浏览平台全部功能模块。"
     else:
@@ -201,6 +208,18 @@ def module_context(path: str = "/", project_id: str | None = None) -> dict[str, 
         facts = {"path": clean_path}
         welcome = "你正在「初始化就绪」模块。这里以项目、客体账、主体账、就绪门禁与基线快照管理 DKE 初始化条件，可以问我该模块的入口、流程与边界。"
         presets = ["初始化就绪模块能做什么？", "客体账和主体账分别是什么？", "什么情况下可以冻结基线快照？"]
+    elif key == "settings":
+        safe = public_config()
+        facts = {
+            "configured": safe["configured"],
+            "model": safe["model"],
+            "has_key": safe["has_key"],
+        }
+        welcome = (
+            "你正在「模型设置」。这里统一配置 OpenAI 兼容的大模型服务：选择服务商，填写 API 地址、模型与 API Key，"
+            "可以先测试连接再保存。保存后方法工作台直接生效，未单独配置的智能体也会继承。"
+        )
+        presets = ["如何配置大模型 API 和 API Key？", "如何测试当前模型是否可用？", "API Key 保存在哪里，安全吗？"]
     elif key == "home":
         facts = {"modules": len(db.list_modules()), "groups": len(db.list_groups())}
         welcome = "欢迎来到 SWM 原生平台。我可以按你当前进入的模块提供导览；每个模块的对话分别记忆，切换模块后本面板会自动收起，回来时恢复。"

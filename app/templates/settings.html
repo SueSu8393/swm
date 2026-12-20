@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+{% block title %}模型设置 · {{ site.name }}{% endblock %}
+{% block description %}SWM 模型设置：统一配置 OpenAI 兼容的大模型 API 地址、模型与 API Key，供方法工作台与智能体共享。{% endblock %}
+{% block body_class %}page-module page-settings{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/settings.css') }}">
+{% endblock %}
+
+{% block main %}
+<main id="main" class="st-page" data-settings-app>
+  <div class="st-shell">
+    <header class="st-head">
+      <div class="st-head__copy">
+        <nav class="st-crumbs" aria-label="面包屑">
+          <a href="/">首页</a><span>/</span><span>平台与导航</span><span>/</span><span aria-current="page">模型设置</span>
+        </nav>
+        <p class="st-kicker"><span class="st-kicker__spark" aria-hidden="true"></span>SYSTEM SETTINGS <i>/</i> LLM GATEWAY</p>
+        <h1>模型设置</h1>
+        <p class="st-lead">统一配置 OpenAI 兼容的大模型服务。选择服务商并填写 API 地址、模型与 API Key，让方法工作台与智能体共享同一套模型能力。</p>
+      </div>
+      <div class="st-head__aside">
+        <span class="st-head__eyebrow">LOCAL-FIRST · UNIFIED ACCESS</span>
+        <span class="st-head-chip" id="st-head-chip" data-state="loading">
+          <i aria-hidden="true"></i><span id="st-head-chip-text">正在读取配置</span>
+        </span>
+      </div>
+    </header>
+
+    <div class="st-loading" id="st-loading" role="status">
+      <span class="st-loading__orbit" aria-hidden="true"><i></i></span>
+      <div>
+        <strong>正在读取模型配置</strong>
+        <span>正在从本机 SQLite 加载当前生效的模型接入信息…</span>
+      </div>
+    </div>
+
+    <div class="st-failure" id="st-error" role="alert" hidden>
+      <span class="st-failure__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 8v5m0 3.2v.1M10.3 3.8 2.6 17.1A1.8 1.8 0 0 0 4.2 19.8h15.6a1.8 1.8 0 0 0 1.6-2.7L13.7 3.8a2 2 0 0 0-3.4 0Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <div class="st-failure__copy">
+        <strong>暂时无法读取模型设置</strong>
+        <p id="st-error-text">请确认服务正在运行，然后重试。</p>
+      </div>
+      <button type="button" class="st-btn st-btn--outline" id="st-retry">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 8a5.2 5.2 0 1 1-1.5-3.7M13.4 2.5v2.8h-2.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        重新加载
+      </button>
+    </div>
+
+    <div class="st-workspace" id="st-workspace" hidden>
+      <div class="st-layout">
+        <section class="st-panel st-config" aria-labelledby="st-config-title">
+          <header class="st-panel__head">
+            <span class="st-panel__index" aria-hidden="true">01</span>
+            <div class="st-panel__titles">
+              <p class="st-eyebrow">PROVIDER &amp; CREDENTIALS</p>
+              <h2 id="st-config-title">接入配置</h2>
+            </div>
+            <span class="st-sync" id="st-sync" data-state="saved">
+              <i aria-hidden="true"></i><span id="st-sync-text">已同步</span>
+            </span>
+          </header>
+
+          <form id="st-form" novalidate autocomplete="off">
+            <fieldset class="st-providers">
+              <legend class="st-legend">
+                <span class="st-legend__title">服务商 <em>PROVIDER</em></span>
+                <span class="st-legend__hint">选择预设后自动填入兼容的 API 地址与推荐模型</span>
+              </legend>
+              <div class="st-provider-grid" id="st-providers">
+                {% for preset in llm_presets %}
+                <label class="st-provider" title="{{ preset.label }} · {{ preset.tag }}">
+                  <input class="st-provider__input" type="radio" name="provider" value="{{ preset.id }}" {% if preset.id == 'deepseek' %}checked{% endif %}>
+                  <span class="st-provider__box">
+                    <span class="st-provider__mark st-provider__mark--{{ preset.id }}" aria-hidden="true">{{ preset.mark }}</span>
+                    <span class="st-provider__name">{{ preset.short_label }}</span>
+                    <span class="st-provider__tick" aria-hidden="true">
+                      <svg viewBox="0 0 12 12"><path d="m2.5 6.2 2.2 2.2 4.8-4.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                  </span>
+                </label>
+                {% endfor %}
+              </div>
+              <p class="st-provider-note" id="st-provider-note">DeepSeek · 深度求索 · 兼容 OpenAI Chat Completions 协议</p>
+            </fieldset>
+
+            <div class="st-form-grid">
+              <div class="st-field st-field--url">
+                <div class="st-field__top">
+                  <label for="st-base-url">API Base URL <b>必填</b></label>
+                  <span class="st-field__code">ENDPOINT</span>
+                </div>
+                <div class="st-control">
+                  <span class="st-control__icon" aria-hidden="true">
+                    <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.9 10h14.2M10 2.8c2.1 2 3.2 4.4 3.2 7.2s-1.1 5.2-3.2 7.2c-2.1-2-3.2-4.4-3.2-7.2S7.9 4.8 10 2.8Z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+                  </span>
+                  <input type="text" id="st-base-url" name="base_url" inputmode="url" placeholder="https://api.deepseek.com/v1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="st-base-url-hint st-base-url-error">
+                </div>
+                <p class="st-hint" id="st-base-url-hint">实际请求：<code id="st-endpoint-preview">等待填写 API 地址</code></p>
+                <p class="st-field__error" id="st-base-url-error" role="alert" hidden></p>
+              </div>
+
+              <div class="st-field st-field--model">
+                <div class="st-field__top">
+                  <label for="st-model">模型 ID <b>必填</b></label>
+                  <span class="st-field__code">MODEL</span>
+                </div>
+                <div class="st-control">
+                  <span class="st-control__icon" aria-hidden="true">
+                    <svg viewBox="0 0 20 20"><path d="m10 2.6 6.4 3.7v7.4L10 17.4l-6.4-3.7V6.3L10 2.6Z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="m3.8 6.4 6.2 3.7 6.2-3.7M10 10.1v7.1" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg>
+                  </span>
+                  <input type="text" id="st-model" name="model" placeholder="deepseek-chat" list="st-model-options" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="st-model-hint st-model-error">
+                </div>
+                <datalist id="st-model-options"></datalist>
+                <p class="st-hint" id="st-model-hint">从推荐模型中选择，或直接输入服务商支持的模型 ID</p>
+                <p class="st-field__error" id="st-model-error" role="alert" hidden></p>
+              </div>
+
+              <div class="st-field st-field--key st-field--wide">
+                <div class="st-field__top">
+                  <label for="st-api-key">API Key <span class="st-private"><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="3" y="6" width="8" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4.8 6V4.4a2.2 2.2 0 0 1 4.4 0V6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>只写不读</span></label>
+                  <span class="st-key-state" id="st-key-state" data-state="empty"><i aria-hidden="true"></i><span id="st-key-state-text">尚未设置</span></span>
+                </div>
+                <div class="st-control st-control--key">
+                  <span class="st-control__icon" aria-hidden="true">
+                    <svg viewBox="0 0 20 20"><rect x="4" y="8.7" width="12" height="8.4" rx="2.1" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.8 8.7V6.5a3.2 3.2 0 0 1 6.4 0v2.2M10 12.1v1.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                  </span>
+                  <input type="password" id="st-api-key" name="api_key" placeholder="输入 API Key" autocomplete="new-password" autocapitalize="off" spellcheck="false" aria-describedby="st-key-hint st-api-key-error">
+                  <button type="button" class="st-iconbtn" id="st-key-toggle" aria-label="显示 API Key" aria-pressed="false" title="显示 / 隐藏 API Key">
+                    <svg class="st-eye-open" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.3 10s2.8-5 7.7-5 7.7 5 7.7 5-2.8 5-7.7 5-7.7-5-7.7-5Z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><circle cx="10" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.35"/></svg>
+                    <svg class="st-eye-off" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M8.2 5.2c.6-.1 1.2-.2 1.8-.2 4.9 0 7.7 5 7.7 5a13 13 0 0 1-2.4 3M11.9 14.8c-.6.1-1.2.2-1.9.2-4.9 0-7.7-5-7.7-5a13.4 13.4 0 0 1 2.5-3.1M8.3 8.3a2.4 2.4 0 0 0 3.4 3.4" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </div>
+                <div class="st-key-meta">
+                  <p class="st-hint" id="st-key-hint">正在读取密钥状态…</p>
+                  <button type="button" class="st-textbtn" id="st-clear-key" hidden>清除已保存的 Key</button>
+                </div>
+                <p class="st-field__error" id="st-api-key-error" role="alert" hidden></p>
+              </div>
+            </div>
+
+            <details class="st-advanced" id="st-advanced">
+              <summary>
+                <span class="st-advanced__icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20"><path d="M3.5 6h6.2M13.4 6h3.1M3.5 10h1.7M9.2 10h7.3M3.5 14h6.2M13.4 14h3.1" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="11.5" cy="6" r="1.8" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="7.3" cy="10" r="1.8" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="11.5" cy="14" r="1.8" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+                </span>
+                <span class="st-advanced__label"><strong>生成参数</strong><small>温度与最大输出长度（可选）</small></span>
+                <span class="st-advanced__now" id="st-advanced-now">温度 0.3 · 最多 3072 tokens</span>
+                <svg class="st-advanced__chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </summary>
+              <div class="st-advanced__body">
+                <div class="st-range">
+                  <div class="st-range__top">
+                    <label for="st-temperature">温度 <em>Temperature</em></label>
+                    <output id="st-temperature-value" for="st-temperature">0.3</output>
+                  </div>
+                  <input type="range" id="st-temperature" name="temperature" min="0" max="2" step="0.1" value="0.3" aria-describedby="st-temperature-hint">
+                  <div class="st-range__scale" aria-hidden="true"><span>0.0 稳定</span><span>1.0 均衡</span><span>2.0 发散</span></div>
+                  <p class="st-hint" id="st-temperature-hint">数值越低回答越稳健，越高越发散；默认 0.3。</p>
+                </div>
+                <div class="st-field st-field--tokens">
+                  <div class="st-field__top">
+                    <label for="st-max-tokens">最大输出 Token 数 <em>MAX TOKENS</em></label>
+                    <span class="st-field__code">OPTIONAL</span>
+                  </div>
+                  <div class="st-control">
+                    <span class="st-control__icon st-control__icon--text" aria-hidden="true">#</span>
+                    <input type="number" id="st-max-tokens" name="max_tokens" min="16" max="32000" step="16" value="3072" inputmode="numeric" aria-describedby="st-max-tokens-hint st-max-tokens-error">
+                  </div>
+                  <p class="st-hint" id="st-max-tokens-hint">单次响应允许生成的最大 tokens，默认 3072。</p>
+                  <p class="st-field__error" id="st-max-tokens-error" role="alert" hidden></p>
+                </div>
+              </div>
+            </details>
+
+            <div class="st-form-alert" id="st-form-alert" role="alert" hidden>
+              <svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.8" fill="none" stroke="currentColor" stroke-width="1.35"/><path d="M9 5.5v4.2M9 12.3v.1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <span id="st-form-alert-text"></span>
+            </div>
+
+            <footer class="st-actions">
+              <div class="st-actions__meta">
+                <span class="st-dirty" id="st-dirty" hidden><i aria-hidden="true"></i>有未保存的更改</span>
+                <span class="st-shortcut" id="st-shortcut"><kbd>Ctrl</kbd><span>+</span><kbd>S</kbd><em>保存</em></span>
+              </div>
+              <div class="st-actions__buttons">
+                <button type="button" class="st-btn st-btn--quiet" id="st-reset" disabled title="还原为最近一次已保存的配置">还原</button>
+                <button type="button" class="st-btn st-btn--outline" id="st-test">
+                  <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1.8 9h3l2-4.6 3.6 9L12.3 9h3.9" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span class="st-btn__label">测试连接</span>
+                </button>
+                <button type="submit" class="st-btn st-btn--primary" id="st-save">
+                  <svg viewBox="0 0 18 18" aria-hidden="true"><path d="m3.6 9.3 3.4 3.4 7.4-7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span class="st-btn__label">保存配置</span>
+                </button>
+              </div>
+            </footer>
+
+            <div class="st-result" id="st-test-result" role="status" aria-live="polite" hidden>
+              <span class="st-result__icon" aria-hidden="true">
+                <svg class="st-result__ok" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="m6.3 10.2 2.4 2.4 5-5.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <svg class="st-result__err" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 5.8v5M10 13.4v.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </span>
+              <div class="st-result__copy">
+                <strong id="st-test-title"></strong>
+                <p id="st-test-detail"></p>
+              </div>
+              <span class="st-result__latency" id="st-test-latency" hidden></span>
+            </div>
+          </form>
+        </section>
+
+        <aside class="st-side" aria-label="配置概览、生效范围与安全说明">
+          <section class="st-panel st-overview" id="st-overview" aria-labelledby="st-overview-title" data-state="loading">
+            <header class="st-overview__head">
+              <div>
+                <p class="st-eyebrow">CURRENT CONFIG</p>
+                <h2 id="st-overview-title">当前生效配置</h2>
+              </div>
+              <span class="st-badge" id="st-overview-badge" data-state="wait"><i aria-hidden="true"></i><span id="st-overview-badge-text">读取中</span></span>
+            </header>
+            <div class="st-overview__hero">
+              <div class="st-orb" aria-hidden="true">
+                <span class="st-orb__ring"></span>
+                <span class="st-orb__ring st-orb__ring--2"></span>
+                <span class="st-orb__core">
+                  <svg viewBox="0 0 24 24"><path d="M12 2.4c.6 5.2 3.1 7.7 8.3 8.3-5.2.6-7.7 3.1-8.3 8.3-.6-5.2-3.1-7.7-8.3-8.3 5.2-.6 7.7-3.1 8.3-8.3ZM19 16.2c.26 2.15 1.28 3.17 3.43 3.43-2.15.26-3.17 1.28-3.43 3.43-.26-2.15-1.28-3.17-3.43-3.43 2.15-.26 3.17-1.28 3.43-3.43Z" fill="currentColor"/></svg>
+                </span>
+              </div>
+              <div class="st-overview__hero-copy">
+                <strong id="st-overview-state">正在读取…</strong>
+                <p id="st-overview-sub">读取已保存的模型配置</p>
+              </div>
+            </div>
+            <dl class="st-facts">
+              <div>
+                <dt>服务商</dt>
+                <dd id="st-fact-provider">—</dd>
+              </div>
+              <div>
+                <dt>API 地址</dt>
+                <dd class="st-facts__mono" id="st-fact-url" title="">—</dd>
+              </div>
+              <div>
+                <dt>模型</dt>
+                <dd class="st-facts__mono" id="st-fact-model">—</dd>
+              </div>
+              <div>
+                <dt>API Key</dt>
+                <dd><span class="st-key-mask" id="st-fact-key">—</span></dd>
+              </div>
+              <div>
+                <dt>配置来源</dt>
+                <dd id="st-fact-source">—</dd>
+              </div>
+            </dl>
+            <p class="st-overview__note">这里展示最近一次保存并正在使用的配置。</p>
+          </section>
+
+          <section class="st-panel st-scope" aria-labelledby="st-scope-title">
+            <header class="st-sidehead">
+              <span class="st-sidehead__icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20"><circle cx="10" cy="4.2" r="2.1" fill="none" stroke="currentColor" stroke-width="1.35"/><circle cx="4.2" cy="15" r="2.1" fill="none" stroke="currentColor" stroke-width="1.35"/><circle cx="15.8" cy="15" r="2.1" fill="none" stroke="currentColor" stroke-width="1.35"/><path d="M8.8 6 5.3 13.2M11.2 6l3.5 7.2M6.4 15h7.2" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
+              </span>
+              <div>
+                <p class="st-eyebrow">APPLIES TO</p>
+                <h2 id="st-scope-title">生效范围</h2>
+              </div>
+            </header>
+            <ul class="st-scope__list">
+              <li class="st-scope__item" data-app="methods" data-status="direct">
+                <span class="st-scope__node" aria-hidden="true"></span>
+                <div><strong>八种生产方法工作台</strong><small>m01 – m08 · 模型生成环节</small></div>
+                <span class="st-scope__status">直接生效</span>
+              </li>
+              <li class="st-scope__item" data-app="global_agent" data-status="inherits">
+                <span class="st-scope__node" aria-hidden="true"></span>
+                <div><strong>SWM 全局智能体</strong><small>全站悬浮入口 · 分模块对话</small></div>
+                <span class="st-scope__status">跟随平台配置</span>
+              </li>
+              <li class="st-scope__item" data-app="ontology_agent" data-status="inherits">
+                <span class="st-scope__node" aria-hidden="true"></span>
+                <div><strong>本体智能体</strong><small>本体工作台 · 草案生成</small></div>
+                <span class="st-scope__status">跟随平台配置</span>
+              </li>
+            </ul>
+            <p class="st-scope__note" id="st-scope-note">保存后立即写入本机 SQLite；方法工作台下一次生成即使用新配置，智能体默认跟随平台配置。</p>
+          </section>
+
+          <section class="st-panel st-safety" aria-labelledby="st-safety-title">
+            <header class="st-sidehead">
+              <span class="st-sidehead__icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20"><path d="M10 2.3 16 4.7v4.6c0 3.7-2.4 6.4-6 8-3.6-1.6-6-4.3-6-8V4.7l6-2.4Z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="m7.2 9.9 1.9 1.9 3.7-3.9" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <div>
+                <p class="st-eyebrow">SECURITY</p>
+                <h2 id="st-safety-title">密钥安全</h2>
+              </div>
+            </header>
+            <ul class="st-safety__list">
+              <li><span class="st-safety__bullet" aria-hidden="true"></span><p><strong>只写不读</strong>　保存后的 API Key 仅显示掩码，接口不会回传明文。</p></li>
+              <li><span class="st-safety__bullet" aria-hidden="true"></span><p><strong>本机持久化</strong>　仅保存在本机 SQLite，不写入浏览器存储。</p></li>
+              <li><span class="st-safety__bullet" aria-hidden="true"></span><p><strong>随时替换或清除</strong>　留空保存不会覆盖已有 Key。</p></li>
+            </ul>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <noscript><p class="st-noscript">模型设置需要启用 JavaScript 才能读取并保存配置。</p></noscript>
+  </div>
+</main>
+<div class="st-toast" id="st-toast" role="status" aria-live="polite"></div>
+<script type="application/json" id="st-preset-data">{{ llm_presets | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/settings.js') }}" defer></script>
+{% endblock %}

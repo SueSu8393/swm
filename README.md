@@ -7,6 +7,8 @@
 
 > **2026-12-20 更新**：`/module/design` 已重构为 Skill 驱动的简洁六阶段设计工作区（领域 → 用户设定 → 宏观建模 → 微观建模 → 领域普适产品设计 → 当前交付产品设计），可逐阶段编辑并导出 Markdown 文档与 OWL/Turtle；新增 `/module/skills` 技能管理与全站悬浮的 SWM 全局智能体（按模块显示、分模块记忆）。详见 [产品设计工作区](docs/产品设计工作台.md) 与 [智能体开发说明](docs/智能体开发说明.md)。
 
+> **模型设置**：顶部导航新增「模型设置」（`/settings`，别名 `/settings/llm`），提供统一的 OpenAI 兼容 API 接入页：7 个服务商预设、API Base URL / 模型 / API Key、生成参数、前测后存与掩码回显；配置写入共享 SQLite 设置，m01–m08 方法工作台与默认智能体直接复用。详见 [模型设置](docs/模型设置.md)。
+
 > 顶栏品牌：**魔方幻影**；副标题：金智维应用智能体原生平台。品牌名可通过 `SWM_BRAND_NAME` 覆盖。
 
 ![首页](docs/assets/home.png)
@@ -101,6 +103,7 @@ python scripts/import_info_entity.py --source "D:\path\to\词表词典.xlsx"
 | **产品设计工作区（Skill 驱动，重构）** | `/module/design`：删除 Hero、漏斗、工程准绳等冗长知识介绍，以「应用智能体产品设计」Skill 串起领域、用户设定、宏观建模、微观建模、领域普适产品设计、当前交付产品设计六阶段。可从 3 个领域示例或空白领域新建，逐阶段修改文本和表格、自动保存、查看字段与交付物；右侧可让智能体起草建议（先预览再应用）、在线预览并下载 Markdown 设计文档与 `.ttl` OWL 2 领域模型。旧 `/api/design/*` 50 项底稿与评审发布接口保留兼容但页面不再加载。详见 [产品设计工作区](docs/产品设计工作台.md) |
 | **技能管理（新增）** | `/module/skills`（`/skills` 重定向）：内置 Skill「应用智能体产品设计」源包位于 `skills/product-design/`（`SKILL.md` + `skill.json`），六个阶段、38 个字段契约。管理页可搜索、查看阶段指令与字段、编辑基本信息与 stages JSON、新建自定义 Skill、启停、复制、导出 JSON、删除未使用副本；内置 Skill 受保护但可编辑或复制。 |
 | **SWM 全局智能体（新增）** | 全站 base 布局右下角悬浮入口（`partials/global_agent.html`、`global-agent.css/js`），所有模块自动出现，可拖动与收起。`/api/agent/meta` 按进入模块返回不同欢迎语/预设问题/实时事实（设计项目进度、Skill 数、本体库等）；`/api/agent/chat/stream` 用 SSE，复用 DeepSeek Harness 与平台模型配置；未配置时是明确标注的本地导览。按匿名访客×模块在 SQLite 独立记忆，切换模块自动收起且不串线，返回恢复历史。本体工作台顶部独立的智能体按钮已移除，由本入口统一承接；原 `/api/ontology/agent/*` 写入接口保留兼容。开发接入方式见 [智能体开发说明](docs/智能体开发说明.md) |
+| **模型设置（新增）** | `/settings`：顶部导航直达的模型接入控制台。支持 DeepSeek、通义千问 DashScope、Moonshot、智谱 GLM、OpenAI、Ollama 本地与自定义 OpenAI 兼容端点；可选择服务商预设并配置 API Base URL、模型 ID、API Key、温度与最大输出 tokens。支持未保存草稿测试连接、显式清除或替换 Key、未保存离开提醒、配置概览与生效范围。Key 只写不读、仅显示掩码，切换服务商或 API 地址后旧 Key 不会自动沿用。保存即写入平台共享设置，m01–m08 下一次生成直接使用；智能体未单独配置时自动继承，已有专用配置会在页面提示。详见 [模型设置](docs/模型设置.md) |
 | JSON API | 模块、分组、统计、健康检查与 m01 / m02 / m03 / m04 / m05 / m06 / m07 / m08 分步生成，附 Swagger 文档 |
 | 响应式 | 桌面、平板、手机多断点适配，移动端提供方法列表与横向流程 |
 | 可访问性 | 键盘焦点、跳转链接、`prefers-reduced-motion`、打印样式 |
@@ -193,6 +196,7 @@ python scripts/import_info_entity.py --source "D:\path\to\词表词典.xlsx"
 | `/module/{code}` | 模块页（默认占位页，可被同名模板覆盖） |
 | `/dke` | 初始化就绪 · 项目工作台（可用 `?project=<id>` 选择项目） |
 | `/dke/library` | 预置构件中心 · 十八库资产地图（可用 `?project=<id>` 查看项目覆盖） |
+| `/settings`、`/settings/llm` | 模型设置 · 统一的大模型 API 接入配置页（顶部导航「模型设置」） |
 | `/sitemap` | 站点地图与开发入口 |
 | `/architecture` | 307 跳转至平台架构模块 |
 | `/swm` | 307 跳转至 SWM 本体模块 |
@@ -202,6 +206,9 @@ python scripts/import_info_entity.py --source "D:\path\to\词表词典.xlsx"
 | `/api/modules?group=methods` | 模块列表，可按分组过滤 |
 | `/api/modules/{code}` | 单个模块详情 |
 | `/api/stats` | 平台统计与访问量 |
+| `GET /api/settings/llm` | 读取平台共享的大模型配置：服务商、Base URL、模型、生成参数、掩码 Key、来源与生效范围；不返回明文 Key |
+| `PUT /api/settings/llm` | 保存共享配置；`api_key` 留空保留原值，`clear_key: true` 清除已保存的 Key，校验不通过返回 400 / 422 |
+| `POST /api/settings/llm/test` | 测试连通性；不带请求体测试已保存配置，带表单字段则只测试草稿、不写入 SQLite；未配置返回 400，上游失败返回 502 |
 | `/api/m01/config` | 读取 / 保存 m01 大模型配置（Key 掩码） |
 | `/api/m01/stage` | m01 四环节生成（支持强制内置样例） |
 | `/api/m02/config` | 读取 / 保存 m02 大模型配置（与 m01 共用，Key 掩码） |
@@ -286,6 +293,7 @@ swm/
 │  │  ├─ ontology.py       # 本体工作台 API（CRUD / 导入导出 / 分析）
 │  │  ├─ ontology_agent.py # 本体智能体 API（配置 / 样例 / 插入当前本体库）
 │  │  ├─ skills.py         # Skill 管理、Skill 驱动的设计项目、文档与 TTL 导出
+│  │  ├─ settings.py       # 模型设置 API（共享配置读取 / 保存 / 草稿连通性测试）
 │  │  └─ agent.py          # SWM 全局智能体：meta / history / chat(SSE) / config
 │  ├─ services/
 │  │  ├─ llm.py            # OpenAI 兼容大模型客户端与配置

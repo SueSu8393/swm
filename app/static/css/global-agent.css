@@ -338,6 +338,20 @@
   line-height: 1.45;
 }
 
+.ga-settings__link {
+  color: #67e8f9;
+  text-decoration: underline;
+  text-decoration-color: rgba(103, 232, 249, 0.3);
+  text-underline-offset: 2px;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.ga-settings__link:hover,
+.ga-settings__link:focus-visible {
+  color: #cffafe;
+  text-decoration-color: currentColor;
+}
+
 .ga-config-state {
   flex: none;
   padding: 3px 7px;

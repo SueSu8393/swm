@@ -13,7 +13,13 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from jinja2 import TemplateNotFound
 
 from .. import content, db
-from ..services import design_workbench, dke_readiness, ontology_artifacts, vocabulary
+from ..services import (
+    design_workbench,
+    dke_readiness,
+    llm,
+    ontology_artifacts,
+    vocabulary,
+)
 from ..templating import templates
 
 router = APIRouter()
@@ -152,6 +158,24 @@ def sitemap(request: Request) -> HTMLResponse:
             "active": "/sitemap",
             "groups": groups,
             "grouped": grouped,
+            "stats": db.get_stats(),
+        },
+    )
+
+
+@router.get("/settings", response_class=HTMLResponse)
+@router.get("/settings/llm", response_class=HTMLResponse, include_in_schema=False)
+def settings_page(request: Request) -> HTMLResponse:
+    """大模型接入设置页；配置内容由 /api/settings/llm 异步读取。"""
+
+    return templates.TemplateResponse(
+        request,
+        "settings.html",
+        {
+            "request": request,
+            "page": "settings",
+            "active": "/settings",
+            "llm_presets": llm.public_presets(),
             "stats": db.get_stats(),
         },
     )

@@ -22,6 +22,9 @@
       <a class="site-nav__link {% if path.startswith('/skills') or path.startswith('/module/skills') %}is-active{% endif %}" href="/module/skills">
         <span>技能管理</span><em>SKILLS</em>
       </a>
+      <a class="site-nav__link {% if path.startswith('/settings') %}is-active{% endif %}" href="/settings" {% if path.startswith('/settings') %}aria-current="page"{% endif %}>
+        <span>模型设置</span><em>SETTINGS</em>
+      </a>
     </nav>
   </div>
 </header>
