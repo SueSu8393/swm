@@ -1,0 +1,195 @@
+{
+  "schema": 1,
+  "slug": "product-design",
+  "name": "应用智能体产品设计",
+  "description": "把《领域知识工程设计指南（1216）》收敛为一条可执行、可编辑、可导出的六阶段设计流程：选领域，做设定，从宏观到微观建模，再形成领域普适产品与当前交付产品。",
+  "version": "1.0.0",
+  "source": "《应用智能体产品生产闭环之：产品设计指南》（1216）",
+  "tags": ["领域知识工程", "产品设计", "应用智能体", "本体建模"],
+  "stages": [
+    {
+      "key": "domain",
+      "title": "领域",
+      "english": "DOMAIN",
+      "summary": "先选一个领域，确定这次设计服务的业务边界。",
+      "objective": "选定一个领域，明确最小行业、目标组织、同领域用户群、领域边界与要达成的结果，作为后续全部设计的共同起点。",
+      "instructions": [
+        "从同领域用户群的共性履职出发，而不是从某一家客户的定制需求出发。",
+        "领域边界先写清楚“覆盖什么、不覆盖什么”，后续建模只在边界内展开。",
+        "如果从内置领域模板开始，模板内容只是可修改的示例草案，必须结合真实业务材料校正。"
+      ],
+      "deliverables": ["领域选择与边界说明", "领域设计目标"],
+      "sections": [
+        {"key": "domain_name", "label": "领域名称", "type": "text", "required": true, "placeholder": "例如：对公信贷贷后风险管理", "help": "用业务人员能理解的一句话命名。"},
+        {"key": "industry", "label": "最小行业", "type": "text", "required": false, "placeholder": "例如：J6620 货币银行服务", "help": "以国标行业小类为边界，不外溢到相邻行业。"},
+        {"key": "target_org", "label": "典型目标组织", "type": "text", "required": false, "placeholder": "例如：城市商业银行", "help": "领域普适产品服务的典型组织机构。"},
+        {"key": "user_group", "label": "同领域用户群", "type": "text", "required": false, "placeholder": "例如：全国城商行、农商行及同类对公信贷机构", "help": "说明用户群范围、层级与区域分布口径。"},
+        {"key": "boundary", "label": "领域边界", "type": "textarea", "required": true, "placeholder": "覆盖哪些业务、部门与角色？不覆盖哪些相邻领域？有哪些前提与排除项？", "help": "边界越清楚，后续宏观与微观建模越不容易发散。"},
+        {"key": "goal", "label": "领域目标", "type": "textarea", "required": true, "placeholder": "这个领域最需要解决的问题是什么？希望为角色岗位带来什么可验证的结果？", "help": "描述业务结果，不写成软件功能清单。"}
+      ]
+    },
+    {
+      "key": "user_setting",
+      "title": "用户设定",
+      "english": "USER SETTING",
+      "summary": "把领域落到目标用户群、组织角色岗位与真实履职场景。",
+      "objective": "识别目标用户群及其组织机构中的领导、综合部门、职能与业务部门三类角色岗位，还原其真实履职场景、痛点、期望与约束。",
+      "instructions": [
+        "用户既指组织机构，也指其中的角色岗位人员；不要把用户写成抽象的市场标签。",
+        "角色清单只做现状归集：有三定文件优先参考，没有则按业务实际运行梳理。",
+        "痛点要写成具体履职时刻的困难，并保留可验证的来源或假设标注。"
+      ],
+      "deliverables": ["目标用户群画像", "组织机构—角色—岗位—人员清单", "典型履职场景与需求"],
+      "sections": [
+        {"key": "target_users", "label": "目标用户群", "type": "textarea", "required": true, "placeholder": "服务哪些组织机构、哪些角色岗位？同领域用户群的共性是什么？", "help": "说明用户群边界、规模口径与典型画像。"},
+        {"key": "roles", "label": "角色岗位清单", "type": "rows", "required": true, "min_rows": 1, "columns": [
+          {"key": "role_type", "label": "角色类型", "placeholder": "领导 / 综合部门 / 职能与业务部门"},
+          {"key": "post", "label": "岗位", "placeholder": "例如：对公客户经理"},
+          {"key": "department", "label": "部门", "placeholder": "例如：公司金融部"},
+          {"key": "duty", "label": "履职职责", "placeholder": "该岗位在领域内的核心职责"}
+        ], "help": "至少一行；按真实组织现状录入。"},
+        {"key": "scenarios", "label": "典型履职场景", "type": "textarea", "required": false, "placeholder": "在什么时间、什么触发条件下，哪个岗位要完成什么任务？", "help": "用“触发—动作—产出”描述场景。"},
+        {"key": "pain_points", "label": "痛点与诉求", "type": "textarea", "required": true, "placeholder": "当前履职中最费时、最容易遗漏、最依赖个人经验或跨部门协同不畅的环节。", "help": "区分事实、用户原话与设计者推断。"},
+        {"key": "expected_value", "label": "期望价值", "type": "textarea", "required": false, "placeholder": "用户希望得到什么结果？例如：更早发现风险、减少重复填报、提高处置闭环率。", "help": "尽量写成可度量的业务结果。"},
+        {"key": "constraints", "label": "约束与假设", "type": "textarea", "required": false, "placeholder": "合规授权、数据可得性、现有系统、人工判断边界等约束。", "help": "明确哪些是已知约束，哪些仍待验证。"}
+      ]
+    },
+    {
+      "key": "macro_modeling",
+      "title": "宏观建模",
+      "english": "MACRO MODELING",
+      "summary": "把行业、组织与领域收敛成一套概念、关系与规则。",
+      "objective": "复用通用社会世界模型，从最小行业收敛到目标组织与业务领域，形成领域概念体系、对象关系、业务规则和领域边界。",
+      "instructions": [
+        "统一从通用社会世界模型出发，不另起一套顶层框架；概念在行业、组织、领域之间保持同一定义。",
+        "核心概念写成可建模的名词；核心关系写成“主体—关系—客体”；业务规则写成可检查的约束。",
+        "先开源建库，闭源信息按合法授权逐项补充；不要把未经核实的假设写成规则。",
+        "本阶段的概念、关系、规则会直接进入导出的 OWL/TTL 领域模型。"
+      ],
+      "deliverables": ["领域概念与关系模型", "业务规则清单", "领域边界与数字化底座说明", "领域建模 OWL/TTL"],
+      "sections": [
+        {"key": "industry_model", "label": "行业与组织模型要点", "type": "textarea", "required": true, "placeholder": "该行业及典型组织的运行模式、关键层级与区域、主要业务领域。", "help": "从最小行业到目标组织，不混入单一客户的定制细节。"},
+        {"key": "organization_model", "label": "组织与角色协同模型", "type": "textarea", "required": false, "placeholder": "领导、综合部门、职能与业务部门如何分工、协同、交接与监督？", "help": "说明跨部门、跨层级的业务运行结构。"},
+        {"key": "domain_boundary", "label": "领域边界确认", "type": "textarea", "required": true, "placeholder": "领域锁定在哪个任务/问题/目标？涉及哪些部门、层级和区域？边界外是什么？", "help": "本阶段只界定范围，不新增实例素材。"},
+        {"key": "concepts", "label": "核心概念（类）", "type": "rows", "required": true, "min_rows": 2, "columns": [
+          {"key": "name", "label": "概念名称", "placeholder": "例如：信贷客户"},
+          {"key": "definition", "label": "定义", "placeholder": "该概念在领域中的准确含义"},
+          {"key": "parent", "label": "上位概念（可选）", "placeholder": "填写本表已有概念名称"}
+        ], "help": "至少两个概念；将导出为 OWL Class 及其 rdfs:subClassOf 关系。"},
+        {"key": "relations", "label": "核心关系", "type": "rows", "required": false, "columns": [
+          {"key": "subject", "label": "主体", "placeholder": "概念名称"},
+          {"key": "predicate", "label": "关系", "placeholder": "例如：存在风险信号"},
+          {"key": "object", "label": "客体", "placeholder": "概念名称或数据类型"},
+          {"key": "description", "label": "说明", "placeholder": "关系的业务含义与方向"}
+        ], "help": "每条关系将导出为一个 OWL ObjectProperty，并声明定义域与值域。"},
+        {"key": "rules", "label": "业务规则与约束", "type": "rows", "required": false, "columns": [
+          {"key": "name", "label": "规则名称", "placeholder": "例如：风险信号分级规则"},
+          {"key": "statement", "label": "规则内容", "placeholder": "当满足什么条件时，应得出什么结论或触发什么动作"},
+          {"key": "basis", "label": "依据", "placeholder": "制度、法规、专家经验或待验证假设"}
+        ], "help": "规则将导出为 dke:BusinessRule 个体，便于后续生成阶段引用。"},
+        {"key": "digital_foundation", "label": "数字化底座与数据来源", "type": "textarea", "required": false, "placeholder": "现有业务系统、数据资产、行业开源资料与闭源资料及授权情况。", "help": "只做宏观梳理，具体字段与知识在微观建模和交付设计中深化。"}
+      ]
+    },
+    {
+      "key": "micro_modeling",
+      "title": "微观建模",
+      "english": "MICRO MODELING",
+      "summary": "用真实典型事件拆解问题、目标、根因与方案。",
+      "objective": "在宏观模型内，以问题导向或目标导向的典型事件为样本，拆解现象、根源、症结、目标状态、关键条件、解决方案与优先级。",
+      "instructions": [
+        "问题导向与目标导向是两条并行的建模路径，可同时使用；至少完成其中一类。",
+        "每个事件按频次 × 影响范围 × 影响程度判断优先级，并把排序依据写在“优先级与依据”中。",
+        "事件、根因和方案要来自真实案例或业务访谈；暂时没有证据的内容明确标为假设。"
+      ],
+      "deliverables": ["问题/目标导向典型事件库", "优先问题与目标清单", "后续产品设计的证据依据"],
+      "any_required": ["problem_events", "goal_events"],
+      "sections": [
+        {"key": "problem_events", "label": "问题导向典型事件", "type": "rows", "required": false, "columns": [
+          {"key": "event", "label": "典型事件", "placeholder": "例如：贷后风险信号发现滞后"},
+          {"key": "phenomenon", "label": "现象", "placeholder": "可观察到的表现"},
+          {"key": "root_cause", "label": "根源", "placeholder": "产生现象的深层原因"},
+          {"key": "crux", "label": "症结", "placeholder": "最关键的堵点"},
+          {"key": "solution", "label": "处置方案", "placeholder": "对应的解决思路或动作"},
+          {"key": "frequency", "label": "频次（1-5）", "placeholder": "5"},
+          {"key": "impact", "label": "影响（1-5）", "placeholder": "5"}
+        ], "help": "问题导向：已发生的历史事件，拆解“现象—根源—症结—方案”。"},
+        {"key": "goal_events", "label": "目标导向典型事件", "type": "rows", "required": false, "columns": [
+          {"key": "goal", "label": "目标", "placeholder": "例如：风险信号提前发现"},
+          {"key": "target_state", "label": "目标状态", "placeholder": "期望达到的可观察状态"},
+          {"key": "condition", "label": "目标条件", "placeholder": "达到状态所需条件"},
+          {"key": "key_path", "label": "关键实现路径", "placeholder": "从现状到目标的关键路径"},
+          {"key": "metric", "label": "衡量指标", "placeholder": "例如：平均提前发现天数"},
+          {"key": "weight", "label": "权重（1-5）", "placeholder": "5"}
+        ], "help": "目标导向：历史案例不足但目标明确时，拆解“目标—状态—条件—关键路径”。"},
+        {"key": "priorities", "label": "优先级与依据", "type": "textarea", "required": false, "placeholder": "按频次 × 影响范围 × 影响程度排序，列出优先问题/目标及理由。", "help": "说清排序结果，而不只列事件。"},
+        {"key": "key_findings", "label": "关键发现", "type": "textarea", "required": false, "placeholder": "这些事件揭示了哪些共性问题、关键角色或高价值切入场景？", "help": "为领域普适产品设计提炼方向。"},
+        {"key": "data_gaps", "label": "证据缺口与待验证假设", "type": "textarea", "required": false, "placeholder": "哪些判断来自访谈或推断，仍需用业务数据或闭源材料验证？", "help": "保持可追溯，避免把假设当事实。"}
+      ]
+    },
+    {
+      "key": "universal_product_design",
+      "title": "领域普适产品设计",
+      "english": "DOMAIN PRODUCT",
+      "summary": "设计面向同领域用户群共性的产品矩阵与能力节点。",
+      "objective": "还原领域工作程序与流程环节，设计任务驱动智能体和闭环行动智能体构成的产品矩阵，明确产品定位、能力节点、角色协同与边界。",
+      "instructions": [
+        "任务驱动智能体服务组织领导，围绕重大任务分解、重大问题驱动、重大目标考核形成功能节点。",
+        "闭环行动智能体覆盖领导、综合部门、职能与业务部门，行为分为监测、决策支持、决策、执行、监督。",
+        "综合部门只做决策信息保障与任务督查，不生成业务解决方案、不承担业务内容责任。",
+        "能力节点编号要稳定（如 TD-01、CA-01），交付阶段将用编号标定本期范围。"
+      ],
+      "deliverables": ["领域普适产品定位", "工作程序与流程环节 IPO 摘要", "任务驱动/闭环行动产品矩阵", "候选能力节点清单"],
+      "sections": [
+        {"key": "value_positioning", "label": "产品定位与价值主张", "type": "textarea", "required": true, "placeholder": "面向谁的什么共性履职？产品是什么形态？创造什么可度量的价值？", "help": "强调领域普适产品，而非单客户定制项目。"},
+        {"key": "work_programs", "label": "工作程序与流程环节 IPO", "type": "textarea", "required": true, "placeholder": "按流程区间/环节列出关键履职步骤，以及每个环节的输入 I、处理 P、输出 O。", "help": "尊重现有业务实际，完整覆盖监测、决策支持、决策、执行、监督。"},
+        {"key": "capabilities", "label": "产品矩阵候选能力节点", "type": "rows", "required": true, "min_rows": 2, "columns": [
+          {"key": "node", "label": "节点编号", "placeholder": "TD-01 / CA-01"},
+          {"key": "name", "label": "节点名称", "placeholder": "例如：风险信号监测"},
+          {"key": "type", "label": "产品类型", "placeholder": "任务驱动 / 闭环行动"},
+          {"key": "role", "label": "主要角色", "placeholder": "例如：对公客户经理"},
+          {"key": "behavior", "label": "行为环节", "placeholder": "监测 / 决策支持 / 决策 / 执行 / 监督"},
+          {"key": "io", "label": "输入输出", "placeholder": "输入… → 输出…"},
+          {"key": "carrier", "label": "实现载体", "placeholder": "应用智能体 / 大模型 / RPA / 存量复用"}
+        ], "help": "至少两个节点；将导出为 dke:ProductCapability 个体，编号供交付阶段标定。"},
+        {"key": "task_matrix", "label": "任务驱动产品矩阵说明", "type": "textarea", "required": false, "placeholder": "按重大问题驱动、重大任务分解、重大目标考核梳理功能节点与领导场景的关系。", "help": "说明矩阵如何向下牵引闭环行动节点。"},
+        {"key": "closed_loop", "label": "闭环行动与角色协同", "type": "textarea", "required": false, "placeholder": "各角色在监测—决策支持—决策—执行—监督链路中如何分工、协同和留痕？", "help": "突出领导作为纵横联动枢纽，以及综合部门的信息保障边界。"},
+        {"key": "product_boundaries", "label": "产品边界与复用策略", "type": "textarea", "required": false, "placeholder": "哪些能力复用既有数字化体系，哪些增量建设？领域普适产品的适用前提与排除项是什么？", "help": "对应内容产品/过程控制产品、存量复用/增量新建的选择。"}
+      ]
+    },
+    {
+      "key": "delivery_product_design",
+      "title": "当前交付产品设计",
+      "english": "DELIVERY PRODUCT",
+      "summary": "标定本期交付节点，完成三化配置、个性化适配与交付清单。",
+      "objective": "从领域普适产品矩阵中选定当前交付节点，明确数据与知识、适度自动化、适用交互化、适当一体化、个性化差异和验证发布安排，形成可生成、可验收的交付设计。",
+      "instructions": [
+        "交付节点用能力编号标定，优先形成覆盖任务牵引与关键行为链路的节点组合，避免孤立功能点。",
+        "个性化适配优先只改输入与输出，尽量复用普适处理逻辑；只有地方法规等特殊场景才修改处理规则并逐条登记。",
+        "需要人判断、否决、担责的环节必须保留人机交互，反馈时延写成可测量的毫秒数。",
+        "三化配置逐节点检查权限与技术可行性：权力允许且技术可实现才选，其余列技术跟踪或明确不选。",
+        "本文档和 OWL/TTL 均为当前数据的实时导出；如阶段未完成，导出会标注为草稿。"
+      ],
+      "deliverables": ["本期交付范围与节点标定", "知识信息与事实信息清单", "合体三化配置", "个性化适配表", "验证评审发布计划", "设计文档（Markdown）与 OWL/TTL 模型"],
+      "sections": [
+        {"key": "scope", "label": "本期交付范围与目标", "type": "textarea", "required": true, "placeholder": "本期交付哪些能力？服务哪些角色岗位？明确不在本期范围内的内容。", "help": "从领域普适产品到唯一用户可落地的最小交付单元。"},
+        {"key": "selected_nodes", "label": "交付节点标定", "type": "rows", "required": true, "min_rows": 1, "columns": [
+          {"key": "node_ref", "label": "能力编号", "placeholder": "对应上阶段的节点编号，如 CA-01"},
+          {"key": "name", "label": "交付节点名称", "placeholder": "例如：贷后风险信号预警"},
+          {"key": "reason", "label": "选择理由", "placeholder": "业务价值、发生频率、数据可得性、落地可行性"},
+          {"key": "boundary", "label": "交付边界", "placeholder": "本期做到什么程度，不做什么"}
+        ], "help": "至少一行；将导出为 dke:DeliveryNode 个体，并与同编号的能力节点关联。"},
+        {"key": "knowledge_info", "label": "对象、事实信息与知识信息", "type": "textarea", "required": true, "placeholder": "关键履职对象及属性关系；区分事实信息/知识信息、既有信息/应有信息及缺口；标明显性/隐性、描述性/程序性知识。", "help": "信息缺口会直接影响智能体的可信度与数据准备计划。"},
+        {"key": "automation", "label": "适度自动化（范围—程度）", "type": "textarea", "required": true, "placeholder": "逐节点说明哪些步骤自动、哪些由人参与；人的判断、否决与担责边界。", "help": "能自动的充分自动，该由人判断的必须留人。"},
+        {"key": "interaction", "label": "适用交互化（界面—反馈）", "type": "textarea", "required": true, "placeholder": "逐节点说明人机/机机/人人交互、角色看到的界面与反馈方式、可测量的反馈时延（毫秒）。", "help": "反馈时延必须可测，例如 ≤ 800ms。"},
+        {"key": "integration", "label": "适当一体化（数据—接口）", "type": "textarea", "required": true, "placeholder": "逐节点说明对接系统、数据/报文、频率、责任方、权限边界与接口缺失时的替代方案。", "help": "只在制度允许的范围内互联互通互操作。"},
+        {"key": "adaptations", "label": "个性化适配登记", "type": "rows", "required": false, "columns": [
+          {"key": "item", "label": "适配事项", "placeholder": "层级/区域事实、地方规则或角色差异"},
+          {"key": "type", "label": "适配类型", "placeholder": "输入 I / 输出 O / 处理 P / 权限"},
+          {"key": "change", "label": "具体改动", "placeholder": "修改了什么"},
+          {"key": "reason", "label": "依据", "placeholder": "为什么必须改；如改 P 须特别说明"}
+        ], "help": "每一处个性化差异逐条登记；优先改 I/O，改 P 仅限特殊制度场景。"},
+        {"key": "validation_release", "label": "验证、评审与发布计划", "type": "textarea", "required": true, "placeholder": "如何用原型/模拟验证？谁参与评审与确认？交付物、版本、上线条件和后续变更规则。", "help": "包含可验收标准与移交安排。"}
+      ]
+    }
+  ]
+}

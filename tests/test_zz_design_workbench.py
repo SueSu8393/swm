@@ -56,8 +56,29 @@ class DesignWorkbenchTest(unittest.TestCase):
     def test_01_page_assets_catalog_and_demo_seed(self) -> None:
         page = self.client.get("/module/design")
         self.assertEqual(page.status_code, 200)
-        for text in ["产品设计工作台", "五阶段", "50", "六条是底线", "dw-project-dialog", "评审发布", "设计完整报告", "内部评审"]:
+        # 页面已由“知识海报 + 50 项重工作台”改为 Skill 驱动的简洁六阶段工作区；
+        # 原有 /api/design 工作台接口仍保留，下面的回归继续覆盖它们。
+        for text in [
+            "产品设计",
+            "应用智能体产品设计 Skill",
+            "领域",
+            "用户设定",
+            "宏观建模",
+            "微观建模",
+            "领域普适产品设计",
+            "当前交付产品设计",
+            "导出文档",
+            "导出 TTL",
+            "ds-stage-form",
+            "ds-new-dialog",
+            "data-global-agent",
+        ]:
             self.assertIn(text, page.text)
+        for removed in ["五步是路径，六条是底线", "CONVERGENCE CHAIN", "dw-project-dialog", "查看工程准绳", "评审发布"]:
+            self.assertNotIn(removed, page.text)
+        self.assertEqual(self.client.get("/static/css/design-studio.css").status_code, 200)
+        self.assertEqual(self.client.get("/static/js/design-studio.js").status_code, 200)
+        # 旧版资产保留但不再由 /module/design 加载，确保原工作台接口的回归不因文件移除而失败。
         self.assertEqual(self.client.get("/static/css/design.css").status_code, 200)
         self.assertEqual(self.client.get("/static/js/design.js").status_code, 200)
 

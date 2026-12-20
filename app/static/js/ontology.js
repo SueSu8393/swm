@@ -1,17 +1,16 @@
 /* ==========================================================================
-   ontology.js — SWM 本体工作台
-   实体浏览 / Protégé 式编辑 / 公理推导 / OWL 导入导出 / 力导向语义网络
+   ontology.js — SWM 本体工作台（本体库菜单 / 侧栏实体浏览器 / 可搜索本体网络图 /
+   Protégé 式节点、关系、数据属性与公理编辑 / OWL 导入导出）
    ========================================================================== */
 (() => {
   'use strict';
 
   const API = '/api/ontology';
-  const SVG_NS = 'http://www.w3.org/2000/svg';
 
   const TYPES = {
     classes: { label: '概念类', en: 'CLASS', editor: '概念类编辑器' },
-    object_properties: { label: '关系', en: 'OBJECT PROPERTY', editor: '关系编辑器' },
-    data_properties: { label: '函数', en: 'DATA PROPERTY', editor: '函数编辑器' },
+    object_properties: { label: '对象属性', en: 'OBJECT PROPERTY', editor: '对象属性编辑器' },
+    data_properties: { label: '数据属性', en: 'DATA PROPERTY', editor: '数据属性编辑器' },
     individuals: { label: '个体', en: 'INDIVIDUAL', editor: '个体编辑器' },
   };
 
@@ -57,17 +56,34 @@
   ];
 
   const AXIOM_TYPES = [
-    ['SubClassOf', 'SubClassOf 子类'],
-    ['EquivalentClasses', 'EquivalentClasses 等价'],
-    ['DisjointClasses', 'DisjointClasses 不相交'],
-    ['Domain', 'Domain 定义域'],
-    ['Range', 'Range 值域'],
-    ['SubPropertyOf', 'SubPropertyOf 子属性'],
-    ['InverseOf', 'InverseOf 逆属性'],
-    ['SameIndividual', 'SameIndividual 同一'],
-    ['DifferentIndividuals', 'DifferentIndividuals 相异'],
-    ['Custom', 'Custom 自定义谓词'],
+    ['SubClassOf', 'SubClassOf · 子类公理'],
+    ['EquivalentClasses', 'EquivalentClasses · 等价类'],
+    ['DisjointClasses', 'DisjointClasses · 不相交类'],
+    ['Domain', 'Domain · 定义域'],
+    ['Range', 'Range · 值域'],
+    ['SubPropertyOf', 'SubPropertyOf · 子属性'],
+    ['InverseOf', 'InverseOf · 逆属性'],
+    ['SameIndividual', 'SameIndividual · 同个体'],
+    ['DifferentIndividuals', 'DifferentIndividuals · 异个体'],
+    ['Custom', 'Custom · 自定义三元组'],
   ];
+
+  const DERIVED_AXIOM_LABELS = {
+    SubClassOf: '子类',
+    EquivalentClasses: '等价类',
+    DisjointClasses: '不相交',
+    Restriction: '限制',
+    Domain: '定义域',
+    Range: '值域',
+    SubPropertyOf: '父属性',
+    InverseOf: '逆属性',
+    Characteristic: '属性特征',
+    ClassAssertion: '类型断言',
+    Assertion: '属性断言',
+  };
+
+  const GRAPH_SEARCH_LIMIT = 12;
+  const DERIVED_AXIOM_PAGE = 60;
 
   const state = {
     list: [],
@@ -78,29 +94,29 @@
     warnings: [],
     updatedAt: '',
     builtin: false,
+    sideTab: 'libraries',
+    inspectorTab: 'entity',
+    showAllAxioms: false,
     activeType: 'classes',
     selection: null,
     search: '',
     collapsed: new Set(),
-    inspectorTab: 'axioms',
-    axiomFilter: '',
+    forcedVisible: new Set(),
     dirty: false,
     saving: false,
     graphIndividuals: true,
     graphAllLabels: false,
-    draftAxiom: false,
-    editingAxiomId: '',
+    graphSearch: { query: '', matches: [], index: 0, open: false },
     loadToken: 0,
     graphNeedsFit: true,
     modalResolve: null,
-    confirmResolve: null,
   };
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
   /* ------------------------------------------------------------------------
-     工具
+     基础工具
      ------------------------------------------------------------------------ */
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ({
@@ -110,10 +126,6 @@
 
   function uid(prefix = 'id') {
     return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-  }
-
-  function clone(value) {
-    return JSON.parse(JSON.stringify(value));
   }
 
   function debounce(fn, wait) {
@@ -188,7 +200,7 @@
   }
 
   function selectedEntity() {
-    if (!state.current || !state.selection || state.selection.type === 'axiom') return null;
+    if (!state.current || !state.selection) return null;
     return currentEntities(state.selection.type).find((item) => item.id === state.selection.id) || null;
   }
 
@@ -210,23 +222,36 @@
     return `${esc(String(text).slice(0, index))}<mark>${esc(String(text).slice(index, index + query.length))}</mark>${esc(String(text).slice(index + query.length))}`;
   }
 
+  const EMPTY_EDITOR = `<div class="onto-empty">
+    <span class="onto-empty__icon" aria-hidden="true">
+      <svg viewBox="0 0 48 48"><path d="M9 12h12v10H9zM27 26h12v10H27zM15 22v8h12M21 12v10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+    <h3>选择一个本体节点</h3>
+    <p>点击网络图中的节点，或从左侧「实体浏览器」选择实体；网络图会同步定位并聚焦。关系、数据属性与公理可在上方「构建」栏新建，保存后写回当前本体库。</p>
+    <span class="onto-empty__hint">快捷键 <kbd>Ctrl</kbd> + <kbd>S</kbd> 保存</span>
+  </div>`;
+
   /* ------------------------------------------------------------------------
-     数据加载
+     数据加载与本体库菜单
      ------------------------------------------------------------------------ */
   async function init() {
     bindEvents();
+    syncFullscreenButton();
     try {
       const data = await api(`${API}/list`);
       state.list = data.items || [];
-      renderOntologySelect();
+      renderLibraryList();
       if (state.list.length) {
         await loadOntology(state.list[0].id);
       } else {
-        showTreeMessage('还没有本体。请新建或导入 OWL 文件。');
+        state.currentId = null;
+        state.current = null;
+        renderAll();
+        showTreeMessage('还没有本体库。请点击左侧「新建本体库」或导入 OWL 文件。');
       }
     } catch (error) {
       setLoading(false);
-      showTreeMessage(`本体列表加载失败：${error.message}`);
+      showTreeMessage(`本体库列表加载失败：${error.message}`);
       toast(error.message, 'error', 6000);
     }
   }
@@ -236,7 +261,7 @@
     setLoading(true);
     try {
       const data = await api(`${API}/${encodeURIComponent(id)}`);
-      if (token !== state.loadToken) return;
+      if (token !== state.loadToken) return false;
       state.currentId = id;
       state.current = data.ontology;
       state.stats = data.stats || {};
@@ -244,47 +269,132 @@
       state.warnings = data.warnings || [];
       state.updatedAt = data.updated_at || '';
       state.builtin = !!data.builtin;
+      state.sideTab = 'libraries';
+      state.inspectorTab = 'entity';
+      state.showAllAxioms = false;
       state.activeType = 'classes';
-      state.selection = currentEntities('classes').length
-        ? { type: 'classes', id: currentEntities('classes')[0].id }
-        : null;
+      const classes = currentEntities('classes');
+      const root = classes.find((item) => !(item.parents || []).length) || classes[0];
+      state.selection = root ? { type: 'classes', id: root.id } : null;
       state.search = '';
       state.collapsed = new Set();
-      state.axiomFilter = '';
-      state.draftAxiom = false;
+      state.forcedVisible = new Set();
       state.dirty = false;
       state.graphNeedsFit = true;
+      state.graphSearch = { query: '', matches: [], index: 0, open: false };
       const search = $('#entity-search');
       if (search) search.value = '';
-      renderOntologySelect();
+      const graphSearch = $('#graph-search');
+      if (graphSearch) graphSearch.value = '';
       renderAll();
       setLoading(false);
+      return true;
     } catch (error) {
-      if (token !== state.loadToken) return;
+      if (token !== state.loadToken) return false;
       setLoading(false);
       showTreeMessage(`加载失败：${error.message}`);
       toast(error.message, 'error', 6000);
+      return false;
     }
   }
 
-  async function refreshList() {
+  async function refreshList(showError = true) {
     try {
       const data = await api(`${API}/list`);
       state.list = data.items || [];
-      renderOntologySelect();
+      renderLibraryList();
+      return true;
     } catch (error) {
-      toast(`本体列表刷新失败：${error.message}`, 'warn');
+      if (showError) toast(`本体库列表刷新失败：${error.message}`, 'warn');
+      return false;
     }
   }
 
-  function renderOntologySelect() {
-    const select = $('#ontology-select');
-    if (!select) return;
-    select.innerHTML = state.list.map((item) => {
-      const suffix = item.builtin ? ' · 内置' : '';
-      return `<option value="${esc(item.id)}">${esc(item.name)}${suffix}</option>`;
+  function libraryIcon() {
+    return '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2 6.5 3.7v7.6L10 18l-6.5-4.7V5.7L10 2Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M3.7 5.8 10 9.5l6.3-3.7M10 9.5V18" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linejoin="round" opacity=".62"/></svg>';
+  }
+
+  function renderLibraryList() {
+    const list = $('#ontology-list');
+    if (!list) return;
+    const count = $('#library-count');
+    if (count) count.textContent = String(state.list.length);
+    if (!state.list.length) {
+      list.innerHTML = '<p class="studio-libs__empty">还没有本体库。<br>点击上方「新建本体库」开始。</p>';
+      return;
+    }
+    list.innerHTML = state.list.map((item) => {
+      const stats = item.stats || {};
+      const active = item.id === state.currentId;
+      const meta = `${stats.classes || 0} 概念类 · ${stats.object_properties || 0} 对象属性`;
+      return `<div class="studio-lib-row${active ? ' is-active' : ''}">
+        <button class="studio-lib${active ? ' is-active' : ''}" type="button" data-library-id="${esc(item.id)}" aria-current="${active ? 'true' : 'false'}" title="${esc(item.name)}">
+          <span class="studio-lib__icon" aria-hidden="true">${libraryIcon()}</span>
+          <span class="studio-lib__body">
+            <span class="studio-lib__name">${esc(item.name)}</span>
+            <span class="studio-lib__meta">${esc(meta)}</span>
+          </span>
+          <span class="studio-lib__badge">${item.builtin ? '内置' : '自建'}</span>
+        </button>
+        <button class="studio-lib__delete" type="button" data-delete-library="${esc(item.id)}" title="删除本体库「${esc(item.name)}」" aria-label="删除本体库 ${esc(item.name)}">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.2 4.5V3h3.6v1.5M4.7 4.5l.6 8.2h5.4l.6-8.2M6.8 6.8v3.7M9.2 6.8v3.7" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>`;
     }).join('');
-    if (state.currentId) select.value = state.currentId;
+    renderSideUI();
+  }
+
+  function renderSideUI() {
+    const libraries = state.sideTab === 'libraries';
+    $$('[data-side-tab]').forEach((tab) => {
+      const active = tab.dataset.sideTab === state.sideTab;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+    });
+    const libraryPane = $('#side-pane-libraries');
+    const entityPane = $('#browser-panel');
+    if (libraryPane) libraryPane.hidden = !libraries;
+    if (entityPane) entityPane.hidden = libraries;
+    const type = TYPES[state.activeType] || TYPES.classes;
+    const entityCount = allEntities().length;
+    const activeCount = currentEntities(state.activeType).length;
+    const title = $('#side-title');
+    if (title) title.textContent = libraries ? '本体库' : '实体浏览器';
+    const kicker = $('#side-kicker');
+    if (kicker) kicker.textContent = libraries ? 'ONTOLOGY LIBRARIES' : 'ENTITY BROWSER';
+    const sideCount = $('#side-count');
+    if (sideCount) sideCount.textContent = String(libraries ? state.list.length : entityCount);
+    const total = $('#entity-total-count');
+    if (total) total.textContent = String(entityCount);
+    const paneTitle = $('#entity-pane-title');
+    if (paneTitle) paneTitle.textContent = type.label;
+    const paneCount = $('#entity-pane-count');
+    if (paneCount) paneCount.textContent = `${activeCount} 项`;
+  }
+
+  function setSideTab(next, options = {}) {
+    if (!['libraries', 'entities'].includes(next)) return;
+    state.sideTab = next;
+    renderSideUI();
+    if (next === 'entities' && options.focusSearch) {
+      window.setTimeout(() => $('#entity-search')?.focus({ preventScroll: true }), 30);
+    }
+    window.setTimeout(() => state.graph?.resize(), 30);
+  }
+
+  async function switchLibrary(nextId) {
+    if (!nextId || nextId === state.currentId) return;
+    if (state.dirty) {
+      const ok = await askConfirm({
+        title: '切换本体库',
+        message: '当前本体库还有未保存的更改，切换后这些修改会丢失。确定继续吗？',
+        confirmLabel: '放弃并切换',
+        danger: true,
+      });
+      if (!ok) return;
+    }
+    await loadOntology(nextId);
   }
 
   function showTreeMessage(message) {
@@ -293,37 +403,58 @@
   }
 
   /* ------------------------------------------------------------------------
-     渲染：Hero / tabs / tree
+     渲染：整体 / 顶栏 / 实体浏览器
      ------------------------------------------------------------------------ */
   function renderAll() {
-    renderHero();
+    renderLibraryList();
+    renderTopbar();
     renderTabs();
     renderTree();
     renderEditor();
-    renderInspector();
     renderGraph();
+    renderGraphSearch();
     renderSaveState();
   }
 
-  function renderHero() {
+  function renderTopbar() {
+    const meta = (state.current && state.current.meta) || {};
+    const name = $('#current-name');
+    if (name) {
+      name.textContent = state.current ? (meta.name || '未命名本体库') : '尚未选择本体库';
+      name.title = state.current ? `${meta.name || '未命名本体库'}${meta.iri ? ` · ${meta.iri}` : ''}` : '请从左侧本体库中选择，或新建 / 导入本体库';
+    }
+    const kind = $('#current-kind');
+    if (kind) {
+      kind.textContent = state.current ? (state.builtin ? '内置本体库' : '自建本体库') : '未挂载';
+      kind.classList.toggle('is-builtin', !!state.current && state.builtin);
+    }
+    const counts = {
+      classes: state.current ? currentEntities('classes').length : null,
+      object_properties: state.current ? currentEntities('object_properties').length : null,
+      data_properties: state.current ? currentEntities('data_properties').length : null,
+      individuals: state.current ? currentEntities('individuals').length : null,
+      axioms: state.current ? state.axioms.length : null,
+    };
     $$('[data-stat]').forEach((node) => {
-      const key = node.dataset.stat;
-      const value = key === 'axioms' ? state.axioms.length : state.stats[key];
+      const value = counts[node.dataset.stat];
       node.textContent = Number.isFinite(value) ? String(value) : '—';
     });
-    const updated = $('#hero-updated');
-    if (updated) {
-      const meta = state.current ? state.current.meta : null;
-      const version = meta && meta.version ? `v${meta.version}` : 'v0.1';
-      const kind = state.builtin ? '内置本体 · 词表生成' : '当前本体';
-      updated.textContent = `${version} · ${kind} · 更新于 ${state.updatedAt || '尚未保存'}`;
+    const updated = $('#current-updated');
+    if (updated) updated.textContent = state.current ? (state.updatedAt ? `更新于 ${state.updatedAt}` : '尚未保存') : '新建或导入一个本体库开始建模';
+    const saveButton = $('#btn-save');
+    if (saveButton) saveButton.disabled = !state.current;
+    const reset = $('#more-reset');
+    const remove = $('#more-delete');
+    if (reset) reset.hidden = !state.current || !state.builtin;
+    if (remove) {
+      remove.hidden = !state.current;
+      remove.disabled = !state.current;
     }
-    const heroTitle = $('#hero-title');
-    if (heroTitle) {
-      heroTitle.textContent = state.builtin
-        ? '社会世界模型本体'
-        : ((state.current && state.current.meta && state.current.meta.name) || '本体工作台');
-    }
+    const customAxioms = (state.current && Array.isArray(state.current.axioms)) ? state.current.axioms.length : 0;
+    const axiomCount = $('#axiom-count');
+    if (axiomCount) axiomCount.textContent = String(customAxioms);
+    const axiomTabCount = $('#axiom-tab-count');
+    if (axiomTabCount) axiomTabCount.textContent = String(customAxioms);
   }
 
   function renderTabs() {
@@ -335,20 +466,23 @@
       const count = tab.querySelector('[data-count]');
       if (count) count.textContent = String(currentEntities(type).length);
     });
-    const total = $('#browser-total');
-    if (total) total.textContent = String(currentEntities(state.activeType).length);
     const label = $('#new-entity-caption');
     if (label) label.textContent = TYPES[state.activeType] ? TYPES[state.activeType].label : '实体';
+    renderSideUI();
   }
 
   function renderTree() {
     const tree = $('#entity-tree');
-    if (!tree || !state.current) return;
+    if (!tree) return;
+    if (!state.current) {
+      tree.innerHTML = '<p class="onto-tree__empty">还没有可浏览的实体。<br>请先新建或导入本体库。</p>';
+      return;
+    }
     const query = state.search.trim();
     const type = state.activeType;
     const items = currentEntities(type);
     if (!items.length) {
-      tree.innerHTML = `<p class="onto-tree__empty">当前还没有${esc(TYPES[type] ? TYPES[type].label : '实体')}。<br>点击下方按钮新建，或导入 OWL 文件。</p>`;
+      tree.innerHTML = `<p class="onto-tree__empty">当前还没有${esc(TYPES[type] ? TYPES[type].label : '实体')}。<br>点击「新建${esc(TYPES[type] ? TYPES[type].label : '实体')}」或导入 OWL。</p>`;
       return;
     }
 
@@ -407,7 +541,7 @@
   function nodeMarkup(type, entity, depth, hasChildren, expanded, meta, query) {
     const selected = state.selection && state.selection.type === type && state.selection.id === entity.id;
     const chevron = hasChildren
-      ? `<svg viewBox="0 0 10 10" aria-hidden="true"><path d="m2.5 3.5 2.5 3 2.5-3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      ? '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="m2.5 3.5 2.5 3 2.5-3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
       : '';
     return `<div class="onto-node${selected ? ' is-selected' : ''}" role="treeitem" tabindex="0"
         aria-selected="${selected}" data-select-type="${esc(type)}" data-select-id="${esc(entity.id)}"
@@ -425,39 +559,136 @@
 
   function switchEntityType(type) {
     state.activeType = type;
+    state.inspectorTab = 'entity';
     state.search = '';
     const search = $('#entity-search');
     if (search) search.value = '';
     const first = currentEntities(type)[0];
     state.selection = first ? { type, id: first.id } : null;
-    state.draftAxiom = false;
-    state.editingAxiomId = '';
     renderTabs();
     renderTree();
     renderEditor();
-    renderInspector();
-    if (state.graph) {
-      state.graph.setSelected(first ? `${type}:${first.id}` : '');
+    renderSaveState();
+    if (state.graph) state.graph.setSelected(first ? `${type}:${first.id}` : '');
+  }
+
+  function expandEntityAncestors(type, id) {
+    if (type !== 'classes') return;
+    const classes = currentEntities('classes');
+    let entity = classes.find((item) => item.id === id);
+    const seen = new Set();
+    while (entity && !seen.has(entity.id)) {
+      seen.add(entity.id);
+      state.collapsed.delete(entity.id);
+      const parentId = (entity.parents || []).find((parent) => classes.some((item) => item.id === parent));
+      if (!parentId) break;
+      state.collapsed.delete(parentId);
+      entity = classes.find((item) => item.id === parentId);
     }
+  }
+
+  function ensureClassDrawing(id) {
+    const classes = currentEntities('classes');
+    let entity = classes.find((item) => item.id === id);
+    const seen = new Set();
+    while (entity && !seen.has(entity.id)) {
+      seen.add(entity.id);
+      state.forcedVisible.add(entity.id);
+      const parentId = (entity.parents || []).find((parent) => classes.some((item) => item.id === parent));
+      entity = parentId ? classes.find((item) => item.id === parentId) : null;
+    }
+  }
+
+  // 确保被点选或搜索命中的实体能真正出现在网络图中：
+  // 超出首屏 90 个节点上限的概念类会连同祖先一起补入；个体 / 关系会补齐其所属类。
+  function ensureGraphEntityVisible(type, id) {
+    const graph = state.graph;
+    if (!graph) return false;
+    const key = `${type}:${id}`;
+    if (type === 'classes' || type === 'individuals') {
+      if (graph.nodeMap.has(key)) return false;
+      if (type === 'individuals') {
+        const entity = currentEntities('individuals').find((item) => item.id === id);
+        if (!entity) return false;
+        if (!state.graphIndividuals) {
+          state.graphIndividuals = true;
+          const toggle = $('#graph-individuals');
+          if (toggle) toggle.checked = true;
+        }
+        (entity.types || []).forEach((classId) => ensureClassDrawing(classId));
+      } else {
+        ensureClassDrawing(id);
+      }
+      return true;
+    }
+    if (type === 'object_properties') {
+      if (graph.links.some((link) => link.propertyId === id)) return false;
+      const property = currentEntities('object_properties').find((item) => item.id === id);
+      if (!property || !(property.domain || []).length || !(property.range || []).length) return false;
+      [...(property.domain || []), ...(property.range || [])].forEach((classId) => ensureClassDrawing(classId));
+      return true;
+    }
+    return false;
+  }
+
+  function focusGraphSelection(type, id) {
+    if (!state.graph) return;
+    const key = `${type}:${id}`;
+    if (type === 'data_properties') {
+      // 数据属性是概念类的字面量字段：定位并聚焦其定义域类，右侧仍编辑该属性。
+      state.graph.setSelected(key);
+      const property = currentEntities('data_properties').find((item) => item.id === id);
+      const domainId = (property?.domain || []).find((classId) => currentEntities('classes').some((item) => item.id === classId));
+      if (!domainId) {
+        state.graph.focusedKey = '';
+        state.graph.draw();
+        return;
+      }
+      const domainKey = `classes:${domainId}`;
+      if (!state.graph.nodeMap.has(domainKey)) {
+        ensureClassDrawing(domainId);
+        renderGraph();
+        state.graph.setSelected(key);
+      }
+      if (state.graph.focusKey(domainKey)) {
+        state.graph.setSelected(key);
+        state.graph.canvas.focus({ preventScroll: true });
+      }
+      return;
+    }
+    if (!['classes', 'individuals', 'object_properties'].includes(type)) {
+      state.graph.setSelected(key);
+      return;
+    }
+    const changed = ensureGraphEntityVisible(type, id);
+    if (changed) renderGraph();
+    const focused = state.graph.focusKey(key);
+    if (focused) state.graph.canvas.focus({ preventScroll: true });
   }
 
   function selectEntity(type, id, options = {}) {
     if (!state.current) return;
+    state.inspectorTab = 'entity';
     state.selection = { type, id };
-    state.draftAxiom = false;
-    if (type === 'axiom') {
-      const axiom = state.axioms.find((item) => item.id === id);
-      state.editingAxiomId = axiom && axiom.custom ? axiom.custom_id : '';
-    } else {
-      state.editingAxiomId = '';
+    if (TYPES[type]) state.activeType = type;
+    if (options.scroll) {
+      expandEntityAncestors(type, id);
+      if (state.search) {
+        state.search = '';
+        const entitySearch = $('#entity-search');
+        if (entitySearch) entitySearch.value = '';
+      }
     }
-    if (type !== 'axiom' && TYPES[type]) state.activeType = type;
     renderTabs();
     renderTree();
     renderEditor();
-    renderInspector();
+    renderSaveState();
     if (state.graph) {
-      state.graph.setSelected(type === 'axiom' ? '' : `${type}:${id}`);
+      if (options.focusGraph === false) {
+        state.graph.setSelected(`${type}:${id}`);
+      } else {
+        focusGraphSelection(type, id);
+      }
     }
     if (options.scroll) {
       const node = $(`.onto-node[data-select-id="${CSS.escape(id)}"]`);
@@ -466,85 +697,194 @@
   }
 
   /* ------------------------------------------------------------------------
-     编辑器
+     Protégé 式节点编辑器
      ------------------------------------------------------------------------ */
-  function renderEditor() {
+  function renderInspectorTabs() {
+    const active = state.inspectorTab === 'axioms' ? 'axioms' : 'entity';
+    $$('[data-inspector-tab]').forEach((tab) => {
+      const selected = tab.dataset.inspectorTab === active;
+      tab.classList.toggle('is-active', selected);
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+    });
     const body = $('#entity-editor');
+    if (body) body.setAttribute('aria-labelledby', active === 'axioms' ? 'inspector-tab-axioms' : 'inspector-tab-entity');
+    const count = state.current && Array.isArray(state.current.axioms) ? state.current.axioms.length : 0;
+    const badge = $('#axiom-tab-count');
+    if (badge) badge.textContent = String(count);
+  }
+
+  function axiomStatementText(axiom) {
+    const ref = (value) => (value ? `:${value}` : '?');
+    if (axiom.type === 'Custom') return `${ref(axiom.subject)} ${axiom.predicate || '?'} ${ref(axiom.object)}`;
+    return `${ref(axiom.subject)} ${axiom.type} ${ref(axiom.object)}`;
+  }
+
+  function axiomEntitySelect(field, value, index) {
+    const groups = [
+      ['classes', '概念类'],
+      ['object_properties', '关系'],
+      ['data_properties', '数据属性'],
+      ['individuals', '个体'],
+    ];
+    let known = false;
+    const options = groups.map(([type, label]) => {
+      const items = sortEntities(currentEntities(type));
+      if (!items.length) return '';
+      return `<optgroup label="${esc(label)}">${items.map((item) => {
+        const selected = item.id === value;
+        if (selected) known = true;
+        return `<option value="${esc(item.id)}"${selected ? ' selected' : ''}>${esc(entityLabel(item))} · ${esc(item.id)}</option>`;
+      }).join('')}</optgroup>`;
+    }).join('');
+    const unknown = value && !known
+      ? `<option value="${esc(value)}" selected>${esc(value)}（当前值，不在候选列表中）</option>`
+      : '';
+    return `<select data-axiom-index="${index}" data-axiom-field="${esc(field)}"><option value="">请选择…</option>${unknown}${options}</select>`;
+  }
+
+  function axiomCardMarkup(axiom, index) {
+    const type = axiom.type || 'Custom';
+    const typeOptions = AXIOM_TYPES.some(([key]) => key === type) ? AXIOM_TYPES : [...AXIOM_TYPES, [type, type]];
+    const typeField = fieldHTML('公理类型 · Axiom Type', `<select data-axiom-index="${index}" data-axiom-field="type">${typeOptions.map(([key, label]) => `<option value="${esc(key)}"${key === type ? ' selected' : ''}>${esc(label)}</option>`).join('')}</select>`, { wide: true });
+    const fields = type === 'Custom'
+      ? `${fieldHTML('主语 · Subject', `<input data-axiom-index="${index}" data-axiom-field="subject" value="${esc(axiom.subject || '')}" list="axiom-entity-datalist" placeholder="实体标识或 IRI" spellcheck="false">`)}
+        ${fieldHTML('谓词 · Predicate', `<input data-axiom-index="${index}" data-axiom-field="predicate" value="${esc(axiom.predicate || '')}" placeholder="例如 rdfs:seeAlso 或完整 IRI" spellcheck="false">`, { hint: '已知前缀 rdf / rdfs / owl / skos / dcterms / xsd，或完整 http(s) / urn IRI' })}
+        ${fieldHTML('宾语 · Object', `<input data-axiom-index="${index}" data-axiom-field="object" value="${esc(axiom.object || '')}" list="axiom-entity-datalist" placeholder="实体标识、IRI 或字面量值" spellcheck="false">`)}`
+      : `${fieldHTML('主语 · Subject', axiomEntitySelect('subject', axiom.subject || '', index))}
+        ${fieldHTML('宾语 · Object', axiomEntitySelect('object', axiom.object || '', index), { hint: '选择这条公理关联的另一个实体' })}`;
+    return `<article class="axiom-card" data-axiom-index="${index}" aria-label="公理 ${esc(axiom.id || index + 1)}">
+      <header class="axiom-card__head">
+        <div class="axiom-card__identity"><span class="axiom-card__ordinal">AX-${String(index + 1).padStart(2, '0')}</span><em>${esc(axiom.id || '未命名公理')}</em></div>
+        <button class="axiom-card__remove" type="button" data-action="remove-axiom" data-index="${index}" title="删除这条公理" aria-label="删除公理 AX-${String(index + 1).padStart(2, '0')}">
+          ${icon('M3 4.5h10M6.2 4.5V3h3.6v1.5M4.7 4.5l.6 8.2h5.4l.6-8.2')} 删除
+        </button>
+      </header>
+      <div class="onto-form__grid">
+        ${typeField}
+        ${fields}
+        ${fieldHTML('说明 · Note', `<input data-axiom-index="${index}" data-axiom-field="note" value="${esc(axiom.note || '')}" placeholder="可选：这条公理的业务含义或约束原因">`, { wide: true })}
+      </div>
+      <div class="axiom-card__statement"><span>MANCHESTER PREVIEW</span><code data-axiom-preview="${index}">${esc(axiomStatementText(axiom))}</code></div>
+    </article>`;
+  }
+
+  function renderAxiomEditor() {
+    renderInspectorTabs();
+    const body = $('#entity-editor');
+    const foot = $('#editor-foot');
+    const eyebrow = $('#editor-eyebrow');
+    const title = $('#editor-title');
+    const sub = $('#editor-sub');
+    const deleteBtn = $('#btn-delete');
+    const nodeSave = $('#btn-save-node');
+    if (!body) return;
+    if (!state.current) {
+      body.innerHTML = EMPTY_EDITOR;
+      if (foot) foot.hidden = true;
+      return;
+    }
+    const custom = Array.isArray(state.current.axioms) ? state.current.axioms : [];
+    const derived = (state.axioms || []).filter((item) => !item.custom);
+    if (eyebrow) eyebrow.textContent = 'AXIOM EDITOR · ASSERTED & INFERRED';
+    if (title) title.innerHTML = '公理编辑 <span class="onto-entity-badge onto-entity-badge--axiom">AXIOM</span>';
+    if (sub) {
+      sub.textContent = `${custom.length} 条直接维护 · ${derived.length} 条由实体字段推导`;
+      sub.title = '直接维护的公理可在此新增、修改、删除；推导公理请编辑其来源实体字段';
+    }
+    if (deleteBtn) {
+      deleteBtn.disabled = true;
+      deleteBtn.hidden = true;
+    }
+    if (nodeSave) nodeSave.disabled = false;
+    const visibleDerived = state.showAllAxioms ? derived : derived.slice(0, DERIVED_AXIOM_PAGE);
+    const derivedRows = visibleDerived.map((axiom) => `<button class="axiom-derived__row" type="button" data-action="edit-axiom-source" data-source-id="${esc(axiom.subject)}" title="定位到来源实体 ${esc(axiom.subject)} 并修改对应字段">
+        <span class="axiom-derived__type">${esc(DERIVED_AXIOM_LABELS[axiom.type] || axiom.type)}</span>
+        <code>${esc(axiom.statement)}</code>
+        <span class="axiom-derived__edit">编辑来源 →</span>
+      </button>`).join('');
+    const derivedToggle = derived.length > DERIVED_AXIOM_PAGE
+      ? `<button class="axiom-derived__more" type="button" data-action="toggle-all-axioms">${state.showAllAxioms ? '收起推导公理' : `显示全部 ${derived.length} 条推导公理`}</button>`
+      : '';
+    const datalist = `<datalist id="axiom-entity-datalist">${allEntities().map(({ entity, type }) => `<option value="${esc(entity.id)}">${esc(entityLabel(entity))} · ${esc(TYPES[type]?.label || type)}</option>`).join('')}</datalist>`;
+    body.innerHTML = `<div class="axiom-panel">
+      <section class="onto-form__section axiom-section">
+        <header class="onto-form__section-head axiom-section__head">
+          <div><h3 class="onto-form__section-title">直接维护的公理 <em>ASSERTED</em></h3><p class="axiom-section__hint">修改后点击「保存修改」写入本体库与 OWL 导出</p></div>
+          <button class="onto-addrow" type="button" data-action="add-axiom">${icon('M8 3v10M3 8h10')} 新建公理</button>
+        </header>
+        ${custom.length
+    ? `<div class="axiom-cards">${custom.map((axiom, index) => axiomCardMarkup(axiom, index)).join('')}</div>`
+    : `<div class="axiom-empty"><strong>还没有直接维护的公理</strong><span>例如：声明两个概念类互不相交，或为某个关系添加 Domain / InverseOf。</span><button class="onto-addrow" type="button" data-action="add-axiom">${icon('M8 3v10M3 8h10')} 新建第一条公理</button></div>`}
+      </section>
+      <section class="onto-form__section axiom-section axiom-section--derived">
+        <header class="onto-form__section-head axiom-section__head">
+          <div><h3 class="onto-form__section-title">推导公理 <em>INFERRED · ${derived.length}</em></h3><p class="axiom-section__hint">由父类、定义域、值域、断言等结构化字段自动产生；点击可定位来源实体，在对应字段中编辑</p></div>
+        </header>
+        ${derived.length ? `<div class="axiom-derived">${derivedRows}</div>${derivedToggle}` : '<div class="onto-rows__empty">当前没有由实体字段推导的公理</div>'}
+      </section>
+      ${datalist}
+    </div>`;
+    if (foot) foot.hidden = false;
+  }
+
+  function renderEditor() {
+    if (state.inspectorTab === 'axioms') {
+      renderAxiomEditor();
+      return;
+    }
+    renderInspectorTabs();
+    const body = $('#entity-editor');
+    const foot = $('#editor-foot');
     if (!body) return;
     const selection = state.selection;
-    if (!state.current) {
-      renderEditorHeader(null);
-      body.innerHTML = emptyEditorMarkup();
-      return;
-    }
-    if (state.draftAxiom) {
-      renderEditorHeader(null, true);
-      body.innerHTML = renderAxiomEditor();
-      return;
-    }
-    if (!selection) {
-      renderEditorHeader(null);
-      body.innerHTML = emptyEditorMarkup();
-      return;
-    }
-    if (selection.type === 'axiom') {
-      renderEditorHeader(null, true);
-      body.innerHTML = renderAxiomEditor();
-      return;
-    }
     const entity = selectedEntity();
-    if (!entity) {
-      state.selection = null;
-      renderEditor();
+    if (!state.current || !selection || !entity) {
+      renderEditorHeader(null);
+      body.innerHTML = EMPTY_EDITOR;
+      if (foot) foot.hidden = true;
       return;
     }
     renderEditorHeader(entity);
     body.innerHTML = `<form class="onto-form" id="entity-form" data-kind="${esc(selection.type)}" autocomplete="off">
       ${entityFormMarkup(selection.type, entity)}
     </form>`;
+    if (foot) foot.hidden = false;
+    const nodeSave = $('#btn-save-node');
+    if (nodeSave) nodeSave.disabled = false;
   }
 
-  function emptyEditorMarkup() {
-    return `<div class="onto-empty">
-      <span class="onto-empty__icon" aria-hidden="true">
-        <svg viewBox="0 0 48 48"><path d="M9 12h12v10H9zM27 26h12v10H27zM15 22v8h12M21 12v10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </span>
-      <h3>选择一个实体</h3>
-      <p>概念类、关系、函数与个体共享同一套 IRI 语义；所有修改会在保存后写入 SQLite，并可随时导出为 OWL。</p>
-      <span class="onto-empty__hint">快捷键 <kbd>Ctrl</kbd> + <kbd>S</kbd> 保存</span>
-    </div>`;
-  }
-
-  function renderEditorHeader(entity, isAxiom = false) {
+  function renderEditorHeader(entity) {
     const eyebrow = $('#editor-eyebrow');
     const title = $('#editor-title');
     const sub = $('#editor-sub');
     const deleteBtn = $('#btn-delete');
-    const saveButtons = $$('.onto-editor__actions [data-action="save"]');
-    if (!entity && !isAxiom) {
-      eyebrow.textContent = '03 · ENTITY EDITOR';
-      title.textContent = '请选择实体';
-      sub.textContent = '从左侧浏览器选择概念类、关系、函数或个体开始编辑';
-      if (deleteBtn) deleteBtn.disabled = true;
-      saveButtons.forEach((button) => { button.disabled = true; });
-      return;
-    }
-    if (isAxiom) {
-      const axiom = state.axioms.find((item) => item.id === (state.selection && state.selection.id));
-      eyebrow.textContent = state.draftAxiom ? '03 · NEW AXIOM' : '03 · AXIOM DETAIL';
-      title.innerHTML = `${state.draftAxiom ? '新增自定义公理' : '公理详情'} <span class="onto-entity-badge onto-entity-badge--axiom">AXIOM</span>`;
-      sub.textContent = axiom ? axiom.statement : '定义一条新的 OWL 公理';
-      if (deleteBtn) deleteBtn.disabled = true;
-      saveButtons.forEach((button) => { button.disabled = false; });
+    const nodeSave = $('#btn-save-node');
+    if (!eyebrow || !title || !sub) return;
+    if (!entity) {
+      eyebrow.textContent = 'NODE EDITOR · PROTÉGÉ STYLE';
+      title.textContent = '选择一个节点';
+      sub.textContent = '点击网络图中的节点，在这里查看与编辑';
+      if (deleteBtn) {
+        deleteBtn.disabled = true;
+        deleteBtn.hidden = false;
+      }
+      if (nodeSave) nodeSave.disabled = true;
       return;
     }
     const type = state.selection.type;
     const info = TYPES[type];
-    eyebrow.textContent = `03 · ${info ? info.en : 'ENTITY'} EDITOR`;
+    eyebrow.textContent = `NODE EDITOR · ${info ? info.en : 'ENTITY'}`;
     title.innerHTML = `${esc(entity.label || entity.id)} <span class="onto-entity-badge onto-entity-badge--${esc(type)}">${esc(info ? info.en : '')}</span>`;
-    sub.textContent = `:${entity.id} · ${(state.current.meta && state.current.meta.iri) || ''}`;
-    if (deleteBtn) deleteBtn.disabled = false;
-    saveButtons.forEach((button) => { button.disabled = false; });
+    const meta = (state.current && state.current.meta) || {};
+    const iri = meta.iri ? `${meta.iri.replace(/[#/]$/, '')}#${entity.id}` : `:${entity.id}`;
+    sub.textContent = iri;
+    sub.title = iri;
+    if (deleteBtn) {
+      deleteBtn.disabled = false;
+      deleteBtn.hidden = false;
+    }
+    if (nodeSave) nodeSave.disabled = false;
   }
 
   function fieldHTML(label, control, options = {}) {
@@ -555,10 +895,6 @@
 
   function textField(field, value, options = {}) {
     return fieldHTML(options.label || field, `<input type="${options.type || 'text'}" data-field="${esc(field)}" value="${esc(value)}"${options.readonly ? ' readonly' : ''} placeholder="${esc(options.placeholder || '')}">`, options);
-  }
-
-  function selectField(field, value, options, label) {
-    return fieldHTML(label, `<select data-field="${esc(field)}">${options.map(([key, text]) => `<option value="${esc(key)}"${key === value ? ' selected' : ''}>${esc(text)}</option>`).join('')}</select>`, {});
   }
 
   function pickerHTML(field, values, options, placeholder = '添加…') {
@@ -586,9 +922,7 @@
   function annotationRowsHTML(entity) {
     const list = entity.annotations || [];
     const known = new Map(ANNOTATION_OPTIONS);
-    if (!list.length) {
-      return `<div class="onto-rows__empty">暂无附加注释</div>`;
-    }
+    if (!list.length) return '<div class="onto-rows__empty">暂无附加注释</div>';
     return list.map((annotation, index) => {
       const options = [...ANNOTATION_OPTIONS];
       if (!known.has(annotation.property)) options.push([annotation.property, annotation.property]);
@@ -612,13 +946,13 @@
     return `<div class="onto-rows">${entity.restrictions.map((restriction, index) => {
       const isCardinality = ['min', 'max', 'exactly'].includes(restriction.kind);
       return `<div class="onto-row onto-row--restriction">
-        <select data-res-index="${index}" data-res-field="on_property">
+        <select data-res-index="${index}" data-res-field="on_property" title="约束属性">
           <option value="">选择对象属性</option>
           ${propertyOptions.map((item) => `<option value="${esc(item.id)}"${item.id === restriction.on_property ? ' selected' : ''}>${esc(item.label)} · ${esc(item.id)}</option>`).join('')}
         </select>
-        <select data-res-index="${index}" data-res-field="kind">${RESTRICTION_KINDS.map(([key, text]) => `<option value="${esc(key)}"${key === restriction.kind ? ' selected' : ''}>${esc(text)}</option>`).join('')}</select>
-        <input list="onto-filler-list" data-res-index="${index}" data-res-field="filler" value="${esc(restriction.filler)}" placeholder="填充类 / 字面量">
-        <input type="number" min="0" data-res-index="${index}" data-res-field="cardinality" value="${restriction.cardinality == null ? '' : esc(restriction.cardinality)}" placeholder="基数"${isCardinality ? '' : ' disabled'}>
+        <select data-res-index="${index}" data-res-field="kind" title="约束类型">${RESTRICTION_KINDS.map(([key, text]) => `<option value="${esc(key)}"${key === restriction.kind ? ' selected' : ''}>${esc(text)}</option>`).join('')}</select>
+        <input list="onto-filler-list" data-res-index="${index}" data-res-field="filler" value="${esc(restriction.filler)}" placeholder="填充类 / 字面量" title="填充类或字面量">
+        <input type="number" min="0" data-res-index="${index}" data-res-field="cardinality" value="${restriction.cardinality == null ? '' : esc(restriction.cardinality)}" placeholder="基数" title="基数"${isCardinality ? '' : ' disabled'}>
         <button class="onto-row__remove" type="button" data-action="remove-restriction" data-index="${index}" aria-label="删除限制">
           <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 3 6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
         </button>
@@ -652,7 +986,7 @@
   function annotationSection(entity) {
     return `<section class="onto-form__section">
       <header class="onto-form__section-head">
-        <h3 class="onto-form__section-title">注释 <em>ANNOTATIONS</em></h3>
+        <h3 class="onto-form__section-title">附加注释 <em>ANNOTATIONS</em></h3>
         <button class="onto-addrow" type="button" data-action="add-annotation">${icon('M8 3v10M3 8h10')} 添加注释</button>
       </header>
       <div class="onto-rows">${annotationRowsHTML(entity)}</div>
@@ -666,12 +1000,12 @@
 
     const identity = `<section class="onto-form__section">
       <header class="onto-form__section-head">
-        <h3 class="onto-form__section-title">标识与注释 <em>IDENTITY</em></h3>
+        <h3 class="onto-form__section-title">标识与标签 <em>IDENTITY</em></h3>
       </header>
       <div class="onto-form__grid">
-        ${textField('id', entity.id, { label: '标识（IRI 片段）', readonly: true, hint: '创建后不可修改；导出时拼接为完整 IRI' })}
-        ${textField('label', entity.label, { label: '中文标签', hint: 'rdfs:label' })}
-        ${fieldHTML('注释', `<textarea data-field="comment" rows="3" placeholder="用自然语言描述该实体…">${esc(entity.comment)}</textarea>`, { wide: true, hint: 'rdfs:comment' })}
+        ${textField('id', entity.id, { label: 'IRI 片段（标识）', readonly: true, hint: '创建后不可修改；导出时拼接为命名空间下的完整 IRI' })}
+        ${textField('label', entity.label, { label: '标签 · rdfs:label', hint: 'Protégé 中显示在实体名称旁的可读标签' })}
+        ${fieldHTML('注释 · rdfs:comment', `<textarea data-field="comment" rows="3" placeholder="用自然语言描述该实体的语义…">${esc(entity.comment)}</textarea>`, { wide: true, hint: 'Protégé 的 Annotations / rdfs:comment' })}
       </div>
     </section>`;
 
@@ -679,11 +1013,11 @@
       const selfOptions = classOptions.filter((item) => item.id !== entity.id);
       return `${identity}
         <section class="onto-form__section">
-          <header class="onto-form__section-head"><h3 class="onto-form__section-title">类层级 <em>TAXONOMY</em></h3></header>
+          <header class="onto-form__section-head"><h3 class="onto-form__section-title">类描述 <em>DESCRIPTION</em></h3></header>
           <div class="onto-form__grid">
-            ${fieldHTML('父类', pickerHTML('parents', entity.parents, selfOptions, '添加父类'), { hint: 'rdfs:subClassOf', wide: true })}
-            ${fieldHTML('等价类', pickerHTML('equivalents', entity.equivalents, selfOptions, '添加等价类'), { hint: 'owl:equivalentClass' })}
-            ${fieldHTML('不相交类', pickerHTML('disjoints', entity.disjoints, selfOptions, '添加不相交类'), { hint: 'owl:disjointWith' })}
+            ${fieldHTML('SubClass Of · 父类', pickerHTML('parents', entity.parents, selfOptions, '添加父类'), { hint: 'rdfs:subClassOf · 可添加多个父类', wide: true })}
+            ${fieldHTML('Equivalent To · 等价类', pickerHTML('equivalents', entity.equivalents, selfOptions, '添加等价类'), { hint: 'owl:equivalentClass' })}
+            ${fieldHTML('Disjoint With · 不相交类', pickerHTML('disjoints', entity.disjoints, selfOptions, '添加不相交类'), { hint: 'owl:disjointWith' })}
           </div>
         </section>
         <section class="onto-form__section">
@@ -697,18 +1031,18 @@
     }
 
     if (type === 'object_properties') {
-      const inverseOptions = [`<option value="">无逆属性</option>`].concat(
+      const inverseOptions = ['<option value="">无逆属性</option>'].concat(
         objectOptions.filter((item) => item.id !== entity.id).map((item) => `<option value="${esc(item.id)}"${item.id === entity.inverse ? ' selected' : ''}>${esc(item.label)} · ${esc(item.id)}</option>`)
       ).join('');
       const characteristicChecks = CHARACTERISTICS.map(([key, text]) => `<label class="onto-check"><input type="checkbox" data-characteristic="${esc(key)}"${(entity.characteristics || []).includes(key) ? ' checked' : ''}>${esc(text)}</label>`).join('');
       return `${identity}
         <section class="onto-form__section">
-          <header class="onto-form__section-head"><h3 class="onto-form__section-title">关系结构 <em>PROPERTY</em></h3></header>
+          <header class="onto-form__section-head"><h3 class="onto-form__section-title">属性描述 <em>PROPERTY DESCRIPTION</em></h3></header>
           <div class="onto-form__grid">
-            ${fieldHTML('定义域 domain', pickerHTML('domain', entity.domain, classOptions, '添加定义域类'), { hint: 'rdfs:domain' })}
-            ${fieldHTML('值域 range', pickerHTML('range', entity.range, classOptions, '添加值域类'), { hint: 'rdfs:range' })}
-            ${fieldHTML('父属性', pickerHTML('parents', entity.parents, objectOptions.filter((item) => item.id !== entity.id), '添加父属性'), { hint: 'rdfs:subPropertyOf' })}
-            ${fieldHTML('逆属性', `<select data-field="inverse">${inverseOptions}</select>`, { hint: 'owl:inverseOf' })}
+            ${fieldHTML('Domains · 定义域', pickerHTML('domain', entity.domain, classOptions, '添加定义域类'), { hint: 'rdfs:domain' })}
+            ${fieldHTML('Ranges · 值域', pickerHTML('range', entity.range, classOptions, '添加值域类'), { hint: 'rdfs:range' })}
+            ${fieldHTML('SuperProperty Of · 父属性', pickerHTML('parents', entity.parents, objectOptions.filter((item) => item.id !== entity.id), '添加父属性'), { hint: 'rdfs:subPropertyOf' })}
+            ${fieldHTML('Inverse Of · 逆属性', `<select data-field="inverse">${inverseOptions}</select>`, { hint: 'owl:inverseOf' })}
           </div>
         </section>
         <section class="onto-form__section">
@@ -723,11 +1057,11 @@
       if (entity.range && !ranges.includes(entity.range)) ranges.push(entity.range);
       return `${identity}
         <section class="onto-form__section">
-          <header class="onto-form__section-head"><h3 class="onto-form__section-title">函数结构 <em>DATA PROPERTY</em></h3></header>
+          <header class="onto-form__section-head"><h3 class="onto-form__section-title">数据属性描述 <em>DATA PROPERTY</em></h3></header>
           <div class="onto-form__grid">
-            ${fieldHTML('定义域 domain', pickerHTML('domain', entity.domain, classOptions, '添加定义域类'), { hint: 'rdfs:domain' })}
-            ${fieldHTML('值域 range', `<select data-field="range">${ranges.map((item) => `<option value="${esc(item)}"${item === entity.range ? ' selected' : ''}>${esc(item)}</option>`).join('')}</select>`, { hint: 'rdfs:range' })}
-            ${fieldHTML('父属性', pickerHTML('parents', entity.parents, dataOptions.filter((item) => item.id !== entity.id), '添加父属性'), { hint: 'rdfs:subPropertyOf' })}
+            ${fieldHTML('Domains · 定义域', pickerHTML('domain', entity.domain, classOptions, '添加定义域类'), { hint: 'rdfs:domain' })}
+            ${fieldHTML('Ranges · 值域', `<select data-field="range">${ranges.map((item) => `<option value="${esc(item)}"${item === entity.range ? ' selected' : ''}>${esc(item)}</option>`).join('')}</select>`, { hint: 'rdfs:range · 字面量数据类型' })}
+            ${fieldHTML('SuperProperty Of · 父属性', pickerHTML('parents', entity.parents, dataOptions.filter((item) => item.id !== entity.id), '添加父属性'), { hint: 'rdfs:subPropertyOf' })}
             <label class="onto-check" style="align-self:end;margin-bottom:2px"><input type="checkbox" data-field="functional"${entity.functional ? ' checked' : ''}> 函数式 Functional</label>
           </div>
         </section>
@@ -736,8 +1070,8 @@
 
     return `${identity}
       <section class="onto-form__section">
-        <header class="onto-form__section-head"><h3 class="onto-form__section-title">类型 <em>TYPES</em></h3></header>
-        ${fieldHTML('所属概念类', pickerHTML('types', entity.types, classOptions, '添加类型'), { hint: 'rdf:type', wide: true })}
+        <header class="onto-form__section-head"><h3 class="onto-form__section-title">类型 <em>rdf:type</em></h3></header>
+        ${fieldHTML('所属概念类', pickerHTML('types', entity.types, classOptions, '添加类型'), { hint: '个体的 rdf:type 断言', wide: true })}
       </section>
       <section class="onto-form__section">
         <header class="onto-form__section-head">
@@ -749,182 +1083,8 @@
       ${annotationSection(entity)}`;
   }
 
-  function renderAxiomEditor() {
-    let axiom = null;
-    let custom = false;
-    if (state.draftAxiom) {
-      axiom = { type: 'SubClassOf', subject: currentEntities('classes')[0]?.id || '', object: currentEntities('classes')[1]?.id || '', predicate: '', note: '' };
-      custom = true;
-    } else {
-      axiom = state.axioms.find((item) => item.id === (state.selection && state.selection.id));
-      custom = !!(axiom && axiom.custom);
-    }
-    if (!axiom) {
-      return `<div class="onto-empty"><h3>公理已不存在</h3><p>本体结构可能已变化，请从右侧公理列表重新选择。</p></div>`;
-    }
-
-    const entityOptions = allEntities().map((item) => ({ id: item.entity.id, label: entityLabel(item.entity), type: item.type }));
-    const optionMarkup = (selected) => {
-      const groups = [
-        ['classes', '概念类'],
-        ['object_properties', '关系'],
-        ['data_properties', '函数'],
-        ['individuals', '个体'],
-      ];
-      return groups.map(([type, label]) => {
-        const items = entityOptions.filter((item) => item.type === type);
-        if (!items.length) return '';
-        return `<optgroup label="${esc(label)}">${items.map((item) => `<option value="${esc(item.id)}"${item.id === selected ? ' selected' : ''}>${esc(item.label)} · ${esc(item.id)}</option>`).join('')}</optgroup>`;
-      }).join('');
-    };
-
-    if (state.draftAxiom || custom) {
-      const customId = state.draftAxiom ? '' : axiom.custom_id;
-      return `<form class="onto-form" id="axiom-form" autocomplete="off">
-        <section class="onto-form__section">
-          <header class="onto-form__section-head"><h3 class="onto-form__section-title">${state.draftAxiom ? '定义新公理' : '编辑自定义公理'} <em>AXIOM</em></h3></header>
-          <div class="onto-form__grid">
-            ${fieldHTML('公理类型', `<select id="axiom-type">${AXIOM_TYPES.map(([key, text]) => `<option value="${esc(key)}"${key === axiom.type ? ' selected' : ''}>${esc(text)}</option>`).join('')}</select>`)}
-            ${fieldHTML('谓词（仅 Custom）', `<input id="axiom-predicate" value="${esc(axiom.predicate || '')}" placeholder="owl:sameAs">`, { hint: '可使用 owl: / rdfs: / skos: 前缀' })}
-            ${fieldHTML('主语', `<select id="axiom-subject">${optionMarkup(axiom.subject)}</select>`, { hint: 'Manchester 公理左侧' })}
-            ${fieldHTML('宾语', `<input id="axiom-object" list="onto-axiom-object-list" value="${esc(axiom.object)}" placeholder="实体标识">`, { hint: 'Manchester 公理右侧' })}
-            ${fieldHTML('说明', `<input id="axiom-note" value="${esc(axiom.note || '')}" placeholder="记录这条公理的业务含义">`, { wide: true })}
-          </div>
-        </section>
-        <datalist id="onto-axiom-object-list">${entityOptions.map((item) => `<option value="${esc(item.id)}">${esc(item.label)}</option>`).join('')}</datalist>
-        <div class="onto-axiom-detail">
-          <div class="onto-axiom-meta">
-            <span>来源：<b>${state.draftAxiom ? '新建' : '自定义公理'}</b></span>
-            <span>标识：<b>${esc(customId || '保存后生成')}</b></span>
-          </div>
-          <div class="onto-axiom-meta">
-            <button class="btn btn--primary" type="button" data-action="save-axiom">${state.draftAxiom ? '添加公理' : '更新公理'}</button>
-            ${!state.draftAxiom ? `<button class="btn btn--ghost" type="button" data-action="delete-axiom">删除公理</button>` : ''}
-            ${state.draftAxiom ? `<button class="btn btn--ghost" type="button" data-action="cancel-axiom">取消</button>` : ''}
-          </div>
-        </div>
-      </form>`;
-    }
-
-    return `<div class="onto-axiom-detail">
-      <span class="onto-axiom-statement">${esc(axiom.statement)}</span>
-      <div class="onto-axiom-meta">
-        <span>类型：<b>${esc(axiom.type)}</b></span>
-        <span>主语：<b>${esc(axiom.subject)}</b></span>
-        <span>宾语：<b>${esc(axiom.object || '—')}</b></span>
-        <span>来源：<b>由本体结构自动推导</b></span>
-      </div>
-      ${axiom.note ? `<div class="onto-note">${icon('M8 2.6 14 13H2L8 2.6ZM8 6.4v3.2M8 11.4v.2')}<span>${esc(axiom.note)}</span></div>` : ''}
-      <div class="onto-note">${icon('M8 2.6 14 13H2L8 2.6ZM8 6.4v3.2M8 11.4v.2')}<span>这条公理由概念层级、属性域值或个体断言推导得到。修改左侧实体后，公理会自动重新生成，无需单独保存。</span></div>
-      <div class="onto-axiom-meta"><button class="btn btn--ghost" type="button" data-action="locate-axiom-subject">定位主语</button><button class="btn btn--ghost" type="button" data-action="locate-axiom-object">定位宾语</button></div>
-    </div>`;
-  }
-
   /* ------------------------------------------------------------------------
-     检查器
-     ------------------------------------------------------------------------ */
-  function renderInspector() {
-    const body = $('#inspector-body');
-    if (!body || !state.current) return;
-    $$('.onto-inspector__tabs [data-inspector]').forEach((tab) => {
-      const active = tab.dataset.inspector === state.inspectorTab;
-      tab.classList.toggle('is-active', active);
-      tab.setAttribute('aria-selected', String(active));
-    });
-    const total = $('#axiom-total');
-    if (total) total.textContent = String(state.axioms.length);
-    body.innerHTML = state.inspectorTab === 'axioms' ? axiomsPanelMarkup() : infoPanelMarkup();
-  }
-
-  function warningsMarkup(limit = 4) {
-    if (!state.warnings.length) return '';
-    const shown = state.warnings.slice(0, limit);
-    const more = state.warnings.length - shown.length;
-    return `<div class="onto-warnings">
-      <span class="onto-warnings__title">${icon('M8 2.6 14 13H2L8 2.6ZM8 6.4v3.2M8 11.4v.2')} 校验提示 · ${state.warnings.length}</span>
-      <ul>${shown.map((item) => `<li>${esc(item)}</li>`).join('')}${more > 0 ? `<li>还有 ${more} 条提示，保存后可在本体信息中查看。</li>` : ''}</ul>
-    </div>`;
-  }
-
-  function axiomsPanelMarkup() {
-    const groups = [
-      { key: 'custom', title: '自定义公理', items: state.axioms.filter((item) => item.custom) },
-      {
-        key: 'tbox',
-        title: 'TBox · 类公理',
-        items: state.axioms.filter((item) => !item.custom && ['SubClassOf', 'EquivalentClasses', 'DisjointClasses', 'Restriction'].includes(item.type)),
-      },
-      {
-        key: 'property',
-        title: '属性公理',
-        items: state.axioms.filter((item) => !item.custom && ['Domain', 'Range', 'SubPropertyOf', 'InverseOf', 'Characteristic'].includes(item.type)),
-      },
-      {
-        key: 'abox',
-        title: 'ABox · 个体断言',
-        items: state.axioms.filter((item) => !item.custom && ['ClassAssertion', 'Assertion'].includes(item.type)),
-      },
-    ];
-    const query = state.axiomFilter.trim().toLowerCase();
-    let visible = 0;
-    const rendered = groups.map((group) => {
-      const items = group.items.filter((item) => !query || `${item.statement} ${item.type} ${item.note || ''}`.toLowerCase().includes(query));
-      if (!items.length) return '';
-      visible += items.length;
-      const shown = items.slice(0, 80);
-      return `<div class="onto-inspector__group" data-axiom-group="${group.key}">
-        <h4 class="onto-inspector__group-title"><span>${esc(group.title)}</span><span>${items.length}</span></h4>
-        <div class="onto-axiom-list">${shown.map((item) => {
-          const selected = state.selection && state.selection.type === 'axiom' && state.selection.id === item.id;
-          return `<button class="onto-axiom-item${selected ? ' is-selected' : ''}" type="button" data-select-axiom="${esc(item.id)}" data-search-text="${esc(`${item.statement} ${item.type} ${item.note || ''}`.toLowerCase())}">
-            <span class="onto-axiom-item__top">
-              <span class="onto-axiom-item__type${item.custom ? ' onto-axiom-item__type--custom' : ''}">${esc(item.type)}</span>
-              ${item.custom ? '<span class="onto-axiom-item__type onto-axiom-item__type--custom">CUSTOM</span>' : ''}
-            </span>
-            <span class="onto-axiom-item__statement">${esc(item.statement)}</span>
-            ${item.note ? `<span class="onto-axiom-item__note">${esc(item.note)}</span>` : ''}
-          </button>`;
-        }).join('')}</div>
-        ${items.length > shown.length ? `<p class="onto-rows__empty">仅显示前 ${shown.length} 条，请使用过滤。</p>` : ''}
-      </div>`;
-    }).join('');
-    return `<div class="onto-inspector__toolbar">
-        <input class="onto-inspector__filter" id="axiom-filter" type="search" placeholder="过滤公理…" value="${esc(state.axiomFilter)}">
-        <button class="onto-inspector__add" type="button" data-action="new-axiom">+ 新增</button>
-      </div>
-      ${warningsMarkup()}
-      ${visible ? rendered : '<p class="onto-tree__empty">没有匹配的公理。</p>'}
-      <p class="onto-rows__empty" style="margin-top:10px">共 ${state.axioms.length} 条公理 · 自定义 ${state.axioms.filter((item) => item.custom).length} 条</p>`;
-  }
-
-  function infoPanelMarkup() {
-    const meta = state.current.meta;
-    return `<div class="onto-info-grid">
-      ${fieldHTML('本体名称', `<input data-onto-meta="name" value="${esc(meta.name)}">`)}
-      ${fieldHTML('命名空间 IRI', `<input data-onto-meta="iri" value="${esc(meta.iri)}">`)}
-      ${fieldHTML('前缀', `<input data-onto-meta="prefix" value="${esc(meta.prefix)}">`)}
-      ${fieldHTML('版本', `<input data-onto-meta="version" value="${esc(meta.version || '')}">`)}
-      ${fieldHTML('描述', `<textarea data-onto-meta="description" rows="3">${esc(meta.description || '')}</textarea>`, { wide: true })}
-      <div class="onto-mini-stats">
-        <div class="onto-mini-stat"><span>限制</span><b>${state.stats.restrictions ?? 0}</b></div>
-        <div class="onto-mini-stat"><span>注释</span><b>${state.stats.annotations ?? 0}</b></div>
-        <div class="onto-mini-stat"><span>自定义公理</span><b>${state.stats.custom_axioms ?? 0}</b></div>
-        <div class="onto-mini-stat"><span>语义连接</span><b>${graphLinkCount()}</b></div>
-      </div>
-      ${state.warnings.length ? `<div class="onto-warnings"><span class="onto-warnings__title">${icon('M8 2.6 14 13H2L8 2.6ZM8 6.4v3.2M8 11.4v.2')} 校验提示 · ${state.warnings.length}</span><ul>${state.warnings.map((item) => `<li>${esc(item)}</li>`).join('')}</ul></div>` : ''}
-      <div class="onto-axiom-meta">
-        <span>状态：<b>${state.builtin ? '内置示例本体' : '自建本体'}</b></span>
-        <span>更新时间：<b>${esc(state.updatedAt || '—')}</b></span>
-      </div>
-      <div class="onto-axiom-meta">
-        ${state.builtin ? '<button class="btn btn--ghost" type="button" data-action="reset-ontology">重置示例</button>' : '<button class="btn btn--ghost" type="button" data-action="delete-ontology">删除本体</button>'}
-        <button class="btn btn--ghost" type="button" data-action="preview">查看 OWL 源码</button>
-      </div>
-    </div>`;
-  }
-
-  /* ------------------------------------------------------------------------
-     语义网络
+     语义网络 ForceGraph
      ------------------------------------------------------------------------ */
   class ForceGraph {
     constructor(canvas, stage, options = {}) {
@@ -947,7 +1107,10 @@
       this.width = 0;
       this.height = 0;
       this.allLabels = false;
+      this.matchKeys = new Set();
+      this.focusedKey = '';
       this.initialized = false;
+      this.fitted = false;
       this.stretchFactor = 1;
       this.radial = false;
       this.bind();
@@ -984,7 +1147,7 @@
       this.canvas.height = Math.round(rect.height * dpr);
       this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       this.dpr = dpr;
-      if (!this.initialized && this.nodes.length) {
+      if (!this.fitted && this.nodes.length) {
         this.fit();
         this.initialized = true;
       } else {
@@ -1030,10 +1193,11 @@
       const shouldSettle = !hadNodes || options.fit || gainedNodes || nodes.length !== previous.size;
       this.nodes = nodes;
       this.radial = !!(data && data.radial);
-      this.selectedKey = this.selectedKey && this.nodeMap.has(this.selectedKey) ? this.selectedKey : '';
+      const propertyKey = this.selectedKey.startsWith('object_properties:')
+        && this.links.some((link) => link.propertyId && `object_properties:${link.propertyId}` === this.selectedKey);
+      this.selectedKey = this.selectedKey && (this.nodeMap.has(this.selectedKey) || propertyKey) ? this.selectedKey : '';
       this.hoverKey = '';
       if (this.radial) {
-        // 大本体采用放射状层级布局：按深度分环、按顶层分支分扇区，避免力导向布局爆炸或长期抖动
         const sameNodes = previous.size === nodes.length && nodes.every((node) => previous.has(node.key));
         if (!sameNodes || options.fit || !this.initialized) {
           this.layoutRadial();
@@ -1080,6 +1244,39 @@
     setAllLabels(value) {
       this.allLabels = !!value;
       this.draw();
+    }
+
+    setMatches(keys) {
+      this.matchKeys = new Set(keys || []);
+      this.draw();
+    }
+
+    // 将视口中心移到节点（或某个关系的两端连线中心），并保证节点处于可读的缩放比例。
+    focusKey(key) {
+      if (!this.width || !this.height) return false;
+      let x = 0;
+      let y = 0;
+      const targetNode = this.nodeMap.get(key);
+      if (targetNode) {
+        x = targetNode.x;
+        y = targetNode.y;
+      } else if (key.startsWith('object_properties:')) {
+        const propertyId = key.slice('object_properties:'.length);
+        const related = this.links.filter((link) => link.propertyId === propertyId);
+        if (!related.length) return false;
+        const endpoints = [...new Set(related.flatMap((link) => [link.source, link.target]))];
+        x = endpoints.reduce((sum, node) => sum + node.x, 0) / endpoints.length;
+        y = endpoints.reduce((sum, node) => sum + node.y, 0) / endpoints.length;
+      } else {
+        return false;
+      }
+      const nextScale = Math.min(1.45, Math.max(targetNode ? 0.95 : 0.82, Math.min(this.transform.k, 1.45)));
+      this.transform.k = nextScale;
+      this.transform.x = this.width / 2 - x * nextScale;
+      this.transform.y = this.height / 2 - y * nextScale;
+      this.focusedKey = key;
+      this.draw();
+      return true;
     }
 
     tick(settle) {
@@ -1271,7 +1468,7 @@
         maxX = Math.max(maxX, node.x + node.radius);
         maxY = Math.max(maxY, node.y + node.radius);
       });
-      const padding = 74;
+      const padding = 64;
       const width = Math.max(1, maxX - minX);
       const height = Math.max(1, maxY - minY);
       const scale = Math.min((this.width - padding * 2) / width, (this.height - padding * 2) / height, 2.4);
@@ -1279,6 +1476,7 @@
       this.transform.k = k;
       this.transform.x = this.width / 2 - ((minX + maxX) / 2) * k;
       this.transform.y = this.height / 2 - ((minY + maxY) / 2) * k;
+      this.fitted = true;
       this.draw();
     }
 
@@ -1365,16 +1563,22 @@
       ctx.scale(this.transform.k, this.transform.k);
       const scale = this.transform.k;
       const activeKey = this.hoverKey || this.selectedKey;
-      const activeNode = activeKey ? this.nodeMap.get(activeKey) : null;
+      const activeNode = (activeKey ? this.nodeMap.get(activeKey) : null)
+        || (this.selectedKey.startsWith('data_properties:') && this.focusedKey ? this.nodeMap.get(this.focusedKey) : null);
       const activeLinks = new Set();
       if (activeNode) {
         this.links.forEach((link) => {
           if (link.source === activeNode || link.target === activeNode) activeLinks.add(link);
         });
       }
+      const selectedPropertyId = this.selectedKey.startsWith('object_properties:')
+        ? this.selectedKey.slice('object_properties:'.length)
+        : '';
+      const searching = this.matchKeys.size > 0;
+      let selfLoopCount = 0;
 
       this.links.forEach((link) => {
-        const highlighted = activeLinks.has(link);
+        const highlighted = activeLinks.has(link) || (!!selectedPropertyId && link.propertyId === selectedPropertyId);
         const color = link.kind === 'subclass'
           ? `rgba(96, 165, 250, ${highlighted ? 0.9 : 0.24})`
           : link.kind === 'type'
@@ -1384,34 +1588,67 @@
         ctx.strokeStyle = color;
         ctx.lineWidth = width;
         ctx.setLineDash(link.kind === 'subclass' ? [3 / scale, 4 / scale] : []);
-        const dx = link.target.x - link.source.x;
-        const dy = link.target.y - link.source.y;
-        const distance = Math.hypot(dx, dy) || 1;
-        const ux = dx / distance;
-        const uy = dy / distance;
-        const startX = link.source.x + ux * (link.source.radius + 2);
-        const startY = link.source.y + uy * (link.source.radius + 2);
-        const endX = link.target.x - ux * (link.target.radius + 4);
-        const endY = link.target.y - uy * (link.target.radius + 4);
-        ctx.beginPath();
-        ctx.moveTo(startX, startY);
-        ctx.lineTo(endX, endY);
-        ctx.stroke();
+        let endX = 0;
+        let endY = 0;
+        let arrowAngle = 0;
+        let labelX = 0;
+        let labelY = 0;
+        if (link.source === link.target) {
+          // 自反关系（如「包含」的定义域与值域相同）画成节点上方的环，避免退化为零长度线段。
+          const node = link.source;
+          const side = selfLoopCount;
+          selfLoopCount += 1;
+          const spread = side === 0 ? -0.62 : (side % 2 === 1 ? 0.62 : (side % 4 === 2 ? -1.65 : 1.65));
+          const theta = -Math.PI / 2 + spread;
+          const startTheta = theta - 0.42;
+          const finishTheta = theta + 0.42;
+          const loopRadius = node.radius + 4;
+          const startX = node.x + Math.cos(startTheta) * loopRadius;
+          const startY = node.y + Math.sin(startTheta) * loopRadius;
+          endX = node.x + Math.cos(finishTheta) * (loopRadius + 1);
+          endY = node.y + Math.sin(finishTheta) * (loopRadius + 1);
+          const tip = loopRadius + 38 + Math.min(2, Math.floor(side / 2)) * 9;
+          const controlX = node.x + Math.cos(theta) * tip;
+          const controlY = node.y + Math.sin(theta) * tip;
+          ctx.beginPath();
+          ctx.moveTo(startX, startY);
+          ctx.quadraticCurveTo(controlX, controlY, endX, endY);
+          ctx.stroke();
+          arrowAngle = Math.atan2(endY - controlY, endX - controlX);
+          labelX = node.x + Math.cos(theta) * (tip - 4);
+          labelY = node.y + Math.sin(theta) * (tip - 4);
+        } else {
+          const dx = link.target.x - link.source.x;
+          const dy = link.target.y - link.source.y;
+          const distance = Math.hypot(dx, dy) || 1;
+          const ux = dx / distance;
+          const uy = dy / distance;
+          const startX = link.source.x + ux * (link.source.radius + 2);
+          const startY = link.source.y + uy * (link.source.radius + 2);
+          endX = link.target.x - ux * (link.target.radius + 4);
+          endY = link.target.y - uy * (link.target.radius + 4);
+          arrowAngle = Math.atan2(dy, dx);
+          labelX = (link.source.x + link.target.x) / 2;
+          labelY = (link.source.y + link.target.y) / 2;
+          ctx.beginPath();
+          ctx.moveTo(startX, startY);
+          ctx.lineTo(endX, endY);
+          ctx.stroke();
+        }
         ctx.setLineDash([]);
         if (link.kind !== 'subclass') {
-          const angle = Math.atan2(dy, dx);
           const size = (highlighted ? 5 : 3.4) / Math.max(0.65, scale);
           ctx.beginPath();
           ctx.moveTo(endX, endY);
-          ctx.lineTo(endX - Math.cos(angle - 0.42) * size, endY - Math.sin(angle - 0.42) * size);
-          ctx.lineTo(endX - Math.cos(angle + 0.42) * size, endY - Math.sin(angle + 0.42) * size);
+          ctx.lineTo(endX - Math.cos(arrowAngle - 0.42) * size, endY - Math.sin(arrowAngle - 0.42) * size);
+          ctx.lineTo(endX - Math.cos(arrowAngle + 0.42) * size, endY - Math.sin(arrowAngle + 0.42) * size);
           ctx.closePath();
           ctx.fillStyle = color;
           ctx.fill();
         }
         if (link.label && (this.allLabels || highlighted)) {
-          const midX = (link.source.x + link.target.x) / 2;
-          const midY = (link.source.y + link.target.y) / 2;
+          const midX = labelX;
+          const midY = labelY;
           const fontSize = 9.5 / Math.max(0.55, scale);
           ctx.font = `500 ${fontSize}px "Microsoft YaHei UI", sans-serif`;
           const paddingX = 5 / scale;
@@ -1439,10 +1676,12 @@
       ordered.forEach((node) => {
         const highlighted = activeKey && node.key === activeKey;
         const isSelected = node.key === this.selectedKey;
+        const isMatch = searching && this.matchKeys.has(node.key);
         const isClass = node.kind === 'class';
         const fill = isClass ? '#0e7490' : '#b45309';
         const glow = isClass ? 'rgba(34, 211, 238, 0.85)' : 'rgba(251, 191, 36, 0.8)';
         ctx.save();
+        if (searching && !isMatch && !highlighted && !isSelected) ctx.globalAlpha = 0.3;
         ctx.shadowColor = highlighted || isSelected ? glow : 'rgba(0, 0, 0, 0.45)';
         ctx.shadowBlur = (highlighted || isSelected ? 22 : 10) / Math.max(0.6, scale);
         ctx.beginPath();
@@ -1453,10 +1692,19 @@
         ctx.lineWidth = (isSelected ? 2.4 : 1.2) / Math.max(0.6, scale);
         ctx.strokeStyle = isSelected
           ? '#f4fdff'
-          : isClass
-            ? 'rgba(103, 232, 249, 0.85)'
-            : 'rgba(253, 230, 138, 0.9)';
+          : isMatch
+            ? '#fde68a'
+            : isClass
+              ? 'rgba(103, 232, 249, 0.85)'
+              : 'rgba(253, 230, 138, 0.9)';
         ctx.stroke();
+        if (isMatch && !isSelected) {
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, node.radius + 4.5 / Math.max(0.6, scale), 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(253, 230, 138, 0.88)';
+          ctx.lineWidth = 1.4 / Math.max(0.6, scale);
+          ctx.stroke();
+        }
         if (isSelected) {
           ctx.beginPath();
           ctx.arc(node.x, node.y, node.radius + 5 / Math.max(0.6, scale), 0, Math.PI * 2);
@@ -1469,28 +1717,29 @@
         ctx.restore();
       });
 
-      if (scale > 0.42) {
+      if (scale > 0.18) {
         const placed = [];
         const labels = ordered
           .map((node) => {
             const highlighted = activeKey && node.key === activeKey;
             const isSelected = node.key === this.selectedKey;
-            const fontSize = (highlighted || isSelected ? 12 : 10.5) / Math.max(0.62, scale);
-            return { node, highlighted, isSelected, fontSize, priority: isSelected ? 3 : highlighted ? 2 : 1 + node.degree / 100 };
+            const isMatch = searching && this.matchKeys.has(node.key);
+            const fontSize = (highlighted || isSelected || isMatch ? 12 : 10.5) / Math.max(0.34, scale);
+            return { node, highlighted, isSelected, isMatch, fontSize, priority: isSelected ? 4 : highlighted ? 3 : isMatch ? 2.5 : 1 + node.degree / 100 };
           })
           .sort((a, b) => b.priority - a.priority);
-        labels.forEach(({ node, highlighted, isSelected, fontSize }) => {
+        labels.forEach(({ node, highlighted, isSelected, isMatch, fontSize }) => {
           const label = node.label || node.id;
-          const font = `${highlighted || isSelected ? 600 : 500} ${fontSize}px "Microsoft YaHei UI", "PingFang SC", sans-serif`;
+          const font = `${highlighted || isSelected || isMatch ? 600 : 500} ${fontSize}px "Microsoft YaHei UI", "PingFang SC", sans-serif`;
           ctx.font = font;
           const textWidth = ctx.measureText(label).width;
-          const labelY = node.y + node.radius + 5 / Math.max(0.62, scale);
-          const padX = 2.5 / Math.max(0.62, scale);
+          const labelY = node.y + node.radius + 5 / Math.max(0.34, scale);
+          const padX = 2.5 / Math.max(0.34, scale);
           const rect = {
             x: node.x - textWidth / 2 - padX,
-            y: labelY - 1.5 / Math.max(0.62, scale),
+            y: labelY - 1.5 / Math.max(0.34, scale),
             w: textWidth + padX * 2,
-            h: fontSize + 2 / Math.max(0.62, scale),
+            h: fontSize + 2 / Math.max(0.34, scale),
           };
           if (!isSelected && !highlighted) {
             const overlaps = placed.some((other) => (
@@ -1502,13 +1751,16 @@
             if (overlaps) return;
           }
           placed.push(rect);
+          ctx.save();
+          ctx.globalAlpha = searching && !isMatch && !highlighted && !isSelected ? 0.38 : 1;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'top';
-          ctx.lineWidth = 3 / Math.max(0.62, scale);
+          ctx.lineWidth = 3 / Math.max(0.34, scale);
           ctx.strokeStyle = 'rgba(2, 7, 16, 0.9)';
           ctx.strokeText(label, node.x, labelY);
-          ctx.fillStyle = highlighted || isSelected ? '#f2fdff' : 'rgba(214, 234, 248, 0.9)';
+          ctx.fillStyle = highlighted || isSelected ? '#f2fdff' : isMatch ? '#fff7d6' : 'rgba(214, 234, 248, 0.9)';
           ctx.fillText(label, node.x, labelY);
+          ctx.restore();
         });
       }
 
@@ -1528,10 +1780,10 @@
   }
 
   /* ------------------------------------------------------------------------
-     语义网络数据：按层级广度优先，最多取 GRAPH_NODE_LIMIT 个概念类
-     （词表生成的本体有 400+ 概念类，全量力导向布局会阻塞主线程）
+     语义网络数据：按层级广度优先取前 GRAPH_NODE_LIMIT 个概念类；
+     新建或智能体刚插入的节点会被强制纳入，保证实时出现在图上。
      ------------------------------------------------------------------------ */
-  const GRAPH_NODE_LIMIT = 240;
+  const GRAPH_NODE_LIMIT = 90;
   const GRAPH_RADIAL_THRESHOLD = 150;
 
   function buildGraphData() {
@@ -1573,6 +1825,30 @@
       });
     }
     const truncated = picked.length < classes.length;
+
+    // 新建 / 智能体插入的概念类即使超出 BFS 截取上限，也必须在网络图中实时可见。
+    const forcedIds = [...(state.forcedVisible || [])].filter((id) => classIds.has(id) && !pickedIds.has(id));
+    let pending = forcedIds.slice();
+    for (let pass = 0; pass < 6 && pending.length; pass += 1) {
+      const remaining = [];
+      pending.forEach((id) => {
+        const entity = classes.find((item) => item.id === id);
+        if (!entity) return;
+        let position = null;
+        (entity.parents || []).forEach((parent) => {
+          if (!position && meta.has(parent)) position = { depth: meta.get(parent).depth + 1, branch: meta.get(parent).branch };
+        });
+        if (!position && pass < 5) {
+          remaining.push(id);
+          return;
+        }
+        if (!position) position = { depth: 0, branch: picked.length % 7 };
+        picked.push(entity);
+        pickedIds.add(id);
+        meta.set(id, position);
+      });
+      pending = remaining;
+    }
 
     const nodes = picked.map((entity) => {
       const position = meta.get(entity.id) || { depth: 0, branch: 0 };
@@ -1622,6 +1898,7 @@
             sourceKey: `classes:${domain}`,
             targetKey: `classes:${range}`,
             kind: 'object',
+            propertyId: property.id,
             label: entityLabel(property),
           });
         });
@@ -1645,15 +1922,140 @@
     };
   }
 
-  function graphLinkCount() {
-    return buildGraphData().links.length;
-  }
-
   function graphSummaryText(data) {
+    if (!state.current) return '尚未选择本体库';
     const classCount = data.nodes.filter((node) => node.kind === 'class').length;
     const individualCount = data.nodes.filter((node) => node.kind === 'individual').length;
-    const detail = data.truncated ? `（按层级截取，共 ${data.classTotal} 个概念类）` : '';
+    const detail = data.truncated ? `（按层级展示 ${classCount} / ${data.classTotal} 个）` : '';
     return `${classCount} 个概念类 · ${individualCount} 个个体 · ${data.links.length} 条语义连接${detail}`;
+  }
+
+  function graphSearchMatches(query) {
+    const needle = String(query || '').trim().toLowerCase();
+    if (!needle) return [];
+    const tokens = needle.split(/\s+/).filter(Boolean);
+    const candidates = [
+      ...currentEntities('classes').map((entity) => ({ type: 'classes', kind: '概念类', entity })),
+      ...currentEntities('individuals').map((entity) => ({ type: 'individuals', kind: '个体', entity })),
+    ];
+    const matches = [];
+    candidates.forEach(({ type, kind, entity }) => {
+      const label = entityLabel(entity);
+      const lowerLabel = label.toLowerCase();
+      const lowerId = String(entity.id).toLowerCase();
+      const aliasProperties = new Set(['skos:altLabel', 'skos:prefLabel', 'rdfs:label']);
+      const aliases = (entity.annotations || [])
+        .filter((item) => aliasProperties.has(item.property))
+        .map((item) => String(item.value || '').toLowerCase())
+        .join(' ');
+      const haystack = `${lowerLabel} ${lowerId} ${aliases}`;
+      if (!tokens.every((token) => haystack.includes(token))) return;
+      let score = 5;
+      if (lowerLabel === needle) score = 0;
+      else if (lowerLabel.startsWith(needle)) score = 1;
+      else if (lowerLabel.includes(needle)) score = 2;
+      else if (lowerId.startsWith(needle)) score = 3;
+      else if (lowerId.includes(needle)) score = 4;
+      matches.push({ type, kind, id: entity.id, label, score });
+    });
+    matches.sort((a, b) => a.score - b.score
+      || a.label.length - b.label.length
+      || a.label.localeCompare(b.label, 'zh-Hans-CN'));
+    return matches.map(({ score, ...match }) => match);
+  }
+
+  function graphSearchKeys() {
+    return state.graphSearch.matches.map((match) => `${match.type}:${match.id}`);
+  }
+
+  function updateGraphSearch(value, options = {}) {
+    const query = String(value == null ? '' : value);
+    const matches = graphSearchMatches(query);
+    state.graphSearch = {
+      query,
+      matches,
+      index: 0,
+      open: !!query.trim() && options.open !== false,
+    };
+    if (state.graph) state.graph.setMatches(matches.map((match) => `${match.type}:${match.id}`));
+    renderGraphSearch();
+  }
+
+  function handleGraphSearchKeydown(event) {
+    const search = state.graphSearch;
+    const shownCount = Math.min((search.matches || []).length, GRAPH_SEARCH_LIMIT);
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (!shownCount) return true;
+      if (!search.open) {
+        search.open = true;
+      } else {
+        const delta = event.key === 'ArrowDown' ? 1 : -1;
+        search.index = (search.index + delta + shownCount) % shownCount;
+      }
+      renderGraphSearch();
+      return true;
+    }
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      if (shownCount) chooseGraphSearchResult(Math.min(search.index, shownCount - 1));
+      return true;
+    }
+    if (event.key === 'Escape') {
+      if (search.open) {
+        event.preventDefault();
+        event.stopPropagation();
+        search.open = false;
+        renderGraphSearch();
+      }
+      return true;
+    }
+    if (event.key === 'Tab') {
+      search.open = false;
+      renderGraphSearch();
+    }
+    return false;
+  }
+
+  function renderGraphSearch() {
+    const input = $('#graph-search');
+    const results = $('#graph-search-results');
+    if (!input || !results) return;
+    const query = state.graphSearch.query.trim();
+    const open = !!query && !!state.graphSearch.open;
+    const matches = state.graphSearch.matches || [];
+    if (matches.length) state.graphSearch.index = Math.max(0, Math.min(matches.length - 1, state.graphSearch.index || 0));
+    results.hidden = !open;
+    input.setAttribute('aria-expanded', String(open));
+    if (!open) {
+      input.removeAttribute('aria-activedescendant');
+      results.innerHTML = '';
+      return;
+    }
+    if (!matches.length) {
+      input.removeAttribute('aria-activedescendant');
+      results.innerHTML = `<p class="graph-results__empty">没有匹配「${esc(query)}」的节点<em>可按名称、标识或别名搜索概念类与个体</em></p>`;
+      return;
+    }
+    const shown = matches.slice(0, GRAPH_SEARCH_LIMIT);
+    const active = Math.min(state.graphSearch.index, shown.length - 1);
+    state.graphSearch.index = active;
+    input.setAttribute('aria-activedescendant', `graph-result-${active}`);
+    results.innerHTML = `<div class="graph-results__list">${shown.map((match, index) => `<button class="graph-result${index === active ? ' is-active' : ''}" type="button" role="option" id="graph-result-${index}" aria-selected="${index === active}" data-graph-result-index="${index}" tabindex="-1">
+        <span class="graph-result__glyph graph-result__glyph--${match.type === 'classes' ? 'class' : 'individual'}" aria-hidden="true"></span>
+        <span class="graph-result__text"><strong>${highlightText(match.label, query)}</strong><em>${highlightText(match.id, query)}</em></span>
+        <span class="graph-result__kind">${esc(match.kind)}</span>
+      </button>`).join('')}</div>
+      <div class="graph-results__foot"><span>匹配 <b>${matches.length}</b> 个节点${matches.length > shown.length ? ` · 显示前 ${shown.length} 个` : ''}</span><span><kbd>↑</kbd><kbd>↓</kbd> 选择 · <kbd>Enter</kbd> 定位</span></div>`;
+  }
+
+  function chooseGraphSearchResult(index) {
+    const match = (state.graphSearch.matches || [])[index];
+    if (!match) return;
+    state.graphSearch.index = index;
+    state.graphSearch.open = false;
+    renderGraphSearch();
+    selectEntity(match.type, match.id, { scroll: true, focusGraph: true });
   }
 
   function renderGraph() {
@@ -1668,12 +2070,17 @@
     const data = buildGraphData();
     state.graph.setAllLabels(state.graphAllLabels);
     state.graph.setData(data, { fit: state.graphNeedsFit });
+    state.graph.setMatches(graphSearchKeys());
     state.graphNeedsFit = false;
     const empty = $('#graph-empty');
     if (empty) empty.hidden = data.nodes.length > 0;
+    const emptyTitle = $('#graph-empty-title');
+    const emptyHint = $('#graph-empty-hint');
+    if (emptyTitle) emptyTitle.textContent = state.current ? '当前本体库还没有可绘制的概念类' : '还没有挂载本体库';
+    if (emptyHint) emptyHint.textContent = state.current ? '点击「新建概念类」开始建模，或导入 OWL / RDF' : '请在左侧新建或导入本体库，然后开始构建本体';
     const summary = $('#graph-summary');
     if (summary) summary.textContent = graphSummaryText(data);
-    if (state.selection && state.selection.type !== 'axiom') {
+    if (state.selection) {
       state.graph.setSelected(`${state.selection.type}:${state.selection.id}`);
     } else {
       state.graph.setSelected('');
@@ -1681,54 +2088,39 @@
   }
 
   /* ------------------------------------------------------------------------
-     编辑：表单事件
+     编辑状态与保存
      ------------------------------------------------------------------------ */
   function markDirty(options = {}) {
     state.dirty = true;
     renderSaveState();
     if (options.graph !== false) scheduleGraphRefresh();
-    if (options.analysis !== false) scheduleAnalysis();
   }
 
   const scheduleGraphRefresh = debounce(() => {
     if (!state.current) return;
-    renderTree();
+    renderTopbar();
     renderTabs();
+    renderTree();
     if (state.graph) {
       const data = buildGraphData();
       state.graph.setData(data, { fit: false });
       const summary = $('#graph-summary');
       if (summary) summary.textContent = graphSummaryText(data);
+      if (state.selection) state.graph.setSelected(`${state.selection.type}:${state.selection.id}`);
     }
-  }, 420);
-
-  const scheduleAnalysis = debounce(async () => {
-    if (!state.current) return;
-    const targetId = state.currentId;
-    try {
-      const result = await api(`${API}/analyze`, { method: 'POST', body: JSON.stringify({ ontology: state.current }) });
-      if (state.currentId !== targetId) return;
-      state.stats = result.stats || state.stats;
-      state.axioms = result.axioms || state.axioms;
-      state.warnings = result.warnings || [];
-      renderHero();
-      renderTabs();
-      if (state.inspectorTab === 'axioms' || !document.activeElement || !$('#inspector-body')?.contains(document.activeElement)) {
-        renderInspector();
-      }
-    } catch (error) {
-      /* 草稿分析失败不打断编辑 */
-    }
-  }, 700);
+  }, 300);
 
   function renderSaveState(forced) {
     const node = $('#save-state');
-    if (!node) return;
-    const next = forced || (state.saving ? 'saving' : state.dirty ? 'dirty' : 'saved');
-    node.dataset.state = next;
-    const text = node.querySelector('span');
-    if (text) text.textContent = next === 'saving' ? '保存中…' : next === 'dirty' ? '有未保存更改' : next === 'error' ? '保存失败' : '已保存';
-    $('#btn-save')?.classList.toggle('is-dirty', state.dirty);
+    if (node) {
+      const next = forced || (state.saving ? 'saving' : state.dirty ? 'dirty' : 'saved');
+      node.dataset.state = next;
+      const text = node.querySelector('span');
+      if (text) text.textContent = next === 'saving' ? '保存中…' : next === 'dirty' ? '有未保存更改' : next === 'error' ? '保存失败' : '已保存';
+    }
+    const dirty = !!state.dirty && !state.saving;
+    $('#btn-save')?.classList.toggle('is-dirty', dirty);
+    $('#btn-save-node')?.classList.toggle('is-dirty', dirty);
   }
 
   function updateEntityFromInput(target) {
@@ -1740,16 +2132,17 @@
       else entity[field] = target.value;
       if (field === 'label') {
         updateEditorTitle();
-        scheduleGraphRefresh();
+        markDirty();
+      } else {
+        markDirty({ graph: false });
       }
-      markDirty({ analysis: field !== 'comment' && field !== 'label' });
       return;
     }
     const annotationIndex = target.dataset.annIndex;
     if (annotationIndex != null) {
       const annotation = entity.annotations[Number(annotationIndex)];
       if (annotation && target.dataset.annField) annotation[target.dataset.annField] = target.value;
-      markDirty({ analysis: false });
+      markDirty({ graph: false });
       return;
     }
     const restrictionIndex = target.dataset.resIndex;
@@ -1762,7 +2155,7 @@
           restriction[target.dataset.resField] = target.value;
         }
       }
-      markDirty();
+      markDirty({ graph: false });
       return;
     }
     const assertionIndex = target.dataset.asiIndex;
@@ -1770,13 +2163,13 @@
       const assertion = entity.assertions[Number(assertionIndex)];
       if (assertion && target.dataset.asiField) {
         assertion[target.dataset.asiField] = target.value;
-        const property = currentEntities('object_properties').find((item) => item.id === assertion.property);
         if (target.dataset.asiField === 'property') {
+          const property = currentEntities('object_properties').find((item) => item.id === assertion.property);
           assertion.value_type = property ? 'iri' : 'literal';
           renderEditor();
         }
       }
-      markDirty();
+      markDirty({ graph: false });
     }
   }
 
@@ -1789,11 +2182,33 @@
     title.innerHTML = `${esc(entity.label || entity.id)} <span class="onto-entity-badge onto-entity-badge--${esc(state.selection.type)}">${esc(info ? info.en : '')}</span>`;
   }
 
-  /* ------------------------------------------------------------------------
-     保存 / 删除 / 公理
-     ------------------------------------------------------------------------ */
-  async function saveOntology() {
-    if (!state.current || !state.currentId || state.saving) return;
+  function updateAxiomFromInput(target) {
+    if (!state.current) return;
+    const index = Number(target.dataset.axiomIndex);
+    const axiom = (state.current.axioms || [])[index];
+    const field = target.dataset.axiomField;
+    if (!axiom || !field) return;
+    axiom[field] = target.value;
+    if (field === 'type') {
+      if (axiom.type === 'Custom') {
+        axiom.predicate = axiom.predicate || 'rdfs:seeAlso';
+      } else {
+        axiom.predicate = '';
+      }
+      const scroll = $('#entity-editor')?.scrollTop || 0;
+      markDirty({ graph: false });
+      renderEditor();
+      const body = $('#entity-editor');
+      if (body) body.scrollTop = scroll;
+      return;
+    }
+    const preview = $(`[data-axiom-preview="${index}"]`);
+    if (preview) preview.textContent = axiomStatementText(axiom);
+    markDirty({ graph: false });
+  }
+
+  async function saveOntology(options = {}) {
+    if (!state.current || !state.currentId || state.saving) return false;
     const targetId = state.currentId;
     state.saving = true;
     renderSaveState('saving');
@@ -1802,27 +2217,30 @@
         method: 'PUT',
         body: JSON.stringify({ ontology: state.current }),
       });
-      if (state.currentId !== targetId) return;
+      if (state.currentId !== targetId) return false;
       state.current = result.ontology;
       state.stats = result.stats;
       state.axioms = result.axioms;
       state.warnings = result.warnings;
       state.updatedAt = result.updated_at;
       state.dirty = false;
-      renderHero();
-      renderTabs();
-      renderTree();
-      renderEditor();
-      if (state.inspectorTab === 'axioms') renderInspector();
-      await refreshList();
-      toast('本体已保存', 'success');
+      await refreshList(false);
+      renderAll();
+      if (!options.silent) toast('本体库已保存', 'success');
+      return true;
     } catch (error) {
       renderSaveState('error');
       toast(error.message, 'error', 6000);
+      return false;
     } finally {
       state.saving = false;
       renderSaveState();
     }
+  }
+
+  async function ensureSaved() {
+    if (!state.dirty) return true;
+    return saveOntology({ silent: true });
   }
 
   function cleanReferences(type, id) {
@@ -1860,8 +2278,8 @@
     const entity = selectedEntity();
     if (!entity) return;
     const ok = await askConfirm({
-      title: '删除实体',
-      message: `确定删除 <strong>${esc(entity.label || entity.id)}</strong>（${esc(entity.id)}）吗？所有引用该实体的父子关系、限制与公理将一并清理。`,
+      title: `删除${TYPES[state.selection.type].label}`,
+      message: `确定删除 <strong>${esc(entity.label || entity.id)}</strong>（${esc(entity.id)}）吗？引用它的父子关系、限制与断言会一并清理。`,
       confirmLabel: '删除',
       danger: true,
     });
@@ -1869,85 +2287,16 @@
     const type = state.selection.type;
     state.current[type] = state.current[type].filter((item) => item.id !== entity.id);
     cleanReferences(type, entity.id);
-    state.selection = null;
-    state.draftAxiom = false;
-    state.dirty = true;
-    renderAll();
-    await saveOntology();
-    toast('实体已删除', 'success');
-  }
-
-  async function saveAxiomFromForm() {
-    const type = $('#axiom-type')?.value || 'SubClassOf';
-    const subject = $('#axiom-subject')?.value || '';
-    const object = ($('#axiom-object')?.value || '').trim();
-    const predicate = ($('#axiom-predicate')?.value || '').trim();
-    const note = ($('#axiom-note')?.value || '').trim();
-    if (!subject || !object) {
-      toast('公理必须选择主语并填写宾语', 'warn');
-      return;
-    }
-    if (type === 'Custom' && !predicate) {
-      toast('Custom 公理需要填写谓词', 'warn');
-      return;
-    }
-    const customId = state.draftAxiom ? uid('ax') : state.editingAxiomId;
-    const axiom = { id: customId, type, subject, object, predicate, note };
-    state.current.axioms = (state.current.axioms || []).filter((item) => item.id !== customId);
-    state.current.axioms.push(axiom);
-    state.dirty = true;
-    state.draftAxiom = false;
-    renderEditor();
-    await saveOntology();
-    const added = state.axioms.find((item) => item.custom_id === customId);
-    if (added) state.selection = { type: 'axiom', id: added.id };
-    renderEditor();
-    renderInspector();
-    toast('公理已保存', 'success');
-  }
-
-  async function deleteSelectedAxiom() {
-    const axiom = state.axioms.find((item) => item.id === (state.selection && state.selection.id));
-    if (!axiom || !axiom.custom || !axiom.custom_id) return;
-    const ok = await askConfirm({
-      title: '删除自定义公理',
-      message: `确定删除这条公理吗？<br><code>${esc(axiom.statement)}</code>`,
-      confirmLabel: '删除',
-      danger: true,
-    });
-    if (!ok) return;
-    state.current.axioms = (state.current.axioms || []).filter((item) => item.id !== axiom.custom_id);
+    state.forcedVisible.delete(entity.id);
     state.selection = null;
     state.dirty = true;
     renderAll();
-    await saveOntology();
-    toast('公理已删除', 'success');
-  }
-
-  function startNewAxiom() {
-    state.inspectorTab = 'axioms';
-    state.selection = null;
-    state.draftAxiom = true;
-    state.editingAxiomId = '';
-    renderEditor();
-    renderInspector();
-  }
-
-  function locateAxiomEntity(key) {
-    const axiom = state.axioms.find((item) => item.id === (state.selection && state.selection.id));
-    if (!axiom) return;
-    const id = key === 'subject' ? axiom.subject : axiom.object;
-    const found = allEntities().find((item) => item.entity.id === id);
-    if (found) {
-      selectEntity(found.type, found.entity.id, { scroll: true });
-      toast(`已定位到 ${esc(found.entity.label || found.entity.id)}`, 'info', 1800);
-    } else {
-      toast('该公理引用的实体不在当前本体中', 'warn');
-    }
+    const saved = await saveOntology({ silent: true });
+    if (saved) toast(`${TYPES[type].label}已删除`, 'success');
   }
 
   /* ------------------------------------------------------------------------
-     新建实体 / 本体 / 重置
+     新建实体 / 新建本体库 / 本体库设置
      ------------------------------------------------------------------------ */
   function blankEntity(type, id, label) {
     if (type === 'classes') {
@@ -1963,23 +2312,47 @@
     return { id, label, comment: '', types: [], assertions: [], annotations: [] };
   }
 
-  function openNewEntityModal() {
-    const type = state.activeType;
+  function openNewEntityModal(typeOverride) {
+    if (!state.current) return;
+    const type = TYPES[typeOverride] ? typeOverride : state.activeType;
+    state.activeType = type;
+    renderTabs();
+    renderTree();
     const info = TYPES[type];
+    const selectedClassId = state.selection && state.selection.type === 'classes' ? state.selection.id : '';
+    const classes = sortEntities(currentEntities('classes'));
+    const classOptions = (selected, placeholder) => `<option value="">${esc(placeholder)}</option>${classes.map((item) => `<option value="${esc(item.id)}"${item.id === selected ? ' selected' : ''}>${esc(entityLabel(item))} · ${esc(item.id)}</option>`).join('')}`;
+    let extraFields = '';
+    if (type === 'object_properties') {
+      extraFields = `<div class="onto-field onto-field--wide new-entity-flow"><em class="onto-field__hint">对象关系（Object Property）连接两个概念类：定义域是起点，值域是终点，可在右侧继续配置逆关系、父属性与传递 / 对称等特征。</em></div>
+        ${fieldHTML('定义域 · Domain（起点）', `<select id="new-entity-domain">${classOptions(selectedClassId, '暂不指定')}</select>`, { hint: 'rdfs:domain：拥有该关系的概念类' })}
+        ${fieldHTML('值域 · Range（终点）', `<select id="new-entity-range">${classOptions('', classes.length ? '暂不指定，稍后在右侧设置' : '请先创建概念类')}</select>`, { hint: 'rdfs:range：关系指向的概念类' })}`;
+    } else if (type === 'data_properties') {
+      const ranges = [...DATATYPES];
+      extraFields = `<div class="onto-field onto-field--wide new-entity-flow"><em class="onto-field__hint">数据属性（Datatype Property）把概念类连接到字面量字段，例如「年龄 → xsd:integer」「姓名 → xsd:string」。</em></div>
+        ${fieldHTML('定义域 · Domain', `<select id="new-entity-domain">${classOptions(selectedClassId, '暂不指定')}</select>`, { hint: 'rdfs:domain：该字段所属的概念类' })}
+        ${fieldHTML('值域 · Range（数据类型）', `<select id="new-entity-range">${ranges.map((item) => `<option value="${esc(item)}"${item === 'xsd:string' ? ' selected' : ''}>${esc(item)}</option>`).join('')}</select>`, { hint: 'rdfs:range：字面量数据类型' })}
+        <label class="onto-check onto-field--wide"><input type="checkbox" id="new-entity-functional"> 函数式 Functional（每个个体最多一个值）</label>`;
+    } else if (type === 'individuals') {
+      extraFields = `<div class="onto-field onto-field--wide new-entity-flow"><em class="onto-field__hint">命名个体（Named Individual）是概念类的具体实例，创建后可在右侧添加多个类型与属性断言。</em></div>
+        ${fieldHTML('所属概念类 · rdf:type', `<select id="new-entity-types">${classOptions(selectedClassId, '暂不指定')}</select>`, { hint: '可先选一个主要类型，创建后在右侧继续添加' })}`;
+    }
+    const parentHint = type === 'classes' && state.selection && state.selection.type === 'classes'
+      ? `当前将挂到已选父类 ${esc(state.selection.id)} 下`
+      : '';
     openModal({
-      eyebrow: 'NEW ENTITY',
+      eyebrow: `NEW ${info.en}`,
       title: `新建${info.label}`,
       body: `<div class="onto-form-grid">
-        ${fieldHTML('标识（IRI 片段）', `<input id="new-entity-id" placeholder="例如 Person" autocomplete="off">`, { hint: '字母开头，可包含数字、下划线、点与连字符' })}
-        ${fieldHTML('中文标签', `<input id="new-entity-label" placeholder="例如 人" autocomplete="off">`)}
-        ${fieldHTML('说明', `<textarea id="new-entity-comment" rows="2" placeholder="可选"></textarea>`, { wide: true })}
+        ${fieldHTML('标识（IRI 片段）', `<input id="new-entity-id" placeholder="${type === 'classes' ? '例如 ChronicDisease' : '例如 hasChronicDisease'}" autocomplete="off">`, { hint: '字母、下划线或中文开头，可包含数字、下划线、点与连字符' })}
+        ${fieldHTML('中文标签', `<input id="new-entity-label" placeholder="${type === 'classes' ? '例如 慢病' : '例如 所患慢病'}" autocomplete="off">`, { hint: 'rdfs:label' })}
+        ${fieldHTML('注释', `<textarea id="new-entity-comment" rows="2" placeholder="可选：一句自然语言定义"></textarea>`, { wide: true })}
+        ${extraFields}
+        ${parentHint ? `<div class="onto-field onto-field--wide"><em class="onto-field__hint">${parentHint}；创建后可在右侧继续编辑 SubClass Of、注释与限制。</em></div>` : ''}
       </div>`,
       footer: `<button class="btn btn--ghost" type="button" data-close-modal>取消</button>
         <button class="btn btn--primary" type="button" data-modal-primary data-action="modal-create-entity">创建${esc(info.label)}</button>`,
     });
-    const input = $('#new-entity-id');
-    if (input) input.focus();
-    window.setTimeout(() => $('#new-entity-id')?.focus(), 40);
   }
 
   function createEntityFromModal() {
@@ -1997,31 +2370,51 @@
     }
     const entity = blankEntity(type, id, label || id);
     entity.comment = comment;
+    if (type === 'object_properties') {
+      const domain = $('#new-entity-domain')?.value || '';
+      const range = $('#new-entity-range')?.value || '';
+      entity.domain = domain ? [domain] : [];
+      entity.range = range ? [range] : [];
+    } else if (type === 'data_properties') {
+      const domain = $('#new-entity-domain')?.value || '';
+      entity.domain = domain ? [domain] : [];
+      entity.range = $('#new-entity-range')?.value || 'xsd:string';
+      entity.functional = !!$('#new-entity-functional')?.checked;
+    } else if (type === 'individuals') {
+      const owner = $('#new-entity-types')?.value || '';
+      entity.types = owner ? [owner] : [];
+    }
     state.current[type].push(entity);
+    state.dirty = true;
     closeModal();
+    state.activeType = type;
+    if (type === 'classes') state.forcedVisible.add(id);
     selectEntity(type, id, { scroll: true });
-    markDirty();
-    toast(`已创建${TYPES[type].label} ${label || id}，点击保存写入数据库`, 'success');
+    renderGraph();
+    renderTopbar();
+    renderSaveState();
+    toast(`已创建${TYPES[type].label}「${label || id}」，已选中并实时更新网络图；点击保存写入本体库`, 'success', 4600);
   }
 
   function openNewOntologyModal() {
+    const baseName = state.current && state.current.meta ? state.current.meta.name : '';
     openModal({
-      eyebrow: 'NEW ONTOLOGY',
-      title: '新建本体',
+      eyebrow: 'NEW ONTOLOGY LIBRARY',
+      title: '新建本体库',
       body: `<div class="onto-form-grid">
-        ${fieldHTML('本体名称', `<input id="new-onto-name" value="新建本体" autocomplete="off">`)}
-        ${fieldHTML('前缀', `<input id="new-onto-prefix" value="onto" autocomplete="off">`)}
-        ${fieldHTML('命名空间 IRI', `<input id="new-onto-iri" value="https://ontology.kingsware.cn/onto" autocomplete="off">`, { wide: true })}
-        ${fieldHTML('描述', `<textarea id="new-onto-description" rows="3"></textarea>`, { wide: true })}
+        ${fieldHTML('本体库名称', '<input id="new-onto-name" value="新建本体库" autocomplete="off">')}
+        ${fieldHTML('前缀', '<input id="new-onto-prefix" value="onto" autocomplete="off">', { hint: '用于生成命名空间与标识' })}
+        ${fieldHTML('命名空间 IRI', '<input id="new-onto-iri" value="https://ontology.kingsware.cn/onto" autocomplete="off">', { wide: true })}
+        ${fieldHTML('描述', '<textarea id="new-onto-description" rows="2" placeholder="可选：本体库的用途与范围"></textarea>', { wide: true })}
         <div class="onto-field onto-field--wide"><span>初始内容</span>
           <div class="onto-radio-cards">
-            <label class="onto-radio-card"><input type="radio" name="new-onto-template" value="blank" checked><span><strong>空白本体</strong><em>从零开始建模</em></span></label>
-            <label class="onto-radio-card"><input type="radio" name="new-onto-template" value="copy"><span><strong>复制当前本体</strong><em>保留全部实体与公理</em></span></label>
+            <label class="onto-radio-card"><input type="radio" name="new-onto-template" value="blank" checked><span><strong>空白本体库</strong><em>从零开始建模</em></span></label>
+            <label class="onto-radio-card"><input type="radio" name="new-onto-template" value="copy"><span><strong>复制当前本体库</strong><em>${esc(baseName || '当前本体库')} 的全部实体</em></span></label>
           </div>
         </div>
       </div>`,
       footer: `<button class="btn btn--ghost" type="button" data-close-modal>取消</button>
-        <button class="btn btn--primary" type="button" data-modal-primary data-action="modal-create-ontology">创建本体</button>`,
+        <button class="btn btn--primary" type="button" data-modal-primary data-action="modal-create-ontology">创建本体库</button>`,
     });
   }
 
@@ -2032,7 +2425,7 @@
     const description = ($('#new-onto-description')?.value || '').trim();
     const template = document.querySelector('input[name="new-onto-template"]:checked')?.value || 'blank';
     if (!name) {
-      toast('请填写本体名称', 'warn');
+      toast('请填写本体库名称', 'warn');
       return;
     }
     const button = $('[data-action="modal-create-ontology"]');
@@ -2050,9 +2443,10 @@
         }),
       });
       closeModal();
+      state.dirty = false;
       await refreshList();
       await loadOntology(result.id);
-      toast('本体已创建', 'success');
+      toast(`本体库「${name}」已创建`, 'success');
     } catch (error) {
       toast(error.message, 'error', 6000);
     } finally {
@@ -2060,10 +2454,48 @@
     }
   }
 
+  function openLibrarySettingsModal() {
+    if (!state.current) return;
+    const meta = state.current.meta || {};
+    openModal({
+      eyebrow: 'ONTOLOGY LIBRARY SETTINGS',
+      title: '本体库设置',
+      body: `<div class="onto-form-grid">
+        ${fieldHTML('本体库名称', `<input id="lib-meta-name" value="${esc(meta.name || '')}" autocomplete="off">`)}
+        ${fieldHTML('前缀', `<input id="lib-meta-prefix" value="${esc(meta.prefix || '')}" autocomplete="off">`)}
+        ${fieldHTML('命名空间 IRI', `<input id="lib-meta-iri" value="${esc(meta.iri || '')}" autocomplete="off">`, { wide: true, hint: 'Protégé 的 Ontology IRI；修改后仅影响后续导出中的命名空间' })}
+        ${fieldHTML('版本', `<input id="lib-meta-version" value="${esc(meta.version || '')}" autocomplete="off">`)}
+        ${fieldHTML('描述', `<textarea id="lib-meta-description" rows="3">${esc(meta.description || '')}</textarea>`, { wide: true })}
+      </div>`,
+      footer: `<button class="btn btn--ghost" type="button" data-close-modal>取消</button>
+        <button class="btn btn--primary" type="button" data-modal-primary data-action="modal-save-library">保存设置</button>`,
+    });
+  }
+
+  async function saveLibrarySettingsFromModal() {
+    if (!state.current) return;
+    const name = ($('#lib-meta-name')?.value || '').trim();
+    const prefix = ($('#lib-meta-prefix')?.value || '').trim();
+    const iri = ($('#lib-meta-iri')?.value || '').trim();
+    const version = ($('#lib-meta-version')?.value || '').trim();
+    const description = ($('#lib-meta-description')?.value || '').trim();
+    if (!name) {
+      toast('请填写本体库名称', 'warn');
+      return;
+    }
+    state.current.meta = { ...(state.current.meta || {}), name, prefix, iri, version, description };
+    state.dirty = true;
+    closeModal();
+    renderTopbar();
+    renderSaveState();
+    await saveOntology();
+  }
+
   async function resetCurrentOntology() {
+    if (!state.builtin) return;
     const ok = await askConfirm({
-      title: '重置内置示例',
-      message: '将把当前内置示例恢复为初始的社会世界模型，所有本地修改都会丢失。确定继续吗？',
+      title: '重置内置本体库',
+      message: '将把当前内置本体库恢复为初始的社会世界模型，所有本地修改（包括智能体写入的内容）都会丢失。确定继续吗？',
       confirmLabel: '重置',
       danger: true,
     });
@@ -2071,48 +2503,90 @@
     try {
       await api(`${API}/${encodeURIComponent(state.currentId)}/reset`, { method: 'POST' });
       await loadOntology(state.currentId);
-      await refreshList();
-      toast('示例本体已重置', 'success');
+      await refreshList(false);
+      toast('内置本体库已重置', 'success');
+    } catch (error) {
+      toast(error.message, 'error', 6000);
+    }
+  }
+
+  function clearWorkspace() {
+    state.currentId = null;
+    state.current = null;
+    state.selection = null;
+    state.stats = {};
+    state.axioms = [];
+    state.warnings = [];
+    state.updatedAt = '';
+    state.builtin = false;
+    state.dirty = false;
+    state.activeType = 'classes';
+    state.inspectorTab = 'entity';
+    state.showAllAxioms = false;
+    state.search = '';
+    state.collapsed = new Set();
+    state.forcedVisible = new Set();
+    state.graphNeedsFit = true;
+    state.graphSearch = { query: '', matches: [], index: 0, open: false };
+    const entitySearch = $('#entity-search');
+    if (entitySearch) entitySearch.value = '';
+    const graphSearch = $('#graph-search');
+    if (graphSearch) graphSearch.value = '';
+    renderAll();
+  }
+
+  async function deleteOntologyById(targetId) {
+    const item = state.list.find((entry) => entry.id === targetId);
+    const isCurrent = targetId === state.currentId;
+    if (!targetId || (!item && !isCurrent)) return;
+    const name = (isCurrent && state.current?.meta?.name) || item?.name || targetId;
+    const builtin = isCurrent ? state.builtin : !!item?.builtin;
+    const ok = await askConfirm({
+      title: '删除本体库',
+      message: `确定删除本体库 <strong>${esc(name)}</strong> 吗？其中的全部概念类、关系、数据属性、个体与公理将一并删除，该操作不可撤销。${builtin ? '<br><span class="onto-confirm-note">这是内置示例本体库；删除后不会再自动恢复。</span>' : ''}`,
+      confirmLabel: '删除本体库',
+      danger: true,
+    });
+    if (!ok) return;
+    try {
+      await api(`${API}/${encodeURIComponent(targetId)}`, { method: 'DELETE' });
+      if (isCurrent) {
+        state.currentId = null;
+        state.dirty = false;
+        await refreshList();
+        const next = state.list[0];
+        if (next) await loadOntology(next.id);
+        else clearWorkspace();
+      } else {
+        await refreshList();
+      }
+      toast(`本体库「${name}」已删除`, 'success');
     } catch (error) {
       toast(error.message, 'error', 6000);
     }
   }
 
   async function deleteCurrentOntology() {
-    if (state.builtin) return;
-    const ok = await askConfirm({
-      title: '删除本体',
-      message: `确定删除本体 <strong>${esc(state.current.meta.name)}</strong> 吗？该操作不可撤销。`,
-      confirmLabel: '删除',
-      danger: true,
-    });
-    if (!ok) return;
-    try {
-      await api(`${API}/${encodeURIComponent(state.currentId)}`, { method: 'DELETE' });
-      await refreshList();
-      const next = state.list[0];
-      if (next) await loadOntology(next.id);
-      toast('本体已删除', 'success');
-    } catch (error) {
-      toast(error.message, 'error', 6000);
-    }
+    if (!state.currentId || !state.current) return;
+    closeMenus();
+    await deleteOntologyById(state.currentId);
   }
 
   /* ------------------------------------------------------------------------
-     导入 / 导出 / 预览
+     导入 / 导出 / 源码预览
      ------------------------------------------------------------------------ */
   function openImportModal() {
     openModal({
-      eyebrow: 'IMPORT OWL',
+      eyebrow: 'IMPORT OWL / RDF',
       title: '导入 OWL / RDF',
       wide: true,
       body: `<div class="onto-form-grid">
         <div class="onto-field onto-field--wide"><span>选择文件</span>
           <label class="onto-file-drop" id="import-drop">
-            <input type="file" id="import-file" accept=".owl,.rdf,.xml,.ttl,.json,text/turtle,application/rdf+xml,application/json">
+            <input type="file" id="import-file" accept=".owl,.rdf,.xml,.owx,.ttl,.json,text/turtle,application/rdf+xml,application/owl+xml,application/json">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <strong>点击选择或拖拽文件到此处</strong>
-            <em>支持 RDF/XML (.owl/.rdf)、Turtle (.ttl) 与 SWM JSON</em>
+            <em>支持 Protégé OWL/XML、RDF/XML (.owl/.rdf)、Turtle (.ttl) 与 SWM JSON</em>
             <em id="import-filename">尚未选择文件</em>
           </label>
         </div>
@@ -2120,6 +2594,7 @@
           <span>格式</span>
           <select id="import-format">
             <option value="auto">自动识别</option>
+            <option value="owlxml">OWL/XML（Protégé）</option>
             <option value="rdfxml">RDF/XML</option>
             <option value="turtle">Turtle</option>
             <option value="json">SWM JSON</option>
@@ -2128,14 +2603,14 @@
         <div class="onto-field">
           <span>导入目标</span>
           <select id="import-target">
-            <option value="new">创建为新本体</option>
-            <option value="overwrite">覆盖当前本体（${esc(state.current?.meta.name || '')}）</option>
+            <option value="new">创建为新本体库</option>
+            <option value="overwrite">覆盖当前本体库（${esc(state.current?.meta.name || '')}）</option>
           </select>
         </div>
         <div class="onto-field onto-field--wide">
           <span>或直接粘贴 RDF / OWL 文本</span>
-          <textarea id="import-content" rows="9" placeholder="&lt;?xml version=&quot;1.0&quot;?&gt; ... 或 @prefix ..."></textarea>
-          <em class="onto-field__hint">导入后会先映射为工作台的实体模型：类、对象属性、数据属性、个体与公理。</em>
+          <textarea id="import-content" rows="8" placeholder="&lt;?xml version=&quot;1.0&quot;?&gt; ... 或 @prefix ..."></textarea>
+          <em class="onto-field__hint">导入后会映射为工作台的实体模型：概念类、对象属性、数据属性、个体与公理。</em>
         </div>
       </div>`,
       footer: `<button class="btn btn--ghost" type="button" data-close-modal>取消</button>
@@ -2160,23 +2635,39 @@
     }
   }
 
+  function guessImportFormat(text) {
+    const head = String(text || '').replace(/^\uFEFF/, '').trimStart();
+    if (head.startsWith('{') || head.startsWith('[')) return 'json';
+    if (head.startsWith('<')) {
+      const probe = head.replace(/^(?:<\?xml[^>]*\?>\s*)?(?:<!--[\s\S]*?-->\s*)*/i, '');
+      const root = probe.match(/^<([A-Za-z_][\w.-]*:)?Ontology\b([^>]*)>/);
+      if (root) {
+        const prefix = (root[1] || '').replace(':', '');
+        const attrs = root[2];
+        const owlNs = 'http://www.w3.org/2002/07/owl#'.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const attr = prefix ? 'xmlns:' + prefix : 'xmlns';
+        if (new RegExp('(?:^|\\s)' + attr + '\\s*=\\s*["\']' + owlNs + '["\']').test(attrs)) return 'owlxml';
+      }
+      return 'rdfxml';
+    }
+    if (/^\s*(?:@prefix|@base|prefix\b|base\b)/im.test(head) || /@prefix/i.test(head.slice(0, 4096))) return 'turtle';
+    return 'auto';
+  }
+
   function readImportFile(file) {
     if (!file) return;
     const name = $('#import-filename');
     if (name) name.textContent = `${file.name} · ${(file.size / 1024).toFixed(1)} KB`;
     const reader = new FileReader();
     reader.onload = () => {
+      const text = String(reader.result || '');
       const content = $('#import-content');
-      if (content) content.value = String(reader.result || '');
+      if (content) content.value = text;
+      const format = $('#import-format');
+      if (format) format.value = guessImportFormat(text);
     };
+    reader.onerror = () => toast(`读取文件失败：${file.name}`, 'error', 5000);
     reader.readAsText(file, 'utf-8');
-    const format = $('#import-format');
-    if (format) {
-      const suffix = file.name.split('.').pop().toLowerCase();
-      if (['ttl', 'turtle'].includes(suffix)) format.value = 'turtle';
-      else if (['owl', 'rdf', 'xml'].includes(suffix)) format.value = 'rdfxml';
-      else if (suffix === 'json') format.value = 'json';
-    }
   }
 
   async function importFromModal() {
@@ -2205,10 +2696,11 @@
         }),
       });
       closeModal();
+      state.dirty = false;
       await refreshList();
       await loadOntology(result.id);
       const warningCount = (result.warnings || []).length;
-      toast(`导入完成：${result.stats.classes} 个概念类、${result.stats.object_properties} 条关系${warningCount ? `，${warningCount} 条提示` : ''}`, warningCount ? 'warn' : 'success', 5200);
+      toast(`导入完成：${result.stats.classes} 个概念类、${result.stats.object_properties} 个对象属性${warningCount ? `，${warningCount} 条提示` : ''}`, warningCount ? 'warn' : 'success', 5200);
     } catch (error) {
       toast(error.message, 'error', 7000);
     } finally {
@@ -2219,18 +2711,11 @@
     }
   }
 
-  async function ensureSaved() {
-    if (state.dirty) {
-      await saveOntology();
-    }
-  }
-
   async function exportCurrent(format) {
     if (!state.currentId) return;
-    $('#export-menu').hidden = true;
-    $('[data-action="toggle-export"]')?.setAttribute('aria-expanded', 'false');
-    await ensureSaved();
-    if (state.dirty) return;
+    closeMenus();
+    const saved = await ensureSaved();
+    if (!saved) return;
     const url = `${API}/${encodeURIComponent(state.currentId)}/export?format=${encodeURIComponent(format)}`;
     const anchor = document.createElement('a');
     anchor.href = url;
@@ -2242,6 +2727,8 @@
   }
 
   function openPreviewModal() {
+    if (!state.currentId) return;
+    const exportUrl = `${API}/${encodeURIComponent(state.currentId)}/export?format=rdfxml`;
     openModal({
       eyebrow: 'OWL SOURCE',
       title: 'OWL 源码预览',
@@ -2252,8 +2739,8 @@
           <option value="turtle">Turtle (.ttl)</option>
           <option value="json">JSON</option>
         </select>
-        <a class="onto-preview-link" href="/ontology/swm-social-world.owl" target="_blank" rel="noopener">挂载的 OWL 文件 ↗</a>
-        <span class="onto-preview-hint">预览的是最近保存的版本，编辑中的修改请先保存</span>
+        <a class="onto-preview-link" href="${exportUrl}" target="_blank" rel="noopener">打开当前 OWL 文件 ↗</a>
+        <span class="onto-preview-hint">预览的是最近保存的版本，编辑中的修改会先自动保存</span>
       </div>
       <pre class="onto-code onto-code--tall" id="preview-code">正在生成…</pre>`,
       footer: `<button class="btn btn--ghost" type="button" data-close-modal>关闭</button>
@@ -2270,7 +2757,8 @@
     if (!code) return;
     code.textContent = '正在生成…';
     try {
-      await ensureSaved();
+      const saved = await ensureSaved();
+      if (!saved) throw new Error('保存失败，无法生成源码预览');
       const response = await fetch(`${API}/${encodeURIComponent(state.currentId)}/export?format=${encodeURIComponent(format)}`);
       if (!response.ok) throw new Error(`生成失败（${response.status}）`);
       code.textContent = await response.text();
@@ -2296,7 +2784,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     模态框
+     模态框与下拉菜单
      ------------------------------------------------------------------------ */
   function openModal({ eyebrow = 'ONTOLOGY', title, body, footer = '', wide = false, narrow = false }) {
     const modal = $('#onto-modal');
@@ -2310,10 +2798,9 @@
     panel.classList.toggle('onto-modal__panel--narrow', !!narrow);
     modal.hidden = false;
     document.body.style.overflow = 'hidden';
-    window.setTimeout(() => {
-      const focusTarget = modal.querySelector('input:not([type="radio"]):not([type="file"]), textarea, select, button[data-modal-primary]');
-      if (focusTarget) focusTarget.focus();
-    }, 60);
+    const candidates = $$('input:not([type="radio"]):not([type="file"]):not([type="hidden"]), textarea, select, button[data-modal-primary]', modal);
+    const focusTarget = candidates.find((el) => el.offsetParent !== null && !el.disabled);
+    if (focusTarget) focusTarget.focus({ preventScroll: true });
   }
 
   function closeModal(result = false) {
@@ -2324,7 +2811,6 @@
     if (state.modalResolve) {
       state.modalResolve(result);
       state.modalResolve = null;
-      state.confirmResolve = null;
     }
   }
 
@@ -2346,11 +2832,31 @@
     closeModal(true);
   }
 
+  function closeMenus() {
+    const exportMenu = $('#export-menu');
+    if (exportMenu) exportMenu.hidden = true;
+    const moreMenu = $('#more-menu');
+    if (moreMenu) moreMenu.hidden = true;
+    $('[data-action="toggle-export"]')?.setAttribute('aria-expanded', 'false');
+    $('[data-action="toggle-more"]')?.setAttribute('aria-expanded', 'false');
+  }
+
   function toggleExportMenu() {
     const menu = $('#export-menu');
     const button = $('[data-action="toggle-export"]');
     if (!menu) return;
     const next = menu.hidden;
+    closeMenus();
+    menu.hidden = !next;
+    button?.setAttribute('aria-expanded', String(next));
+  }
+
+  function toggleMoreMenu() {
+    const menu = $('#more-menu');
+    const button = $('[data-action="toggle-more"]');
+    if (!menu) return;
+    const next = menu.hidden;
+    closeMenus();
     menu.hidden = !next;
     button?.setAttribute('aria-expanded', String(next));
   }
@@ -2358,217 +2864,33 @@
   /* ------------------------------------------------------------------------
      事件绑定
      ------------------------------------------------------------------------ */
-  function bindEvents() {
-    document.addEventListener('click', (event) => {
-      const actionEl = event.target.closest('[data-action]');
-      if (actionEl) {
-        const action = actionEl.dataset.action;
-        handleAction(action, actionEl, event);
-        return;
-      }
-      const exportEl = event.target.closest('[data-export]');
-      if (exportEl) {
-        exportCurrent(exportEl.dataset.export);
-        return;
-      }
-      if (event.target.closest('[data-close-modal]')) {
-        closeModal(false);
-        return;
-      }
-      const entityType = event.target.closest('[data-entity-type]');
-      if (entityType) {
-        switchEntityType(entityType.dataset.entityType);
-        return;
-      }
-      const inspectorTab = event.target.closest('[data-inspector]');
-      if (inspectorTab) {
-        state.inspectorTab = inspectorTab.dataset.inspector;
-        renderInspector();
-        return;
-      }
-      const selectAxiom = event.target.closest('[data-select-axiom]');
-      if (selectAxiom) {
-        selectEntity('axiom', selectAxiom.dataset.selectAxiom);
-        return;
-      }
-      const toggleNode = event.target.closest('[data-toggle-node]');
-      if (toggleNode) {
-        event.stopPropagation();
-        const id = toggleNode.dataset.toggleNode;
-        if (state.collapsed.has(id)) state.collapsed.delete(id);
-        else state.collapsed.add(id);
-        renderTree();
-        return;
-      }
-      const treeNode = event.target.closest('[data-select-id]');
-      if (treeNode) {
-        selectEntity(treeNode.dataset.selectType, treeNode.dataset.selectId);
-        return;
-      }
-      const graphAction = event.target.closest('[data-graph-action]');
-      if (graphAction) {
-        handleGraphAction(graphAction.dataset.graphAction);
-        return;
-      }
-      if (!event.target.closest('#export-wrap')) {
-        const menu = $('#export-menu');
-        if (menu && !menu.hidden) {
-          menu.hidden = true;
-          $('[data-action="toggle-export"]')?.setAttribute('aria-expanded', 'false');
-        }
-      }
-    });
-
-    document.addEventListener('keydown', (event) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
-        event.preventDefault();
-        saveOntology();
-        return;
-      }
-      if (event.key === 'Escape') {
-        const modal = $('#onto-modal');
-        if (modal && !modal.hidden) {
-          closeModal(false);
-          return;
-        }
-        const menu = $('#export-menu');
-        if (menu && !menu.hidden) {
-          menu.hidden = true;
-          return;
-        }
-      }
-      if (event.key === '/' && !event.ctrlKey && !event.metaKey) {
-        const target = event.target;
-        const tag = target.tagName;
-        if (!['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) && !target.isContentEditable) {
-          event.preventDefault();
-          $('#entity-search')?.focus();
-        }
-      }
-      if (event.key === 'Enter') {
-        const modal = $('#onto-modal');
-        if (modal && !modal.hidden) {
-          const target = event.target;
-          if (target.tagName === 'INPUT' && target.type !== 'radio' && target.type !== 'file') {
-            const primary = modal.querySelector('[data-modal-primary]');
-            if (primary) {
-              event.preventDefault();
-              primary.click();
-            }
-          }
-        }
-      }
-    });
-
-    document.addEventListener('input', (event) => {
-      const target = event.target;
-      if (target.id === 'entity-search') {
-        state.search = target.value;
-        renderTree();
-        return;
-      }
-      if (target.id === 'axiom-filter') {
-        state.axiomFilter = target.value;
-        applyAxiomFilter();
-        return;
-      }
-      if (target.dataset.ontoMeta) {
-        if (!state.current) return;
-        state.current.meta[target.dataset.ontoMeta] = target.value;
-        markDirty({ analysis: false });
-        return;
-      }
-      if (target.closest('#entity-editor')) updateEntityFromInput(target);
-    });
-
-    document.addEventListener('change', (event) => {
-      const target = event.target;
-      if (target.id === 'ontology-select') {
-        handleOntologySwitch(target);
-        return;
-      }
-      if (target.id === 'graph-individuals') {
-        state.graphIndividuals = target.checked;
-        renderGraph();
-        return;
-      }
-      if (target.id === 'graph-all-labels') {
-        state.graphAllLabels = target.checked;
-        state.graph?.setAllLabels(target.checked);
-        return;
-      }
-      if (target.dataset.pickerAdd) {
-        addPickerValue(target.dataset.pickerAdd, target.value);
-        return;
-      }
-      if (target.dataset.characteristic) {
-        const entity = selectedEntity();
-        if (!entity) return;
-        const key = target.dataset.characteristic;
-        entity.characteristics = entity.characteristics || [];
-        if (target.checked) {
-          if (!entity.characteristics.includes(key)) entity.characteristics.push(key);
-        } else {
-          entity.characteristics = entity.characteristics.filter((item) => item !== key);
-        }
-        markDirty({ analysis: false });
-        return;
-      }
-      if (target.closest('#entity-editor') && (target.dataset.annIndex != null || target.dataset.resIndex != null || target.dataset.asiIndex != null)) {
-        updateEntityFromInput(target);
-        if (target.dataset.resField === 'kind' || target.dataset.resField === 'on_property') renderEditor();
-        return;
-      }
-      if (target.dataset.field && target.closest('#entity-editor')) {
-        updateEntityFromInput(target);
-        return;
-      }
-      if (target.dataset.resField === 'kind' || target.dataset.resField === 'on_property') {
-        updateEntityFromInput(target);
-        renderEditor();
-        return;
-      }
-      if (target.dataset.asiField === 'property') {
-        updateEntityFromInput(target);
-      }
-    });
-
-    document.addEventListener('pointerdown', (event) => {
-      const target = event.target;
-      if (target.closest('#export-wrap') || target.closest('#export-menu')) return;
-      const menu = $('#export-menu');
-      if (menu && !menu.hidden && !event.target.closest('[data-action="toggle-export"]')) {
-        menu.hidden = true;
-        $('[data-action="toggle-export"]')?.setAttribute('aria-expanded', 'false');
-      }
-    });
-
-    window.addEventListener('beforeunload', (event) => {
-      if (!state.dirty) return;
-      event.preventDefault();
-      event.returnValue = '';
-    });
-
-    $('#entity-tree')?.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        const node = event.target.closest('[data-select-id]');
-        if (node) {
-          event.preventDefault();
-          selectEntity(node.dataset.selectType, node.dataset.selectId);
-        }
-      }
-    });
+  function toggleFullscreen() {
+    const section = $('#graph-section');
+    if (!section) return;
+    if (document.fullscreenElement || section.classList.contains('is-fullscreen')) {
+      section.classList.remove('is-fullscreen');
+      syncFullscreenButton();
+      if (document.fullscreenElement) document.exitFullscreen?.();
+      window.setTimeout(() => { state.graph?.resize(); state.graph?.fit(); }, 80);
+      return;
+    }
+    section.classList.add('is-fullscreen');
+    syncFullscreenButton();
+    if (section.requestFullscreen) {
+      section.requestFullscreen().catch(() => { /* 退化为页面内全屏样式 */ });
+    }
+    window.setTimeout(() => { state.graph?.resize(); state.graph?.fit(); }, 80);
   }
 
-  function applyAxiomFilter() {
-    const query = state.axiomFilter.trim().toLowerCase();
-    $$('.onto-axiom-item').forEach((item) => {
-      item.hidden = !!query && !(item.dataset.searchText || '').includes(query);
-    });
-    $$('[data-axiom-group]').forEach((group) => {
-      const visible = $$('.onto-axiom-item', group).some((item) => !item.hidden);
-      group.hidden = !visible;
-    });
+  function syncFullscreenButton() {
+    const section = $('#graph-section');
+    const button = $('[data-graph-action="fullscreen"]');
+    if (!section || !button) return;
+    const active = section.classList.contains('is-fullscreen');
+    const label = active ? '退出全屏' : '全屏查看';
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.setAttribute('aria-pressed', String(active));
   }
 
   function addPickerValue(field, value) {
@@ -2579,6 +2901,49 @@
     if (!entity[field].includes(value)) entity[field].push(value);
     renderEditor();
     markDirty();
+  }
+
+  function addAxiom() {
+    if (!state.current) return;
+    const classes = sortEntities(currentEntities('classes'));
+    if (!classes.length) {
+      toast('请先新建至少一个概念类，再新增公理', 'warn', 4200);
+      return;
+    }
+    const selected = state.selection && state.selection.type === 'classes'
+      ? classes.find((item) => item.id === state.selection.id)
+      : null;
+    const subject = selected ? selected.id : classes[0].id;
+    const other = classes.find((item) => item.id !== subject);
+    const axiom = {
+      id: uid('axiom'),
+      type: other ? 'DisjointClasses' : 'SubClassOf',
+      subject,
+      object: other ? other.id : subject,
+      predicate: '',
+      note: '',
+    };
+    state.current.axioms = Array.isArray(state.current.axioms) ? state.current.axioms : [];
+    state.current.axioms.push(axiom);
+    state.inspectorTab = 'axioms';
+    state.showAllAxioms = false;
+    markDirty({ graph: false });
+    renderTopbar();
+    renderEditor();
+    const cards = $$('.axiom-card', $('#entity-editor'));
+    const last = cards[cards.length - 1];
+    if (last) last.scrollIntoView({ block: 'nearest' });
+    toast('已添加一条公理，请确认类型、主语、宾语或补充自定义谓词后保存', 'success', 4200);
+  }
+
+  function editAxiomSource(sourceId) {
+    const found = allEntities().find((item) => item.entity.id === sourceId);
+    if (!found) {
+      toast(`未找到公理来源实体：${sourceId}`, 'warn');
+      return;
+    }
+    selectEntity(found.type, sourceId, { scroll: true, focusGraph: true });
+    toast('已定位到公理来源实体，请在对应字段中修改后保存', 'info', 3000);
   }
 
   async function handleAction(action, element, event) {
@@ -2592,38 +2957,67 @@
       case 'new-entity':
         openNewEntityModal();
         break;
+      case 'new-class':
+        openNewEntityModal('classes');
+        break;
+      case 'new-object-property':
+        openNewEntityModal('object_properties');
+        break;
+      case 'new-data-property':
+        openNewEntityModal('data_properties');
+        break;
+      case 'new-individual':
+        openNewEntityModal('individuals');
+        break;
+      case 'open-axioms':
+        state.inspectorTab = 'axioms';
+        renderEditor();
+        $('#entity-editor')?.scrollTo({ top: 0 });
+        break;
+      case 'add-axiom':
+        addAxiom();
+        break;
+      case 'remove-axiom': {
+        if (!state.current || !Array.isArray(state.current.axioms)) break;
+        const index = Number(element.dataset.index);
+        if (!Number.isInteger(index) || !state.current.axioms[index]) break;
+        state.current.axioms.splice(index, 1);
+        markDirty({ graph: false });
+        renderTopbar();
+        renderEditor();
+        toast('已移除公理，保存后生效', 'info', 2400);
+        break;
+      }
+      case 'toggle-all-axioms':
+        state.showAllAxioms = !state.showAllAxioms;
+        renderEditor();
+        break;
+      case 'edit-axiom-source':
+        editAxiomSource(element.dataset.sourceId);
+        break;
       case 'new-ontology':
         openNewOntologyModal();
+        break;
+      case 'refresh-list':
+        await refreshList(true);
+        toast('本体库列表已刷新', 'info', 1800);
+        break;
+      case 'edit-library':
+        closeMenus();
+        openLibrarySettingsModal();
         break;
       case 'import':
         openImportModal();
         break;
       case 'preview':
+        closeMenus();
         openPreviewModal();
         break;
       case 'toggle-export':
         toggleExportMenu();
         break;
-      case 'new-axiom':
-        startNewAxiom();
-        break;
-      case 'save-axiom':
-        await saveAxiomFromForm();
-        break;
-      case 'delete-axiom':
-        await deleteSelectedAxiom();
-        break;
-      case 'cancel-axiom':
-        state.draftAxiom = false;
-        state.selection = null;
-        renderEditor();
-        renderInspector();
-        break;
-      case 'locate-axiom-subject':
-        locateAxiomEntity('subject');
-        break;
-      case 'locate-axiom-object':
-        locateAxiomEntity('object');
+      case 'toggle-more':
+        toggleMoreMenu();
         break;
       case 'add-restriction': {
         const entity = selectedEntity();
@@ -2631,7 +3025,7 @@
         entity.restrictions = entity.restrictions || [];
         entity.restrictions.push({ on_property: '', kind: 'some', filler: '', cardinality: null });
         renderEditor();
-        markDirty();
+        markDirty({ graph: false });
         break;
       }
       case 'remove-restriction': {
@@ -2639,7 +3033,7 @@
         if (!entity) break;
         entity.restrictions.splice(Number(element.dataset.index), 1);
         renderEditor();
-        markDirty();
+        markDirty({ graph: false });
         break;
       }
       case 'add-annotation': {
@@ -2648,7 +3042,7 @@
         entity.annotations = entity.annotations || [];
         entity.annotations.push({ property: 'rdfs:seeAlso', value: '', lang: '' });
         renderEditor();
-        markDirty({ analysis: false });
+        markDirty({ graph: false });
         break;
       }
       case 'remove-annotation': {
@@ -2656,7 +3050,7 @@
         if (!entity) break;
         entity.annotations.splice(Number(element.dataset.index), 1);
         renderEditor();
-        markDirty({ analysis: false });
+        markDirty({ graph: false });
         break;
       }
       case 'add-assertion': {
@@ -2672,7 +3066,7 @@
           lang: '',
         });
         renderEditor();
-        markDirty();
+        markDirty({ graph: false });
         break;
       }
       case 'remove-assertion': {
@@ -2680,7 +3074,7 @@
         if (!entity) break;
         entity.assertions.splice(Number(element.dataset.index), 1);
         renderEditor();
-        markDirty();
+        markDirty({ graph: false });
         break;
       }
       case 'remove-picker': {
@@ -2693,9 +3087,11 @@
         break;
       }
       case 'reset-ontology':
+        closeMenus();
         await resetCurrentOntology();
         break;
       case 'delete-ontology':
+        closeMenus();
         await deleteCurrentOntology();
         break;
       case 'modal-create-entity':
@@ -2703,6 +3099,9 @@
         break;
       case 'modal-create-ontology':
         await createOntologyFromModal();
+        break;
+      case 'modal-save-library':
+        await saveLibrarySettingsFromModal();
         break;
       case 'modal-import':
         await importFromModal();
@@ -2728,36 +3127,229 @@
     else if (action === 'fullscreen') toggleFullscreen();
   }
 
-  function toggleFullscreen() {
-    const section = $('#graph-section');
-    if (!section) return;
-    if (document.fullscreenElement) {
-      document.exitFullscreen?.();
-      return;
-    }
-    if (section.requestFullscreen) {
-      section.requestFullscreen().catch(() => section.classList.toggle('is-fullscreen'));
-    } else {
-      section.classList.toggle('is-fullscreen');
-    }
-  }
-
-  async function handleOntologySwitch(select) {
-    const nextId = select.value;
-    if (!nextId || nextId === state.currentId) return;
-    if (state.dirty) {
-      const ok = await askConfirm({
-        title: '切换本体',
-        message: '当前本体还有未保存的更改，切换后这些修改会丢失。确定继续吗？',
-        confirmLabel: '放弃并切换',
-        danger: true,
-      });
-      if (!ok) {
-        select.value = state.currentId;
+  function bindEvents() {
+    document.addEventListener('click', (event) => {
+      const actionEl = event.target.closest('[data-action]');
+      if (actionEl) {
+        handleAction(actionEl.dataset.action, actionEl, event);
         return;
       }
-    }
-    await loadOntology(nextId);
+      const exportEl = event.target.closest('[data-export]');
+      if (exportEl) {
+        exportCurrent(exportEl.dataset.export);
+        return;
+      }
+      if (event.target.closest('[data-close-modal]')) {
+        closeModal(false);
+        return;
+      }
+      const deleteLibrary = event.target.closest('[data-delete-library]');
+      if (deleteLibrary) {
+        deleteOntologyById(deleteLibrary.dataset.deleteLibrary);
+        return;
+      }
+      const library = event.target.closest('[data-library-id]');
+      if (library) {
+        switchLibrary(library.dataset.libraryId);
+        return;
+      }
+      const sideTab = event.target.closest('[data-side-tab]');
+      if (sideTab) {
+        setSideTab(sideTab.dataset.sideTab);
+        return;
+      }
+      const inspectorTab = event.target.closest('[data-inspector-tab]');
+      if (inspectorTab) {
+        state.inspectorTab = inspectorTab.dataset.inspectorTab === 'axioms' ? 'axioms' : 'entity';
+        renderEditor();
+        $('#entity-editor')?.scrollTo({ top: 0 });
+        return;
+      }
+      const graphResult = event.target.closest('[data-graph-result-index]');
+      if (graphResult) {
+        chooseGraphSearchResult(Number(graphResult.dataset.graphResultIndex));
+        return;
+      }
+      const entityType = event.target.closest('[data-entity-type]');
+      if (entityType) {
+        switchEntityType(entityType.dataset.entityType);
+        return;
+      }
+      const toggleNode = event.target.closest('[data-toggle-node]');
+      if (toggleNode) {
+        event.stopPropagation();
+        const id = toggleNode.dataset.toggleNode;
+        if (state.collapsed.has(id)) state.collapsed.delete(id);
+        else state.collapsed.add(id);
+        renderTree();
+        return;
+      }
+      const treeNode = event.target.closest('[data-select-id]');
+      if (treeNode) {
+        selectEntity(treeNode.dataset.selectType, treeNode.dataset.selectId);
+        return;
+      }
+      const graphAction = event.target.closest('[data-graph-action]');
+      if (graphAction) {
+        handleGraphAction(graphAction.dataset.graphAction);
+      }
+    });
+
+    document.addEventListener('pointerdown', (event) => {
+      const target = event.target;
+      if (!target.closest('#graph-search-wrap') && state.graphSearch.open) {
+        state.graphSearch.open = false;
+        renderGraphSearch();
+      }
+      if (target.closest('#export-wrap') || target.closest('#more-wrap')) return;
+      closeMenus();
+    });
+
+    document.addEventListener('focusin', (event) => {
+      if (event.target.id === 'graph-search' && state.graphSearch.query.trim() && !state.graphSearch.open) {
+        state.graphSearch.open = true;
+        renderGraphSearch();
+      }
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      const section = $('#graph-section');
+      if (!section) return;
+      if (!document.fullscreenElement) section.classList.remove('is-fullscreen');
+      syncFullscreenButton();
+      window.setTimeout(() => { state.graph?.resize(); state.graph?.fit(); }, 80);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.target.id === 'graph-search' && handleGraphSearchKeydown(event)) return;
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+        event.preventDefault();
+        saveOntology();
+        return;
+      }
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        const modal = $('#onto-modal');
+        if (modal && !modal.hidden) return;
+        event.preventDefault();
+        const input = $('#graph-search');
+        if (input) {
+          input.focus({ preventScroll: true });
+          input.select();
+        }
+        return;
+      }
+      if (event.key === 'Escape') {
+        const modal = $('#onto-modal');
+        if (modal && !modal.hidden) {
+          closeModal(false);
+          return;
+        }
+        if (state.graphSearch.open) {
+          state.graphSearch.open = false;
+          renderGraphSearch();
+          return;
+        }
+        closeMenus();
+        return;
+      }
+      if (event.key === '/' && !event.ctrlKey && !event.metaKey) {
+        const target = event.target;
+        const tag = target.tagName;
+        if (!['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) && !target.isContentEditable) {
+          event.preventDefault();
+          setSideTab('entities', { focusSearch: true });
+        }
+      }
+      if (event.key === 'Enter') {
+        const modal = $('#onto-modal');
+        if (modal && !modal.hidden) {
+          const target = event.target;
+          if (target.tagName === 'INPUT' && target.type !== 'radio' && target.type !== 'file' && target.type !== 'checkbox') {
+            const primary = modal.querySelector('[data-modal-primary]');
+            if (primary) {
+              event.preventDefault();
+              primary.click();
+            }
+          }
+        }
+      }
+    });
+
+    document.addEventListener('input', (event) => {
+      const target = event.target;
+      if (target.id === 'entity-search') {
+        state.search = target.value;
+        renderTree();
+        return;
+      }
+      if (target.id === 'graph-search') {
+        updateGraphSearch(target.value, { open: true });
+        return;
+      }
+      if (target.closest('#entity-editor')) {
+        if (target.dataset.axiomIndex != null) {
+          if (target.tagName !== 'SELECT') updateAxiomFromInput(target);
+          return;
+        }
+        updateEntityFromInput(target);
+      }
+    });
+
+    document.addEventListener('change', (event) => {
+      const target = event.target;
+      if (target.id === 'graph-individuals') {
+        state.graphIndividuals = target.checked;
+        renderGraph();
+        return;
+      }
+      if (target.id === 'graph-all-labels') {
+        state.graphAllLabels = target.checked;
+        state.graph?.setAllLabels(target.checked);
+        return;
+      }
+      if (target.dataset.pickerAdd) {
+        addPickerValue(target.dataset.pickerAdd, target.value);
+        return;
+      }
+      if (target.dataset.characteristic) {
+        const entity = selectedEntity();
+        if (!entity) return;
+        const key = target.dataset.characteristic;
+        entity.characteristics = entity.characteristics || [];
+        if (target.checked) {
+          if (!entity.characteristics.includes(key)) entity.characteristics.push(key);
+        } else {
+          entity.characteristics = entity.characteristics.filter((item) => item !== key);
+        }
+        markDirty({ graph: false });
+        return;
+      }
+      if (target.closest('#entity-editor')) {
+        if (target.dataset.axiomIndex != null) {
+          updateAxiomFromInput(target);
+          return;
+        }
+        updateEntityFromInput(target);
+        if (target.dataset.resField === 'kind' || target.dataset.resField === 'on_property') renderEditor();
+        return;
+      }
+    });
+
+    window.addEventListener('beforeunload', (event) => {
+      if (!state.dirty) return;
+      event.preventDefault();
+      event.returnValue = '';
+    });
+
+    $('#entity-tree')?.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        const node = event.target.closest('[data-select-id]');
+        if (node) {
+          event.preventDefault();
+          selectEntity(node.dataset.selectType, node.dataset.selectId);
+        }
+      }
+    });
   }
 
   /* ------------------------------------------------------------------------

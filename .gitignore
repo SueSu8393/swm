@@ -12,6 +12,13 @@ data/*.db-wal
 data/*.db-shm
 *.log
 
+# 本体智能体运行时会话 / 截图等本地产物
+data/ontology-agent/
+data/dsh-home/
+data/_shots/
+data/_e2e_downloads/
+data/*.bak
+
 # 参考素材
 .ref/
 

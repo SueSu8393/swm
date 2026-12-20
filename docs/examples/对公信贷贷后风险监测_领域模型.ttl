@@ -1,0 +1,319 @@
+# SWM 产品设计 · 领域模型（OWL 2 Turtle）
+# 项目：对公信贷贷后风险监测（示例）；由当前已保存数据实时导出，请以导出时刻数据为准。
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix dke: <https://kingsware.com/swm/ontology/dke#> .
+@prefix : <https://kingsware.com/swm/ontology/design/ds-demo-credit/> .
+
+:ontology a owl:Ontology ;
+    rdfs:label "对公信贷贷后风险监测（示例） · 领域设计模型"@zh ;
+    rdfs:comment "由 SWM 产品设计 Skill「应用智能体产品设计」实时导出；状态：complete。" ;
+    owl:versionInfo "1.0.0 / 2026-12-20 09:36:15" ;
+    dcterms:source "《应用智能体产品生产闭环之：产品设计指南》（1216）" ;
+    dcterms:created "2026-12-20 09:27:33" ;
+    dcterms:modified "2026-12-20 09:27:33" ;
+    dke:designStatus "complete" ;
+    dke:generatedAt "2026-12-20 09:36:15" .
+
+:domain a dke:Domain ;
+    rdfs:label "对公信贷贷后风险管理"@zh ;
+    dke:industryBoundary "J6620 货币银行服务" ;
+    dke:targetOrganization "城市商业银行（示例）" ;
+    rdfs:comment "覆盖对公存量授信客户的贷后监测、风险信号核查、风险分类调整建议与处置跟踪，涉及公司金融、风险管理、授信审批和支行客户经理岗位。不覆盖贷前营销、个人信贷、核销与不良资产处置执行。" .
+
+:thisProject a owl:NamedIndividual, dke:DesignProject ;
+    rdfs:label "对公信贷贷后风险监测（示例）"@zh ;
+    dke:designSkill "应用智能体产品设计" ;
+    dke:skillVersion "1.0.0" ;
+    dke:designStatus "complete" ;
+    dke:operatesIn :domain ;
+    dke:businessGoal "更早识别贷后风险信号，减少客户经理重复取数与手工整理，让风险核查、分类调整和处置跟踪形成有依据、可留痕的闭环。" ;
+    dke:domainBoundary "以“对公信贷客户贷后风险闭环”为主线，锁定公司金融、风险管理、授信审批和支行客户经理岗位；覆盖贷后检查、信号核查、分类调整建议、处置跟踪；不扩展到零售信贷、核销与法律清收。" ;
+    dke:valueProposition "面向同领域对公信贷机构的领域普适应用智能体：以统一领域模型连接风险信号、核查与处置，让客户经理减负、风险管理前移、领导决策有据。产品形态为任务驱动 + 闭环行动智能体集群，而非一次性定制报表。" ;
+    dke:deliveryScope "本期交付面向对公客户经理、风险管理岗和分管行领导的“贷后风险监测与核查闭环”：优先上线 CA-01、CA-02 与 TD-01。不含自动调整风险分类、自动冻结账户、个人信贷与不良资产清收。" ;
+    dke:knowledgeAndInformation "事实信息：客户基本信息、授信额度与期限、还款记录、账户流水、司法与舆情等授权数据；知识信息：风险信号分级规则、贷后检查制度、分类调整制度、客户经理核查经验。既有信息：核心系统与预警系统数据；应有信息缺口：部分外部舆情与关联交易信息尚无授权接入，需确认可得性；隐性知识：客户经理判断信号可信度的经验，需通过访谈萃取为核查要点。" ;
+    dke:automationConfig "CA-01 风险信号监测全自动采集、规则打分与分级，不自动采取管控措施；CA-02 自动生成核查任务、推荐核查要点并提醒超期，核查结论、整改确认必须由客户经理或贷后管理岗人工确认。TD-01 自动更新态势，领导审议与督办决策由人负责。" ;
+    dke:interactionConfig "客户经理：人机交互，待办列表与核查表单，信号出现后 ≤ 60 秒在工作台可见，界面刷新反馈 ≤ 800 毫秒；跨系统任务流转采用机机交互并留痕；风险升级由风险管理岗与客户经理人人交互确认。所有涉及判断、否决、担责的节点保留人工操作。" ;
+    dke:integrationConfig "与信贷核心系统对接读取客户、授信、还款数据，每日增量、T+0 查询，责任方为信息科技部；与预警系统双向交互信号与反馈，准实时（≤ 5 分钟），责任方风险监测团队；与贷后管理系统对接核查记录，读写，责任方贷后管理团队。所有接口按岗位权限与最小必要授权；外部舆情接口未获批前由风险管理岗人工录入公开信息替代，并标记来源。" ;
+    dke:validationAndRelease "先以脱敏模拟数据完成原型走查：客户经理核对信号准确率与核查任务可用性，风险管理岗核对规则依据，分管领导确认态势视图。内部评审覆盖设计、本体、业务三视角；目标用户业务线与 IT 线逐条确认采纳意见；用户签署设计确认书后发布 v1.0 并移交生成阶段。验收标准：关键信号可追溯到证据、人工确认记录完整、反馈时延满足约定。后续需求走独立设计变更流程。" .
+
+:Concept_637bcc4370 a owl:Class ;
+    rdfs:label "对公信贷客户"@zh ;
+    rdfs:comment "在银行取得或申请对公授信的法人及其他组织。" ;
+    dke:sourceStage "宏观建模" .
+
+:Concept_67d02c960f a owl:Class ;
+    rdfs:label "授信"@zh ;
+    rdfs:comment "银行给予对公客户的信用额度及其使用安排。" ;
+    dke:sourceStage "宏观建模" .
+
+:Concept_1abe9d074f a owl:Class ;
+    rdfs:label "贷后检查"@zh ;
+    rdfs:comment "授信存续期内，对客户经营、财务、担保及资金用途进行的持续核查。" ;
+    dke:sourceStage "宏观建模" .
+
+:Concept_a69053af14 a owl:Class ;
+    rdfs:label "风险信号"@zh ;
+    rdfs:comment "可能预示客户偿债能力或履约意愿恶化的可观察事实或线索。" ;
+    dke:sourceStage "宏观建模" .
+
+:Concept_6fe9bc8f96 a owl:Class ;
+    rdfs:label "风险预警"@zh ;
+    rdfs:comment "风险信号达到规则阈值后形成的待核查提示。" ;
+    dke:sourceStage "宏观建模" .
+
+:Concept_f21bc339af a owl:Class ;
+    rdfs:label "风险分类"@zh ;
+    rdfs:comment "按监管与行内制度对授信资产风险程度划分的档次。" ;
+    dke:sourceStage "宏观建模" .
+
+:Concept_f6d94bb142 a owl:Class ;
+    rdfs:label "处置措施"@zh ;
+    rdfs:comment "为缓释、控制或化解风险而采取的整改、压降、增信等措施。" ;
+    dke:sourceStage "宏观建模" .
+
+:thisProject dke:modelsConcept :Concept_637bcc4370 .
+:thisProject dke:modelsConcept :Concept_67d02c960f .
+:thisProject dke:modelsConcept :Concept_1abe9d074f .
+:thisProject dke:modelsConcept :Concept_a69053af14 .
+:thisProject dke:modelsConcept :Concept_6fe9bc8f96 .
+:thisProject dke:modelsConcept :Concept_f21bc339af .
+:thisProject dke:modelsConcept :Concept_f6d94bb142 .
+
+:Relation_6dd67e46c0 a owl:ObjectProperty ;
+    rdfs:label "持有授信"@zh ;
+    rdfs:comment "一个客户可持有多笔授信。" ;
+    rdfs:domain :Concept_637bcc4370 ;
+    rdfs:range :Concept_67d02c960f .
+
+:Relation_34fe63e198 a owl:ObjectProperty ;
+    rdfs:label "对应贷后检查"@zh ;
+    rdfs:comment "每笔存续授信都应按制度和风险状况接受贷后检查。" ;
+    rdfs:domain :Concept_67d02c960f ;
+    rdfs:range :Concept_1abe9d074f .
+
+:Relation_e1d09dd96a a owl:ObjectProperty ;
+    rdfs:label "发现风险信号"@zh ;
+    rdfs:comment "检查事实可用于识别新的风险信号。" ;
+    rdfs:domain :Concept_1abe9d074f ;
+    rdfs:range :Concept_a69053af14 .
+
+:Relation_8cc90ed173 a owl:ObjectProperty ;
+    rdfs:label "触发风险预警"@zh ;
+    rdfs:comment "达到规则阈值的信号生成待核查预警。" ;
+    rdfs:domain :Concept_a69053af14 ;
+    rdfs:range :Concept_6fe9bc8f96 .
+
+:Relation_35a1903183 a owl:ObjectProperty ;
+    rdfs:label "推动处置"@zh ;
+    rdfs:comment "核实后的风险预警进入处置与跟踪。" ;
+    rdfs:domain :Concept_6fe9bc8f96 ;
+    rdfs:range :Concept_f6d94bb142 .
+
+:Relation_b8e6d24af1 a owl:ObjectProperty ;
+    rdfs:label "依据风险预警"@zh ;
+    rdfs:comment "风险预警及核实结果是分类调整建议的重要依据。" ;
+    rdfs:domain :Concept_f21bc339af ;
+    rdfs:range :Concept_6fe9bc8f96 .
+
+:Rule_e36fecc18d a owl:NamedIndividual, dke:BusinessRule ;
+    rdfs:label "风险信号分级规则"@zh ;
+    dke:ruleStatement "风险信号按影响程度、紧迫性与可信度分为高、中、低三级；高风险信号须在当日进入核查。" ;
+    dke:ruleBasis "示例行内贷后管理制度（虚构，待用真实制度校验）" .
+:thisProject dke:hasBusinessRule :Rule_e36fecc18d .
+
+:Rule_02056ba8fc a owl:NamedIndividual, dke:BusinessRule ;
+    rdfs:label "分类调整建议规则"@zh ;
+    dke:ruleStatement "出现逾期且实质性风险信号得到核实的，应生成风险分类下调建议并提交有权审批人确认。" ;
+    dke:ruleBasis "示例监管与行内风险分类要求（待核实）" .
+:thisProject dke:hasBusinessRule :Rule_02056ba8fc .
+
+:Rule_823733f36e a owl:NamedIndividual, dke:BusinessRule ;
+    rdfs:label "人工决策边界规则"@zh ;
+    dke:ruleStatement "智能体只能生成核查建议、分类调整建议和处置建议，不得自动调整风险分类、不得自动冻结账户或放款。" ;
+    dke:ruleBasis "风险管控权责边界与人工留痕要求" .
+:thisProject dke:hasBusinessRule :Rule_823733f36e .
+
+:Role_e98916474e a owl:NamedIndividual, dke:RolePosition ;
+    rdfs:label "分管风险管理副行长"@zh ;
+    dke:roleType "领导" ;
+    dke:department "行长室" ;
+    dke:duty "听取重点客户风险态势，审定重大风险分类调整与处置方案。" .
+:thisProject dke:hasRole :Role_e98916474e .
+
+:Role_87ba854438 a owl:NamedIndividual, dke:RolePosition ;
+    rdfs:label "风险监测与综合岗"@zh ;
+    dke:roleType "综合部门" ;
+    dke:department "风险管理部" ;
+    dke:duty "归集各业务部门风险信息，形成决策参考材料；只做信息综合与督查，不替代业务判断。" .
+:thisProject dke:hasRole :Role_87ba854438 .
+
+:Role_d0ac371dfa a owl:NamedIndividual, dke:RolePosition ;
+    rdfs:label "对公客户经理"@zh ;
+    dke:roleType "职能与业务部门" ;
+    dke:department "公司金融部 / 支行" ;
+    dke:duty "开展贷后检查，核实风险信号，录入核查事实并跟踪整改。" .
+:thisProject dke:hasRole :Role_d0ac371dfa .
+
+:Role_2cfd881171 a owl:NamedIndividual, dke:RolePosition ;
+    rdfs:label "授信审批岗"@zh ;
+    dke:roleType "职能与业务部门" ;
+    dke:department "授信审批部" ;
+    dke:duty "对风险分类调整和风险缓释措施给出专业审查意见。" .
+:thisProject dke:hasRole :Role_2cfd881171 .
+
+:ProblemEvent_18a2ba37d8 a owl:NamedIndividual, dke:ProblemEvent ;
+    rdfs:label "风险信号发现滞后"@zh ;
+    dke:phenomenon "客户已出现经营恶化迹象，但贷后检查记录仍为正常，风险在逾期后才暴露。" ;
+    dke:rootCause "外部信号分散、客户经理取数耗时，缺少跨来源自动比对。" ;
+    dke:crux "信号缺少统一汇聚与按风险程度排序的核查触发。" ;
+    dke:solution "构建按角色分层的风险信号监测与核查任务推荐。" ;
+    dke:frequency "4"^^xsd:integer ;
+    dke:impact "5"^^xsd:integer .
+:thisProject dke:hasProblemEvent :ProblemEvent_18a2ba37d8 .
+
+:ProblemEvent_3f44e942a6 a owl:NamedIndividual, dke:ProblemEvent ;
+    rdfs:label "核查与处置记录不闭环"@zh ;
+    dke:phenomenon "客户经理线下核查后未及时登记，处置进度靠邮件询问。" ;
+    dke:rootCause "核查、审批、整改记录分散在不同表单，缺少统一状态。" ;
+    dke:crux "没有把“信号—核查—处置—反馈”串成可追踪链路。" ;
+    dke:solution "生成核查待办、处置台账与超期提醒，保留人工确认。" ;
+    dke:frequency "4"^^xsd:integer ;
+    dke:impact "4"^^xsd:integer .
+:thisProject dke:hasProblemEvent :ProblemEvent_3f44e942a6 .
+
+:GoalEvent_a1a60f932b a owl:NamedIndividual, dke:GoalEvent ;
+    rdfs:label "高风险信号提前核查"@zh ;
+    dke:targetState "高风险信号在出现当日进入客户经理核查待办，处置过程可追踪。" ;
+    dke:goalCondition "获得合法授权的账户、还款与外部风险数据，并建立分级规则。" ;
+    dke:keyPath "汇聚信号 → 分级排序 → 推送核查 → 登记事实 → 反馈结果。" ;
+    dke:metric "信号出现至首次核查平均时长" ;
+    dke:weight "5"^^xsd:integer .
+:thisProject dke:hasGoalEvent :GoalEvent_a1a60f932b .
+
+:GoalEvent_c8f65de7a5 a owl:NamedIndividual, dke:GoalEvent ;
+    rdfs:label "风险态势一屏总览"@zh ;
+    dke:targetState "分管领导可按机构、行业与风险等级查看重点客户态势。" ;
+    dke:goalCondition "统一客户、授信、预警与处置的语义口径。" ;
+    dke:keyPath "统一领域模型 → 指标计算 → 分层视图 → 定期复盘。" ;
+    dke:metric "重点客户风险态势更新及时率" ;
+    dke:weight "4"^^xsd:integer .
+:thisProject dke:hasGoalEvent :GoalEvent_c8f65de7a5 .
+
+:Capability_TD_01 a owl:NamedIndividual, dke:ProductCapability ;
+    rdfs:label "贷后风险态势总览"@zh ;
+    dke:nodeCode "TD-01" ;
+    dke:capabilityType "任务驱动" ;
+    dke:targetRole "分管行领导 / 风险管理部" ;
+    dke:behaviorType "决策支持" ;
+    dke:ioDescription "风险指标与重点事项 → 分层态势与风险清单" ;
+    dke:implementationCarrier "应用智能体 + 可视化呈现" .
+:thisProject dke:hasCapability :Capability_TD_01 .
+
+:Capability_TD_02 a owl:NamedIndividual, dke:ProductCapability ;
+    rdfs:label "风险处置任务分解与督办"@zh ;
+    dke:nodeCode "TD-02" ;
+    dke:capabilityType "任务驱动" ;
+    dke:targetRole "分管行领导 / 风险管理部" ;
+    dke:behaviorType "决策" ;
+    dke:ioDescription "领导批示与处置目标 → 责任到岗的任务与督办台账" ;
+    dke:implementationCarrier "应用智能体" .
+:thisProject dke:hasCapability :Capability_TD_02 .
+
+:Capability_CA_01 a owl:NamedIndividual, dke:ProductCapability ;
+    rdfs:label "贷后风险信号监测"@zh ;
+    dke:nodeCode "CA-01" ;
+    dke:capabilityType "闭环行动" ;
+    dke:targetRole "对公客户经理 / 风险监测岗" ;
+    dke:behaviorType "监测" ;
+    dke:ioDescription "客户、账户、还款与外部风险数据 → 分级风险信号与预警" ;
+    dke:implementationCarrier "应用智能体" .
+:thisProject dke:hasCapability :Capability_CA_01 .
+
+:Capability_CA_02 a owl:NamedIndividual, dke:ProductCapability ;
+    rdfs:label "风险信号核查与处置跟踪"@zh ;
+    dke:nodeCode "CA-02" ;
+    dke:capabilityType "闭环行动" ;
+    dke:targetRole "对公客户经理 / 贷后管理岗" ;
+    dke:behaviorType "执行" ;
+    dke:ioDescription "待核查预警 → 核查任务、事实记录与整改跟踪" ;
+    dke:implementationCarrier "应用智能体 + 流程引擎" .
+:thisProject dke:hasCapability :Capability_CA_02 .
+
+:Capability_CA_03 a owl:NamedIndividual, dke:ProductCapability ;
+    rdfs:label "风险分类调整建议"@zh ;
+    dke:nodeCode "CA-03" ;
+    dke:capabilityType "闭环行动" ;
+    dke:targetRole "风险管理岗 / 授信审批岗" ;
+    dke:behaviorType "决策支持" ;
+    dke:ioDescription "核查结论、逾期与担保事实 → 分类调整建议及依据" ;
+    dke:implementationCarrier "应用智能体 + 规则引擎" .
+:thisProject dke:hasCapability :Capability_CA_03 .
+
+:Capability_CA_04 a owl:NamedIndividual, dke:ProductCapability ;
+    rdfs:label "贷后履职质量监督"@zh ;
+    dke:nodeCode "CA-04" ;
+    dke:capabilityType "闭环行动" ;
+    dke:targetRole "风险管理部 / 内审岗" ;
+    dke:behaviorType "监督" ;
+    dke:ioDescription "检查覆盖率、核查时效与处置记录 → 超期提示与监督清单" ;
+    dke:implementationCarrier "应用智能体" .
+:thisProject dke:hasCapability :Capability_CA_04 .
+
+:Capability_CA_05 a owl:NamedIndividual, dke:ProductCapability ;
+    rdfs:label "客户经理核查助手"@zh ;
+    dke:nodeCode "CA-05" ;
+    dke:capabilityType "闭环行动" ;
+    dke:targetRole "对公客户经理" ;
+    dke:behaviorType "决策支持" ;
+    dke:ioDescription "客户背景与风险信号 → 核查要点、取数清单与话术提示" ;
+    dke:implementationCarrier "应用智能体 + 大模型" .
+:thisProject dke:hasCapability :Capability_CA_05 .
+
+:DeliveryNode_TD_01 a owl:NamedIndividual, dke:DeliveryNode ;
+    rdfs:label "贷后风险态势总览"@zh ;
+    dke:nodeReference "TD-01" ;
+    dke:selectionReason "业务价值高；数据来自已授权的预警与贷后台账；可作为领导决策入口。" ;
+    dke:deliveryBoundary "先做态势与重点客户清单，不做自动决策。" ;
+    dke:instantiates :Capability_TD_01 .
+:thisProject dke:hasDeliveryNode :DeliveryNode_TD_01 .
+
+:DeliveryNode_CA_01 a owl:NamedIndividual, dke:DeliveryNode ;
+    rdfs:label "贷后风险信号监测"@zh ;
+    dke:nodeReference "CA-01" ;
+    dke:selectionReason "高频、规则相对清晰，是风险提前发现的核心数据入口。" ;
+    dke:deliveryBoundary "只输出分级信号和证据，不直接定性风险。" ;
+    dke:instantiates :Capability_CA_01 .
+:thisProject dke:hasDeliveryNode :DeliveryNode_CA_01 .
+
+:DeliveryNode_CA_02 a owl:NamedIndividual, dke:DeliveryNode ;
+    rdfs:label "风险信号核查与处置跟踪"@zh ;
+    dke:nodeReference "CA-02" ;
+    dke:selectionReason "与客户经理日常工作强相关，可形成监测到处置的闭环。" ;
+    dke:deliveryBoundary "人工确认核查结论与整改状态。" ;
+    dke:instantiates :Capability_CA_02 .
+:thisProject dke:hasDeliveryNode :DeliveryNode_CA_02 .
+
+:Adaptation_64c7f53f3b a owl:NamedIndividual, dke:Adaptation ;
+    rdfs:label "区域行业风险权重"@zh ;
+    dke:adaptationType "输入 I" ;
+    dke:adaptationChange "按分行所在区域配置行业风险权重与重点行业名单。" ;
+    dke:adaptationReason "不同区域产业结构与风险暴露存在差异，只影响输入排序，不改判定逻辑。" .
+:thisProject dke:hasAdaptation :Adaptation_64c7f53f3b .
+
+:Adaptation_3b532a4de9 a owl:NamedIndividual, dke:Adaptation ;
+    rdfs:label "地方监管风险分类口径"@zh ;
+    dke:adaptationType "处理 P" ;
+    dke:adaptationChange "为特定地区配置地方口径的分类下调阈值。" ;
+    dke:adaptationReason "仅在地方法规或监管细则有明确差异时启用，逐条登记、经风险管理部门确认。" .
+:thisProject dke:hasAdaptation :Adaptation_3b532a4de9 .
+
+:Adaptation_8be4767562 a owl:NamedIndividual, dke:Adaptation ;
+    rdfs:label "行领导查看层级"@zh ;
+    dke:adaptationType "权限" ;
+    dke:adaptationChange "按分管范围配置可见机构与客户数据范围。" ;
+    dke:adaptationReason "最小权限与数据脱敏要求。" .
+:thisProject dke:hasAdaptation :Adaptation_8be4767562 .

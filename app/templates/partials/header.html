@@ -19,6 +19,9 @@
       <a class="site-nav__link {% if path.startswith('/dke') %}is-active{% endif %}" href="/dke">
         <span>初始化就绪</span><em>READINESS</em>
       </a>
+      <a class="site-nav__link {% if path.startswith('/skills') or path.startswith('/module/skills') %}is-active{% endif %}" href="/module/skills">
+        <span>技能管理</span><em>SKILLS</em>
+      </a>
     </nav>
   </div>
 </header>

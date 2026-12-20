@@ -1,321 +1,302 @@
-﻿{% extends "base.html" %}
+{% extends "base.html" %}
 {% block title %}SWM 本体 · {{ site.name }}{% endblock %}
-{% block description %}社会世界模型 SWM 本体工作台：以 Protégé 式界面编辑概念类、关系、函数与公理，支持 OWL 导入导出，并以语义网络呈现社会世界模型。{% endblock %}
+{% block description %}社会世界模型 SWM 本体工作台：左侧本体库与实体浏览器、右侧可搜索的本体网络图与 Protégé 式节点、关系、属性和公理编辑。{% endblock %}
 {% block body_class %}page-module page-onto{% endblock %}
 
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', path='css/page.css') }}?v=2">
-<link rel="stylesheet" href="{{ url_for('static', path='css/ontology.css') }}?v=4">
+<link rel="stylesheet" href="{{ url_for('static', path='css/ontology.css') }}?v=6">
+<link rel="stylesheet" href="{{ url_for('static', path='css/ontology-studio.css') }}?v=5">
 {% endblock %}
 
 {% block main %}
-<main id="main" class="onto-page">
-
+<main id="main" class="onto-page onto-studio">
   <nav class="crumbs" aria-label="面包屑">
     <a href="/">首页</a>
     <span class="crumbs__sep">/</span>
-    <a href="/sitemap">{{ group.name }}</a>
-    <span class="crumbs__sep">/</span>
-    <span class="crumbs__current" aria-current="page">{{ module.title }}</span>
+    <span class="crumbs__current" aria-current="page">SWM 本体</span>
   </nav>
 
-  <!-- =====================================================================
-       Hero · 本体工作台
-       ===================================================================== -->
-  <section class="onto-hero panel reveal" aria-labelledby="onto-title">
-    <div class="onto-hero__copy">
-      <p class="eyebrow">
-        <span class="eyebrow__line"></span>SWM · ONTOLOGY STUDIO
-        <span class="onto-hero__en">SOCIAL WORLD MODEL</span>
-      </p>
-      <h1 class="onto-hero__title" id="onto-title"><span id="hero-title">社会世界模型本体</span></h1>
-      <p class="onto-hero__sub">以本体为核，把人、组织、产品、行为与事件组织成可计算、可编辑、可导出的语义世界</p>
-      <p class="onto-hero__desc">
-        工作台默认加载由《社会世界模型词表词典》生成的社会世界模型本体：词表前五层构成社会底图、任务范式与
-        信息表达三大支柱，表 1 / 表 2 / 表 3 / 表 4 提供行业、领域、层级与区域的实际分类数据；生成的 OWL
-        文件已挂载在站点上，导入其他 OWL 文件后，语义网络、实体浏览器与公理面板会自动切换到实际本体。
-      </p>
-      <ul class="onto-hero__tags" aria-label="能力标签">
-        <li class="tag tag--cyan">OWL 2</li>
-        <li class="tag tag--teal">Protégé 式编辑</li>
-        <li class="tag tag--violet">RDF / Turtle</li>
-        <li class="tag tag--amber">语义网络</li>
-      </ul>
-    </div>
-
-    <div class="onto-hero__side">
-      <div class="onto-hero__metrics" id="hero-metrics">
-        <div class="onto-metric">
-          <span class="onto-metric__label">概念类</span>
-          <strong class="onto-metric__value" data-stat="classes">—</strong>
-          <em>CLASSES</em>
+  <div class="studio-shell">
+    <!-- 左：本体库 / 实体浏览器（同一侧栏，用 Tab 切换） -------------------- -->
+    <aside class="studio-side" aria-label="本体库与实体浏览器">
+      <header class="studio-side__head">
+        <div>
+          <p class="studio-kicker" id="side-kicker">ONTOLOGY LIBRARIES</p>
+          <h1 class="studio-side__title" id="side-title">本体库</h1>
         </div>
-        <div class="onto-metric">
-          <span class="onto-metric__label">关系</span>
-          <strong class="onto-metric__value" data-stat="object_properties">—</strong>
-          <em>OBJECT PROPERTIES</em>
-        </div>
-        <div class="onto-metric">
-          <span class="onto-metric__label">函数</span>
-          <strong class="onto-metric__value" data-stat="data_properties">—</strong>
-          <em>DATA PROPERTIES</em>
-        </div>
-        <div class="onto-metric">
-          <span class="onto-metric__label">公理</span>
-          <strong class="onto-metric__value" data-stat="axioms">—</strong>
-          <em>AXIOMS</em>
-        </div>
-      </div>
-      <p class="onto-hero__updated">
-        <span class="onto-hero__updated-dot" aria-hidden="true"></span>
-        <span id="hero-updated">正在读取本体…</span>
-      </p>
-    </div>
+        <span class="studio-count" id="side-count" aria-label="当前列表数量">0</span>
+      </header>
 
-    <span class="onto-hero__corner onto-hero__corner--tl" aria-hidden="true"></span>
-    <span class="onto-hero__corner onto-hero__corner--br" aria-hidden="true"></span>
-  </section>
-
-  <!-- =====================================================================
-       Toolbar
-       ===================================================================== -->
-  <section class="onto-toolbar panel reveal" aria-label="本体工具栏" style="--reveal-delay: 80ms">
-    <div class="onto-toolbar__group">
-      <span class="onto-toolbar__label">当前本体</span>
-      <div class="onto-select-wrap">
-        <select id="ontology-select" class="onto-select" aria-label="选择本体"></select>
-        <svg class="onto-select__chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </div>
-      <span class="onto-savestate" id="save-state" data-state="saved"><i></i><span>已保存</span></span>
-    </div>
-
-    <div class="onto-toolbar__actions">
-      <button class="btn btn--ghost" type="button" data-action="new-ontology">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-        新建本体
-      </button>
-      <button class="btn btn--ghost" type="button" data-action="import">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v8M5 8l3 3 3-3M3 13h10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        导入 OWL
-      </button>
-      <button class="btn btn--ghost" type="button" data-action="preview">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.8 8S4.3 3.8 8 3.8 14.2 8 14.2 8 11.7 12.2 8 12.2 1.8 8 1.8 8Z" fill="none" stroke="currentColor" stroke-width="1.25"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/></svg>
-        查看 OWL
-      </button>
-      <div class="onto-export" id="export-wrap">
-        <button class="btn btn--ghost" type="button" data-action="toggle-export" aria-expanded="false" aria-controls="export-menu">
-          导出
-          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="studio-side__tabs" role="tablist" aria-label="侧栏视图">
+        <button class="studio-side__tab is-active" type="button" role="tab" id="side-tab-libraries" aria-selected="true" aria-controls="side-pane-libraries" data-side-tab="libraries">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2 13 5v6l-5 2.8L3 11V5l5-2.8ZM3.2 5.1 8 7.7l4.8-2.6M8 7.7V13.8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+          <span>本体库</span>
+          <span class="studio-side__tab-count" id="library-count" aria-label="本体库数量">0</span>
         </button>
-        <div class="onto-export__menu" id="export-menu" hidden>
-          <button type="button" data-export="rdfxml"><span>RDF/XML</span><em>.owl</em></button>
-          <button type="button" data-export="turtle"><span>Turtle</span><em>.ttl</em></button>
-          <button type="button" data-export="json"><span>JSON</span><em>.json</em></button>
-        </div>
+        <button class="studio-side__tab" type="button" role="tab" id="side-tab-entities" aria-selected="false" aria-controls="browser-panel" data-side-tab="entities" tabindex="-1">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.2h10v9.6H3zM3 6.5h10M6.2 6.5v6.3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+          <span>实体浏览器</span>
+          <span class="studio-side__tab-count" id="entity-total-count" aria-label="实体总数">0</span>
+        </button>
       </div>
-      <button class="btn btn--primary" type="button" data-action="save" id="btn-save">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.8h7.4L13 5.4V13H3V2.8Z" fill="none" stroke="currentColor" stroke-width="1.25"/><path d="M5.2 2.8v3.4h5V2.8M5.2 13V9.4h5.6V13" fill="none" stroke="currentColor" stroke-width="1.25"/></svg>
-        保存
-      </button>
-    </div>
-  </section>
 
-  <!-- =====================================================================
-       OWL 挂载
-       ===================================================================== -->
-  {% if ontology_mount and ontology_mount.available %}
-  <section class="onto-mount panel reveal" id="mount-section" aria-labelledby="mount-title" style="--reveal-delay: 100ms">
-    <header class="onto-section-head">
-      <div class="onto-section-head__copy">
-        <p class="eyebrow"><span class="eyebrow__line"></span>00 · OWL MOUNT</p>
-        <h2 class="onto-section-head__title" id="mount-title">OWL 已挂载 · 由词表词典生成</h2>
-        <p class="onto-section-head__desc">
-          默认本体由《{{ ontology_mount.source.file }}》生成，下列文件写出后挂载在
-          <code>/ontology</code> 路径，可直接打开、下载或用 Protégé 浏览。
+      <div class="studio-side__pane" id="side-pane-libraries" role="tabpanel" aria-labelledby="side-tab-libraries">
+        <div class="studio-lib-actions">
+          <button class="studio-newlib" type="button" data-action="new-ontology">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            新建本体库
+          </button>
+          <button class="studio-newlib studio-newlib--import" type="button" data-action="import" title="导入 Protégé 导出的 OWL/XML、RDF/XML、Turtle 文件或 SWM JSON">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M5 7.5l3 3 3-3M3 13h10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            导入 OWL
+          </button>
+        </div>
+
+        <div class="studio-side__label">
+          <span>已挂载的本体</span>
+          <button class="studio-side__refresh" type="button" data-action="refresh-list" title="刷新本体库列表" aria-label="刷新本体库列表">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 5.2A5.4 5.4 0 1 0 13.3 10M13 2.4v3h-3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+        <nav class="studio-libs" id="ontology-list" aria-label="本体库列表">
+          <p class="studio-libs__empty">正在读取本体库…</p>
+        </nav>
+
+        <footer class="studio-side__foot">
+          <button class="studio-side__link" type="button" data-action="import">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v8M5 8l3 3 3-3M3 13h10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            导入 OWL / RDF
+          </button>
+          <button class="studio-side__link" type="button" data-action="preview">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4 1.8 8l3.7 4M10.5 4l3.7 4-3.7 4M9 3.4 7 12.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            查看 OWL 源码
+          </button>
+          <p class="studio-side__hint">点击本体库切换工作区；库条目右侧可删除本体库</p>
+        </footer>
+      </div>
+
+      <!-- 实体浏览器：与本体库同处左侧栏，不再折叠在底部 -->
+      <div class="studio-side__pane studio-entities" id="browser-panel" role="tabpanel" aria-labelledby="side-tab-entities" hidden>
+        <header class="studio-entities__head">
+          <div class="studio-entities__title">
+            <strong id="entity-pane-title">概念类</strong>
+            <em id="entity-pane-count">0 项</em>
+          </div>
+          <button class="studio-browser__new" type="button" data-action="new-entity">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            新建<span id="new-entity-caption">概念类</span>
+          </button>
+        </header>
+        <div class="onto-tabs" role="tablist" aria-label="实体类型">
+          <button class="onto-tab is-active" type="button" role="tab" aria-selected="true" data-entity-type="classes">
+            概念类<span class="onto-tab__count" data-count="classes">0</span>
+          </button>
+          <button class="onto-tab" type="button" role="tab" aria-selected="false" data-entity-type="object_properties">
+            关系<span class="onto-tab__count" data-count="object_properties">0</span>
+          </button>
+          <button class="onto-tab" type="button" role="tab" aria-selected="false" data-entity-type="data_properties">
+            数据属性<span class="onto-tab__count" data-count="data_properties">0</span>
+          </button>
+          <button class="onto-tab" type="button" role="tab" aria-selected="false" data-entity-type="individuals">
+            个体<span class="onto-tab__count" data-count="individuals">0</span>
+          </button>
+        </div>
+        <label class="onto-search">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.4" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="m10.4 10.4 3 3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <input type="search" id="entity-search" placeholder="搜索标识或标签…" autocomplete="off">
+          <kbd>/</kbd>
+        </label>
+        <div class="onto-tree" id="entity-tree" role="tree" aria-label="实体列表">
+          <p class="onto-tree__empty">正在载入本体库…</p>
+        </div>
+        <p class="studio-entities__hint">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="8" r="1.7" fill="currentColor"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          点击实体，网络图会同步定位、缩放并高亮该节点
         </p>
       </div>
-      <div class="onto-mount__summary" aria-label="生成统计">
-        <span><b>{{ ontology_mount.core.classes or '—' }}</b>概念类</span>
-        <span><b>{{ ontology_mount.core.object_properties or '—' }}</b>关系</span>
-        <span><b>{{ ontology_mount.core.individuals or '—' }}</b>个体</span>
-        <span><b>{{ ontology_mount.vocabulary.classes or '—' }}</b>词表类</span>
-      </div>
-    </header>
-
-    <div class="onto-mount__grid">
-      {% for file in ontology_mount.files %}
-      <article class="onto-mount__card">
-        <header class="onto-mount__card-head">
-          <span class="onto-mount__format">{{ file.format }}</span>
-          <span class="onto-mount__size">{{ file.size }}</span>
-        </header>
-        <h3 class="onto-mount__name">{{ file.label }}</h3>
-        <p class="onto-mount__desc">{{ file.description }}</p>
-        <div class="onto-mount__actions">
-          <a class="btn btn--ghost" href="{{ file.url }}" target="_blank" rel="noopener">打开</a>
-          <a class="btn btn--ghost" href="{{ file.url }}" download>下载</a>
-        </div>
-        <code class="onto-mount__path">{{ file.url }}</code>
-      </article>
-      {% endfor %}
-    </div>
-
-    <footer class="onto-mount__foot">
-      <span>命名空间 <code>{{ ontology_mount.namespace }}</code></span>
-      <span>生成于 {{ ontology_mount.generated_at[:19].replace('T', ' ') }}</span>
-      <span>源文件 {{ ontology_mount.source.size }} · {{ ontology_mount.source.sheets | length }} 个页签</span>
-    </footer>
-  </section>
-  {% endif %}
-
-  <!-- =====================================================================
-       语义网络
-       ===================================================================== -->
-  <section class="onto-graph panel reveal" id="graph-section" aria-labelledby="graph-title" style="--reveal-delay: 120ms">
-    <header class="onto-section-head">
-      <div class="onto-section-head__copy">
-        <p class="eyebrow"><span class="eyebrow__line"></span>01 · SEMANTIC GRAPH</p>
-        <h2 class="onto-section-head__title" id="graph-title">社会世界模型 · 语义网络</h2>
-        <p class="onto-section-head__desc">概念层级与对象关系实时投影为力导向网络；点击节点可定位到实体编辑器。</p>
-      </div>
-      <div class="onto-graph__tools">
-        <label class="onto-switch" title="显示或隐藏个体节点">
-          <input type="checkbox" id="graph-individuals" checked>
-          <span class="onto-switch__track"><i></i></span>
-          <span class="onto-switch__text">个体</span>
-        </label>
-        <label class="onto-switch" title="显示全部关系标签">
-          <input type="checkbox" id="graph-all-labels">
-          <span class="onto-switch__track"><i></i></span>
-          <span class="onto-switch__text">标签</span>
-        </label>
-        <span class="onto-graph__divider" aria-hidden="true"></span>
-        <button class="onto-icon-btn" type="button" data-graph-action="relayout" title="重新布局" aria-label="重新布局">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 5.2A5.4 5.4 0 1 0 13.3 10M13 2.4v3h-3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-        <button class="onto-icon-btn" type="button" data-graph-action="fit" title="适配画布" aria-label="适配画布">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-        <button class="onto-icon-btn" type="button" data-graph-action="fullscreen" title="全屏查看" aria-label="全屏查看">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-      </div>
-    </header>
-
-    <div class="onto-graph__stage" id="graph-stage">
-      <canvas id="onto-graph" aria-label="本体语义网络图"></canvas>
-      <div class="onto-graph__legend" aria-hidden="true">
-        <span class="onto-legend__item onto-legend__item--class"><i></i>概念类</span>
-        <span class="onto-legend__item onto-legend__item--individual"><i></i>个体</span>
-        <span class="onto-legend__item onto-legend__item--sub"><i></i>子类层级</span>
-        <span class="onto-legend__item onto-legend__item--prop"><i></i>对象关系</span>
-      </div>
-      <div class="onto-graph__hint">拖拽节点 · 滚轮缩放 · 点击选中</div>
-      <div class="onto-graph__empty" id="graph-empty" hidden>
-        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="12" cy="18" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="36" cy="14" r="4" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="30" cy="36" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M16.5 16.6 32 14.6M15.4 22l11 10.4" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".5"/></svg>
-        <p>当前本体还没有可绘制的概念类</p>
-        <span>在左侧新建概念类，或导入 OWL 文件</span>
-      </div>
-      <div class="onto-graph__loading" id="graph-loading"><span></span>正在构建语义网络…</div>
-    </div>
-
-    <footer class="onto-graph__foot">
-      <span id="graph-summary">— 个概念类 · — 条语义连接</span>
-      <span class="onto-graph__source">默认：由词表词典生成的社会世界模型本体 · 导入 OWL 后自动切换</span>
-    </footer>
-  </section>
-
-  <!-- =====================================================================
-       工作台
-       ===================================================================== -->
-  <div class="onto-workspace reveal" style="--reveal-delay: 160ms">
-
-    <aside class="onto-browser panel" aria-label="实体浏览器">
-      <header class="onto-panel-head">
-        <div>
-          <p class="eyebrow">02 · BROWSER</p>
-          <h2 class="onto-panel-head__title">实体浏览器</h2>
-        </div>
-        <span class="pill pill--sm" id="browser-total">0</span>
-      </header>
-
-      <div class="onto-tabs" role="tablist" aria-label="实体类型">
-        <button class="onto-tab is-active" type="button" role="tab" aria-selected="true" data-entity-type="classes">
-          概念类<span class="onto-tab__count" data-count="classes">0</span>
-        </button>
-        <button class="onto-tab" type="button" role="tab" aria-selected="false" data-entity-type="object_properties">
-          关系<span class="onto-tab__count" data-count="object_properties">0</span>
-        </button>
-        <button class="onto-tab" type="button" role="tab" aria-selected="false" data-entity-type="data_properties">
-          函数<span class="onto-tab__count" data-count="data_properties">0</span>
-        </button>
-        <button class="onto-tab" type="button" role="tab" aria-selected="false" data-entity-type="individuals">
-          个体<span class="onto-tab__count" data-count="individuals">0</span>
-        </button>
-      </div>
-
-      <label class="onto-search">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.4" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="m10.4 10.4 3 3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
-        <input type="search" id="entity-search" placeholder="搜索标识或标签…" autocomplete="off">
-        <kbd>/</kbd>
-      </label>
-
-      <div class="onto-tree" id="entity-tree" role="tree" aria-label="实体列表">
-        <p class="onto-tree__empty">正在载入本体…</p>
-      </div>
-
-      <footer class="onto-browser__foot">
-        <button class="btn btn--ghost btn--block" type="button" data-action="new-entity">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-          新建<span id="new-entity-caption">概念类</span>
-        </button>
-      </footer>
     </aside>
 
-    <section class="onto-editor panel" aria-label="实体编辑器">
-      <header class="onto-editor__head">
-        <div class="onto-editor__heading">
-          <p class="eyebrow" id="editor-eyebrow">03 · ENTITY EDITOR</p>
-          <h2 class="onto-editor__title" id="editor-title">请选择实体</h2>
-          <p class="onto-editor__sub" id="editor-sub">从左侧浏览器选择概念类、关系、函数或个体开始编辑</p>
+    <!-- 右：网络图 + 节点编辑器 --------------------------------------------- -->
+    <section class="studio-main" aria-label="本体工作区">
+      <header class="studio-topbar">
+        <div class="studio-current">
+          <div class="studio-current__title-row">
+            <span class="studio-current__icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20"><path d="m10 2 6.5 3.7v7.6L10 18l-6.5-4.7V5.7L10 2Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M3.7 5.8 10 9.5l6.3-3.7M10 9.5V18" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" opacity=".65"/></svg>
+            </span>
+            <h2 id="current-name" title="社会世界模型 SWM 本体库">社会世界模型 SWM 本体</h2>
+            <span class="studio-badge" id="current-kind">内置</span>
+            <span class="onto-savestate" id="save-state" data-state="saved"><i></i><span>已保存</span></span>
+          </div>
+          <div class="studio-current__meta">
+            <div class="studio-stats" aria-label="当前本体库统计">
+              <span class="studio-stat"><b data-stat="classes">—</b>概念类</span>
+              <span class="studio-stat"><b data-stat="object_properties">—</b>对象属性</span>
+              <span class="studio-stat"><b data-stat="data_properties">—</b>数据属性</span>
+              <span class="studio-stat"><b data-stat="individuals">—</b>个体</span>
+              <span class="studio-stat"><b data-stat="axioms">—</b>公理</span>
+            </div>
+            <span class="studio-current__updated" id="current-updated">正在读取…</span>
+          </div>
         </div>
-        <div class="onto-editor__actions">
-          <button class="btn btn--ghost" type="button" data-action="delete-entity" id="btn-delete" disabled>删除</button>
-          <button class="btn btn--primary" type="button" data-action="save" disabled>保存</button>
+
+        <div class="studio-actions">
+          <div class="onto-export" id="export-wrap">
+            <button class="btn btn--ghost" type="button" data-action="toggle-export" aria-expanded="false" aria-controls="export-menu">
+              导出
+              <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="onto-export__menu" id="export-menu" hidden>
+              <button type="button" data-export="rdfxml"><span>RDF/XML</span><em>.owl</em></button>
+              <button type="button" data-export="turtle"><span>Turtle</span><em>.ttl</em></button>
+              <button type="button" data-export="json"><span>JSON</span><em>.json</em></button>
+            </div>
+          </div>
+          <button class="btn btn--primary" type="button" data-action="save" id="btn-save">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.8h7.4L13 5.4V13H3V2.8Z" fill="none" stroke="currentColor" stroke-width="1.25"/><path d="M5.2 2.8v3.4h5V2.8M5.2 13V9.4h5.6V13" fill="none" stroke="currentColor" stroke-width="1.25"/></svg>
+            保存
+          </button>
+          <div class="studio-more" id="more-wrap">
+            <button class="onto-icon-btn" type="button" data-action="toggle-more" aria-label="更多操作" aria-expanded="false" aria-controls="more-menu" title="更多操作">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="1.2" fill="currentColor"/><circle cx="8" cy="8" r="1.2" fill="currentColor"/><circle cx="12.5" cy="8" r="1.2" fill="currentColor"/></svg>
+            </button>
+            <div class="onto-export__menu studio-more__menu" id="more-menu" hidden>
+              <button type="button" data-action="edit-library"><span>本体库设置</span><em>META</em></button>
+              <button type="button" data-action="preview"><span>查看 OWL 源码</span><em>OWL</em></button>
+              <button type="button" data-action="reset-ontology" id="more-reset"><span>重置内置本体库</span><em>RESET</em></button>
+              <button class="is-danger" type="button" data-action="delete-ontology" id="more-delete"><span>删除当前本体库</span><em>DELETE</em></button>
+            </div>
+          </div>
         </div>
       </header>
-      <div class="onto-editor__body" id="entity-editor">
-        <div class="onto-empty">
-          <span class="onto-empty__icon" aria-hidden="true">
-            <svg viewBox="0 0 48 48"><path d="M9 12h12v10H9zM27 26h12v10H27zM15 22v8h12M21 12v10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </span>
-          <h3>选择一个实体</h3>
-          <p>概念类、关系、函数与个体共享同一套 IRI 语义；所有修改会在保存后写入 SQLite，并可随时导出为 OWL。</p>
-          <span class="onto-empty__hint">快捷键 <kbd>Ctrl</kbd> + <kbd>S</kbd> 保存</span>
-        </div>
+
+      <div class="studio-body">
+        <section class="studio-graph" id="graph-section" aria-labelledby="graph-title">
+          <header class="studio-graph__bar">
+            <div class="studio-graph__top">
+              <div class="studio-graph__heading">
+                <h3 id="graph-title">本体网络图</h3>
+                <span id="graph-summary">— 个概念类 · — 条语义连接</span>
+              </div>
+              <div class="studio-graph__search" id="graph-search-wrap">
+                <label class="studio-graph-search" for="graph-search">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.4" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="m10.4 10.4 3 3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                  <input type="search" id="graph-search" placeholder="搜索网络图节点…" autocomplete="off" spellcheck="false" aria-label="搜索网络图节点" aria-autocomplete="list" aria-expanded="false" aria-controls="graph-search-results" role="combobox">
+                  <kbd>Ctrl K</kbd>
+                </label>
+                <div class="graph-results" id="graph-search-results" role="listbox" aria-label="网络图节点搜索结果" hidden></div>
+              </div>
+            </div>
+            <div class="studio-graph__tools">
+              <div class="studio-build-actions" role="group" aria-label="本体构建">
+                <span class="studio-build-actions__label">构建</span>
+                <button class="studio-buildbtn" type="button" data-action="new-class" title="新建概念类（owl:Class）">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  新建概念类
+                </button>
+                <button class="studio-buildbtn studio-buildbtn--relation" type="button" data-action="new-object-property" title="新建对象属性，即两个概念类之间的关系（owl:ObjectProperty）">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.4" cy="8" r="1.8" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="12.6" cy="8" r="1.8" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5.3 8h5.3M8.8 6.2 10.7 8 8.8 9.8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  新建关系
+                </button>
+                <button class="studio-buildbtn studio-buildbtn--data" type="button" data-action="new-data-property" title="新建数据属性，即概念类的字面量字段（owl:DatatypeProperty）">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.6 3.8h10.8v8.4H2.6zM5.2 7.9h5.6M8 5.4v5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  新建数据属性
+                </button>
+                <button class="studio-buildbtn studio-buildbtn--individual" type="button" data-action="new-individual" title="新建命名个体（owl:NamedIndividual）">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5" r="2.4" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3.2 13.2c.5-2.6 2.2-4 4.8-4s4.3 1.4 4.8 4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                  新建个体
+                </button>
+                <button class="studio-buildbtn studio-buildbtn--axiom" type="button" data-action="open-axioms" title="查看、新建与编辑公理（Axioms）">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.2h10M3 8h10M3 11.8h6.2M11.2 10.2v4M9.2 12.2h4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                  公理<span class="studio-buildbtn__count" id="axiom-count">0</span>
+                </button>
+              </div>
+              <div class="studio-graph__view">
+                <label class="onto-switch" title="显示或隐藏个体节点">
+                  <input type="checkbox" id="graph-individuals" checked>
+                  <span class="onto-switch__track"><i></i></span>
+                  <span class="onto-switch__text">个体</span>
+                </label>
+                <label class="onto-switch" title="显示全部关系标签">
+                  <input type="checkbox" id="graph-all-labels">
+                  <span class="onto-switch__track"><i></i></span>
+                  <span class="onto-switch__text">标签</span>
+                </label>
+                <span class="onto-graph__divider" aria-hidden="true"></span>
+                <button class="onto-icon-btn" type="button" data-graph-action="relayout" title="重新布局" aria-label="重新布局">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 5.2A5.4 5.4 0 1 0 13.3 10M13 2.4v3h-3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button class="onto-icon-btn" type="button" data-graph-action="fit" title="适配画布" aria-label="适配画布">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><rect x="5.4" y="5.4" width="5.2" height="5.2" rx="1.1" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+                </button>
+                <button class="onto-icon-btn onto-icon-btn--fullscreen" type="button" data-graph-action="fullscreen" title="全屏查看" aria-label="全屏查看" aria-pressed="false">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path class="onto-fullscreen-enter" d="M6.6 9.4 13.2 2.8M9.9 2.8h3.3v3.4M9.4 6.6 2.8 13.2M2.8 9.9v3.3h3.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path class="onto-fullscreen-exit" d="M13.2 2.8 9.9 6.1M13.2 6.1H9.9V2.8M2.8 13.2 6.1 9.9M2.8 9.9h3.3v3.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <div class="onto-graph__stage" id="graph-stage">
+            <canvas id="onto-graph" tabindex="0" aria-label="本体网络图，可拖拽、滚轮缩放，点击节点编辑"></canvas>
+            <div class="onto-graph__legend" aria-hidden="true">
+              <span class="onto-legend__item onto-legend__item--class"><i></i>概念类</span>
+              <span class="onto-legend__item onto-legend__item--individual"><i></i>个体</span>
+              <span class="onto-legend__item onto-legend__item--sub"><i></i>子类层级</span>
+              <span class="onto-legend__item onto-legend__item--prop"><i></i>对象属性</span>
+            </div>
+            <div class="onto-graph__hint">拖拽节点 · 滚轮缩放 · 点击节点编辑</div>
+            <div class="onto-graph__empty" id="graph-empty" hidden>
+              <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="12" cy="18" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="36" cy="14" r="4" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="30" cy="36" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M16.5 16.6 32 14.6M15.4 22l11 10.4" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".5"/></svg>
+              <p id="graph-empty-title">当前本体库还没有可绘制的概念类</p>
+              <span id="graph-empty-hint">点击「新建概念类」开始建模，或导入 OWL / RDF</span>
+            </div>
+            <div class="onto-graph__loading" id="graph-loading"><span></span>正在构建本体网络…</div>
+          </div>
+        </section>
+
+        <aside class="studio-inspector" aria-label="本体节点与公理编辑器">
+          <div class="studio-inspector__tabs" role="tablist" aria-label="右侧编辑器视图">
+            <button class="studio-inspector__tab is-active" type="button" role="tab" id="inspector-tab-entity" aria-selected="true" aria-controls="entity-editor" data-inspector-tab="entity">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 3.2h3.2v3.2H3.2zM9.6 9.6h3.2v3.2H9.6zM6.4 4.8h2.4v4.8H6.2M8.8 7.2v2.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+              节点编辑
+            </button>
+            <button class="studio-inspector__tab" type="button" role="tab" id="inspector-tab-axioms" aria-selected="false" aria-controls="entity-editor" data-inspector-tab="axioms" tabindex="-1">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.2h10M3 8h10M3 11.8h6.2M11.2 10.2v4M9.2 12.2h4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+              公理编辑
+              <span class="studio-inspector__tab-count" id="axiom-tab-count">0</span>
+            </button>
+          </div>
+          <header class="studio-inspector__head">
+            <div class="studio-inspector__heading">
+              <p class="studio-kicker" id="editor-eyebrow">NODE EDITOR · PROTÉGÉ STYLE</p>
+              <h2 class="onto-editor__title" id="editor-title">选择一个节点</h2>
+              <p class="onto-editor__sub" id="editor-sub">点击网络图中的节点，在这里查看与编辑</p>
+            </div>
+            <div class="onto-editor__actions">
+              <button class="btn btn--ghost" type="button" data-action="delete-entity" id="btn-delete" disabled>删除</button>
+            </div>
+          </header>
+          <div class="studio-inspector__body" id="entity-editor" role="tabpanel" aria-labelledby="inspector-tab-entity">
+            <div class="onto-empty">
+              <span class="onto-empty__icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48"><path d="M9 12h12v10H9zM27 26h12v10H27zM15 22v8h12M21 12v10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <h3>选择一个本体节点</h3>
+              <p>点击网络图中的概念类或个体，在右侧编辑类描述、对象属性约束、注释与断言，保存后写回当前本体库。</p>
+              <span class="onto-empty__hint">快捷键 <kbd>Ctrl</kbd> + <kbd>S</kbd> 保存</span>
+            </div>
+          </div>
+          <footer class="studio-inspector__foot" id="editor-foot" hidden>
+            <span class="studio-inspector__hint">修改会实时呈现在网络图，<kbd>Ctrl</kbd> + <kbd>S</kbd> 保存</span>
+            <button class="btn btn--primary" type="button" data-action="save" id="btn-save-node">保存修改</button>
+          </footer>
+        </aside>
       </div>
+
     </section>
-
-    <aside class="onto-inspector panel" aria-label="公理与本体信息">
-      <header class="onto-panel-head">
-        <div>
-          <p class="eyebrow">04 · AXIOMS</p>
-          <h2 class="onto-panel-head__title">公理与校验</h2>
-        </div>
-        <span class="pill pill--sm" id="axiom-total">0</span>
-      </header>
-
-      <div class="onto-inspector__tabs" role="tablist" aria-label="检查器视图">
-        <button class="is-active" type="button" role="tab" aria-selected="true" data-inspector="axioms">公理</button>
-        <button type="button" role="tab" aria-selected="false" data-inspector="info">本体信息</button>
-      </div>
-
-      <div class="onto-inspector__body" id="inspector-body">
-        <p class="onto-tree__empty">正在推导公理…</p>
-      </div>
-    </aside>
   </div>
-
 </main>
 
 <!-- =======================================================================
@@ -342,8 +323,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', path='js/ontology.js') }}?v=5" defer></script>
+<script src="{{ url_for('static', path='js/ontology.js') }}?v=10" defer></script>
 {% endblock %}
-
-
-

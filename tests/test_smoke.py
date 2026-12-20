@@ -108,8 +108,12 @@ class SmokeTest(unittest.TestCase):
                     self.assertIn("重新监测", response.text)
                     self.assertIn("反馈化控制", response.text)
                 elif module["code"] == "swm-ontology":
-                    self.assertIn("社会世界模型本体", response.text)
-                    self.assertIn("语义网络", response.text)
+                    self.assertIn("社会世界模型 SWM 本体", response.text)
+                    self.assertIn("本体网络图", response.text)
+                    self.assertIn("公理编辑", response.text)
+                    self.assertIn("新建关系", response.text)
+                    self.assertNotIn("本体智能体", response.text)
+                    self.assertIn("新建本体库", response.text)
                 elif not has_custom_template:
                     self.assertIn("页面内容待接入", response.text)
 

@@ -21,6 +21,8 @@ DEFAULT_IRI = "https://ontology.kingsware.cn/swm/social-world"
 DEFAULT_PREFIX = "swm"
 # 记录内置本体种子签名：生成脚本重新生成后，下次访问自动重建内置本体
 SEED_SETTING_KEY = "ontology_seed_signature"
+# 内置本体允许用户删除；记下删除标记，避免下一次访问时又被自动种子重建。
+SEED_DELETED_SETTING_KEY = "ontology_seed_deleted"
 
 _VALID_ID = re.compile(r"^[A-Za-z_\u4e00-\u9fff][\w\u4e00-\u9fff.\-]*$")
 _MAX_TEXT = 4000
@@ -751,6 +753,7 @@ def ensure_default() -> None:
 
     用户在内置本体上的编辑不会改变种子签名，因此不会被后续访问覆盖；
     只有重新运行 ``scripts/build_swm_ontology.py`` 生成了新版本，才会重建。
+    用户主动删除内置本体后不再自动重建，由删除标记与已写入的种子签名共同约束。
     """
 
     global _SEEDED_SIGNATURE
@@ -759,24 +762,29 @@ def ensure_default() -> None:
     if _SEEDED_SIGNATURE == signature and signature:
         return
 
-    payload = default_ontology()
     try:
-        stored_signature = db.get_settings().get(SEED_SETTING_KEY, "")
+        stored_settings = db.get_settings()
     except Exception:  # pragma: no cover - 防御性兜底
-        stored_signature = ""
+        stored_settings = {}
+    stored_signature = stored_settings.get(SEED_SETTING_KEY, "")
+    seed_deleted = stored_settings.get(SEED_DELETED_SETTING_KEY, "") == "1"
+    payload = default_ontology()
 
     with db.get_conn() as conn:
         row = conn.execute(
             "SELECT * FROM ontologies WHERE id = ?", (DEFAULT_ONTOLOGY_ID,)
         ).fetchone()
         if row is None:
+            if seed_deleted or stored_signature:
+                _SEEDED_SIGNATURE = signature
+                return
             _insert_default(conn, payload)
-        elif row["builtin"] and stored_signature != signature:
+        elif row["builtin"] and stored_signature != signature and not seed_deleted:
             _update_builtin(conn, payload)
 
-    if stored_signature != signature:
+    if stored_signature != signature and not seed_deleted:
         db.set_settings({SEED_SETTING_KEY: signature})
-    _SEEDED_SIGNATURE = signature
+    _SEEDED_SIGNATURE = "" if seed_deleted else signature
 
 
 def list_ontologies() -> list[dict[str, Any]]:
@@ -938,14 +946,22 @@ def create_ontology(
 
 
 def delete_ontology(ontology_id: str) -> None:
+    """删除任意本体库。
+
+    内置示例库同样允许删除；删除后写入种子删除标记，刷新列表或重启服务都不会
+    把它重新插回。保留种子签名是为了让仍在使用的旧库可继续按新产物重建。
+    """
+
     ensure_default()
     row = _fetch_row(ontology_id)
     if not row:
         raise KeyError(ontology_id)
-    if row["builtin"]:
-        raise ValueError("内置示例本体不可删除，可使用「重置示例」恢复初始内容")
     with db.get_conn() as conn:
         conn.execute("DELETE FROM ontologies WHERE id = ?", (ontology_id,))
+    if row["builtin"]:
+        global _SEEDED_SIGNATURE
+        db.set_settings({SEED_DELETED_SETTING_KEY: "1"})
+        _SEEDED_SIGNATURE = ""
 
 
 def reset_ontology(ontology_id: str) -> dict[str, Any]:
@@ -960,7 +976,7 @@ def reset_ontology(ontology_id: str) -> dict[str, Any]:
     signature = default_signature()
     if signature:
         global _SEEDED_SIGNATURE
-        db.set_settings({SEED_SETTING_KEY: signature})
+        db.set_settings({SEED_SETTING_KEY: signature, SEED_DELETED_SETTING_KEY: ""})
         _SEEDED_SIGNATURE = signature
     return result
 
@@ -969,14 +985,17 @@ def reset_ontology(ontology_id: str) -> dict[str, Any]:
 # 导入 / 导出
 # ---------------------------------------------------------------------------
 def detect_format(text: str, filename: str = "") -> str:
+    # .owl 扩展名既可能是 RDF/XML，也可能是 Protégé 的 OWL/XML 序列化：先按内容识别
+    if owl.is_owlxml(text):
+        return "owlxml"
     suffix = filename.lower().rsplit(".", 1)[-1] if "." in filename else ""
     if suffix in ("json",):
         return "json"
     if suffix in ("ttl", "turtle"):
         return "turtle"
-    if suffix in ("owl", "rdf", "xml"):
+    if suffix in ("owl", "rdf", "xml", "owx"):
         return "rdfxml"
-    stripped = text.lstrip()
+    stripped = text.lstrip("\ufeff \t\r\n")
     if stripped.startswith(("{", "[")):
         return "json"
     if stripped.startswith("<"):
@@ -1022,6 +1041,19 @@ def import_ontology(
         if not triples:
             raise ValueError("未从文件中解析到任何 RDF 三元组")
         model, warnings = owl.model_from_triples(triples, name_hint=stem, prefix_hint=prefix_hint)
+
+    if fmt != "json":
+        entity_count = sum(
+            len(model.get(key) or [])
+            for key in ("classes", "object_properties", "data_properties", "individuals")
+        )
+        if entity_count == 0:
+            detail = "；".join(dict.fromkeys(warnings))
+            raise ValueError(
+                "导入失败：未能从文件中识别出任何本体实体（概念类、对象属性、数据属性或个体）。"
+                "请确认文件是 Protégé 导出的 OWL/XML、RDF/XML 或 Turtle 本体，并保持导入格式为「自动识别」。"
+                + (f"（解析提示：{detail}）" if detail else "")
+            )
 
     meta = model["meta"]
     if target_id:

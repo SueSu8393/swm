@@ -3,7 +3,9 @@
 > 基于社会世界模型 SWM（Social World Model）的本体建模
 > 以本体为核，贯通产品生产与商务双闭环。
 
-一个可直接运行的高科技风格演示站点：FastAPI + Jinja2 + SQLite。首页采用无侧栏的全宽平铺布局：顶部一行平铺 DKE 生产法与 SWM 两张入口卡及产品商务闭环智能体；其下产品生产闭环智能体横跨整页成为主视觉，中心是放大的旋转魔方网络（仅动画，无文字）；平台概况三项指标移入底部固定 toolbar，页面底部保留项目运营指标（人力成本、硬件成本、项目到期时间、预算执行）。顶部仅保留首页入口，页脚仅保留版权。
+一个可直接运行的高科技风格演示站点：FastAPI + Jinja2 + SQLite。首页采用无侧栏的全宽平铺布局：顶部一行平铺 DKE 生产法与 SWM 两张入口卡及产品商务闭环智能体；其下产品生产闭环智能体横跨整页成为主视觉，中心是放大的旋转魔方网络（仅动画，无文字）；平台概况三项指标移入底部固定 toolbar，页面底部保留项目运营指标（人力成本、硬件成本、项目到期时间、预算执行）。顶部导航为首页、初始化就绪、技能管理，页脚保留版权。
+
+> **2026-12-20 更新**：`/module/design` 已重构为 Skill 驱动的简洁六阶段设计工作区（领域 → 用户设定 → 宏观建模 → 微观建模 → 领域普适产品设计 → 当前交付产品设计），可逐阶段编辑并导出 Markdown 文档与 OWL/Turtle；新增 `/module/skills` 技能管理与全站悬浮的 SWM 全局智能体（按模块显示、分模块记忆）。详见 [产品设计工作区](docs/产品设计工作台.md) 与 [智能体开发说明](docs/智能体开发说明.md)。
 
 > 顶栏品牌：**魔方幻影**；副标题：金智维应用智能体原生平台。品牌名可通过 `SWM_BRAND_NAME` 覆盖。
 
@@ -46,7 +48,7 @@ run.bat                  # CMD
 
 打开 <http://127.0.0.1:8000>。
 
-首次启动会自动创建 `data/swm.db`、建表并写入 35 个模块与 7 个分组。删除该文件后重启即可重新初始化。
+首次启动会自动创建 `data/swm.db`、建表并写入 36 个模块与 7 个分组，并幂等载入内置 Skill 与示例设计。删除该文件后重启即可重新初始化。
 
 ### 更新信息实体库
 
@@ -70,7 +72,7 @@ python scripts/import_info_entity.py --source "D:\path\to\词表词典.xlsx"
 | 商务网络背景 | 商务闭环面板内 Canvas 网络从左向右持续流动，与整体青 / 青绿 / 紫主题同色系 |
 | 品牌魔方动画 | 左上角透明 Logo 背景 + 旋转 3D 魔方网络；`brand-cube.js` 同一套渲染逻辑同时驱动左上角 56px 品牌魔方与首页生产闭环中心的放大魔方，主题青绿 / 青色 / 紫色，支持 `prefers-reduced-motion` 静态绘制 |
 | 生产闭环五环主视觉 | 「产品生产闭环智能体」横跨整页宽度：设计、生成、开发、交付、运维 5 个环节沿 `1100 × 360` 超宽椭圆轨道顺时针排布，节点含编号、英文名与副标题；中心椭圆仅保留放大的旋转魔方动画（无文字、无网络画布）；`≤1200px` 降级为纵向五环节列表 |
-| 底部固定 toolbar | 左下角的平台概况三项指标移入底部工具栏：`08 生产方法`、`35 导航模块`、`今日访问`（实时刷新），配 `PLATFORM PULSE · 平台概况` 标识；毛玻璃底栏固定视口底部，页面底部预留等高留白，页脚始终位于工具栏之上 |
+| 底部固定 toolbar | 左下角的平台概况三项指标移入底部工具栏：`08 生产方法`、`36 导航模块`、`今日访问`（实时刷新），配 `PLATFORM PULSE · 平台概况` 标识；毛玻璃底栏固定视口底部，页面底部预留等高留白，页脚始终位于工具栏之上 |
 | 八种生产方法 | 首页不再展示「领域知识工程八种生产方法智能体」区块；m01–m08 仍作为独立模块页保留，可从站点地图或 `/module/<code>` 进入 |
 | 项目运营指标 | 人力成本、硬件成本、项目到期倒计时、交付进度、6 个月成本走势、预算执行环 |
 | 紧凑底座 | 信息与数据底座、金智维、全球 AI 基础设施横向短标签平铺，AI 只展示前 4 项并链接全部 |
@@ -91,12 +93,14 @@ python scripts/import_info_entity.py --source "D:\path\to\词表词典.xlsx"
 | **m01 / m02 入项目（新增）** | 两个工作台新增「初始化就绪」桥接栏与「保存到项目」。m01 成果服务端留痕，第 04 步执行记录进入资源候选并自动映射体裁到库；m02 四环节成果留痕并抽取主题知识候选（对象系统、主动系统、目标约束等可归入七元的内容）。重复保存自动去重；原浏览器 `localStorage` 继续保留为草稿。 |
 | K-APA 产品页 | 按官网 tech-apa 内容重建：产品动画 Hero、定义与四类典型任务、四种运行模式标签页（对话即开发 / 自主规划 / 对话生成脚本 / 工作流）、四项选择理由、能力数据与行动区，附同组导航与官网原文入口 |
 | RPA 技术页 | 按官网 r-p-ajishu 内容重建：产品动画 Hero、技术定义与四项特征、2×2 核心能力卡（自主可控 / 能力规模 / 场景验证 / 标准认证）、幻觉治理四项机制、能力数据与行动区，附同组导航与官网原文入口 |
-| SWM 本体工作台 | 默认本体由《社会世界模型词表词典》生成：词表前五层 + 表1 行业 / 表2 领域 / 表3 层级 / 表4 区域，474 个概念类 / 12 条关系 / 6 个函数 / 34 个个体 / 666 条公理；Protégé 式编辑、RDF/XML / Turtle / JSON 导入导出、放射状分层语义网络；生成的 OWL 挂载在 `/ontology/*`，页面「OWL 已挂载」面板可直接打开或下载 |
+| **SWM 本体工作台（构建增强）** | `/module/swm-ontology`：左侧同一侧栏用 **「本体库 / 实体浏览器」两个 Tab** 切换；所有本体库（含内置示例）均可从条目右侧删除，删除内置库后不会在刷新或重启时自动重建。实体浏览器按概念类 / 关系 / 数据属性 / 个体浏览与搜索，点击实体后网络图自动补入隐藏节点、居中缩放并高亮，同时把键盘焦点交给画布；对象关系会高亮对应连线（含自反关系的环形连线）。网络图支持按名称、标识或别名搜索节点，输入即高亮全部命中，`↑/↓` 选择、`Enter` 定位，`Ctrl+K` 聚焦搜索框。网络图上方新增「构建」工具栏，可直接**新建概念类、关系（对象属性）、数据属性、个体**，弹窗内即可设置定义域 / 值域 / 数据类型 / 所属类；右侧「节点编辑 / 公理编辑」Tab 可直接新增、修改、删除自定义公理（类型、主语、宾语、谓词、备注，实时 Manchester 预览），并可查看由实体字段推导出的公理、点击「编辑来源」回到对应实体修改。顶部重复的独立本体智能体按钮已移除，统一使用右下角 SWM 智能体。详见 [本体工作台与智能体](docs/本体工作台与智能体.md) |
 | 信息本体网 | 从《社会世界模型词表词典》页签 1 导入十三层词表：11,129 个节点、2,592 个词形、7,595 条完整路径；支持树形下钻、全文检索、层级分布、同名定位与路径总表 CSV 导出 |
 | 模板覆盖 | 新增 `app/templates/modules/<code>.html` 即自动替换占位页，路由零改动 |
 | 信息实体库 | 九个本体工作表（词典 / 行业 / 领域 / 层级 / 区域）按树、表、链三种视图呈现，支持全文检索、筛选、分页与逐层下钻 |
 | SQLite 数据 | 内容源启动时幂等同步至 SQLite，记录页面访问统计与大模型配置；信息实体库另有独立 `app/data/info_entity.db` |
-| **产品设计工作台（新增）** | `/module/design`：以《应用智能体产品生产闭环之：产品设计指南（1216）》为依据，把五阶段 50 项工作底稿做成可填写、可校验的项目化工具；含任务驱动/闭环行动两套产品矩阵、5.1 四维评分与链路完整性校验、内部评审三视角闭环签出、目标用户业务+IT 双线评审、用户确认后只读、不可变版本发布与独立变更解锁。演示样例全为虚构。详见 [产品设计工作台](docs/产品设计工作台.md) |
+| **产品设计工作区（Skill 驱动，重构）** | `/module/design`：删除 Hero、漏斗、工程准绳等冗长知识介绍，以「应用智能体产品设计」Skill 串起领域、用户设定、宏观建模、微观建模、领域普适产品设计、当前交付产品设计六阶段。可从 3 个领域示例或空白领域新建，逐阶段修改文本和表格、自动保存、查看字段与交付物；右侧可让智能体起草建议（先预览再应用）、在线预览并下载 Markdown 设计文档与 `.ttl` OWL 2 领域模型。旧 `/api/design/*` 50 项底稿与评审发布接口保留兼容但页面不再加载。详见 [产品设计工作区](docs/产品设计工作台.md) |
+| **技能管理（新增）** | `/module/skills`（`/skills` 重定向）：内置 Skill「应用智能体产品设计」源包位于 `skills/product-design/`（`SKILL.md` + `skill.json`），六个阶段、38 个字段契约。管理页可搜索、查看阶段指令与字段、编辑基本信息与 stages JSON、新建自定义 Skill、启停、复制、导出 JSON、删除未使用副本；内置 Skill 受保护但可编辑或复制。 |
+| **SWM 全局智能体（新增）** | 全站 base 布局右下角悬浮入口（`partials/global_agent.html`、`global-agent.css/js`），所有模块自动出现，可拖动与收起。`/api/agent/meta` 按进入模块返回不同欢迎语/预设问题/实时事实（设计项目进度、Skill 数、本体库等）；`/api/agent/chat/stream` 用 SSE，复用 DeepSeek Harness 与平台模型配置；未配置时是明确标注的本地导览。按匿名访客×模块在 SQLite 独立记忆，切换模块自动收起且不串线，返回恢复历史。本体工作台顶部独立的智能体按钮已移除，由本入口统一承接；原 `/api/ontology/agent/*` 写入接口保留兼容。开发接入方式见 [智能体开发说明](docs/智能体开发说明.md) |
 | JSON API | 模块、分组、统计、健康检查与 m01 / m02 / m03 / m04 / m05 / m06 / m07 / m08 分步生成，附 Swagger 文档 |
 | 响应式 | 桌面、平板、手机多断点适配，移动端提供方法列表与横向流程 |
 | 可访问性 | 键盘焦点、跳转链接、`prefers-reduced-motion`、打印样式 |
@@ -157,11 +161,13 @@ python scripts/import_info_entity.py --source "D:\path\to\词表词典.xlsx"
 
 ![RPA 技术页](docs/assets/rpa.png)
 
-![SWM 本体工作台](docs/assets/onto-page.png)
+![SWM 本体工作台 · 本体库 / 网络图 / Protégé 式节点编辑器](docs/assets/onto-studio.png)
 
-![SWM 本体 · 实体编辑与公理面板](docs/assets/onto-workbench.png)
+![SWM 本体工作台 · 实体浏览器位于左侧 Tab，点击实体同步聚焦画布](docs/assets/onto-entity-focus.png)
 
-![SWM 本体 · 社会世界模型语义网络](docs/assets/onto-graph.png)
+![SWM 本体工作台 · 网络图节点搜索与命中高亮](docs/assets/onto-graph-search.png)
+
+![SWM 本体工作台 · 公理编辑：直接维护与推导来源](docs/assets/onto-axiom-editor.png)
 
 ![信息本体网 · 社会世界模型词表](docs/assets/info-ontology.png)
 
@@ -229,10 +235,14 @@ python scripts/import_info_entity.py --source "D:\path\to\词表词典.xlsx"
 | `POST /api/dke/projects/{id}/import/m01` | 保存 m01 当前环节结果：全部服务端留痕；`execute` 的 records 进入资源候选，按体裁映射并去重 |
 | `POST /api/dke/projects/{id}/import/m02` | 保存 m02 已完成环节结果：服务端留痕；从内容／关系／本体输出抽取可归入七元的知识候选并去重 |
 | `POST /api/dke/projects/{id}/snapshots` | 就绪门禁：两轴全部通过才可由责任人批准，冻结带 SHA-256 摘要的不可变基线快照；否则 409 并返回阻塞项 |
-| `/api/design/*` | 产品设计工作台：指南目录、项目与 50 项底稿、5.1 矩阵标定、内部/双线评审、用户确认、不可变发布、设计变更、报告预览与导出；完整 16 个接口见 [产品设计工作台](docs/产品设计工作台.md) |
+| `/api/skills/*` | Skill 列表、新建、详情、更新、启停、复制、导出、删除；详情含阶段指令与字段契约 |
+| `/api/skill-projects/domains` | 领域模板摘要（银行对公信贷、医院心血管慢病、制造设备预测性维护） |
+| `/api/skill-projects/*` | 设计项目：领域创建、阶段读取/保存、重命名/删除；`/document` 与 `/export/document` 输出 Markdown；`/ontology` 与 `/export/ontology.ttl` 输出 OWL/Turtle；`/stages/{key}/draft` 智能体起草建议（不自动保存） |
+| `/api/agent/*` | 全局智能体：`meta` 模块上下文、`history` 分模块记忆、`chat` / `chat/stream`、`config` / `config/test`；本体智能体 `/api/ontology/agent/*` 保持独立 |
+| `/api/design/*`（兼容保留） | 旧版产品设计工作台：指南目录、项目与 50 项底稿、5.1 矩阵标定、内部/双线评审、用户确认、不可变发布、设计变更、报告预览与导出；页面已不再使用，见 [产品设计工作区](docs/产品设计工作台.md) |
 | `/api/ontology/list` | 本体列表与统计 |
 | `/api/ontology/{id}` | 读取 / 保存 / 删除本体 |
-| `/api/ontology/import` | 导入 RDF/XML、Turtle 或 SWM JSON 本体 |
+| `/api/ontology/import` | 导入 OWL/XML（Protégé）、RDF/XML、Turtle 或 SWM JSON 本体（按内容自动识别） |
 | `/api/ontology/{id}/export?format=rdfxml` | 导出本体（rdfxml / turtle / json） |
 | `/api/ontology/analyze` | 草稿公理推导与完整性校验（不落库） |
 | `/ontology/swm-social-world.owl` | 挂载的核心本体 OWL（RDF/XML），另有 `.ttl` / `.json` |
@@ -246,7 +256,7 @@ python scripts/import_info_entity.py --source "D:\path\to\词表词典.xlsx"
 | `/api/info-ontology` | 社会世界模型词表完整树与统计 |
 | `/api/info-ontology/summary` | 词表统计摘要（层级 / 分支 / 路径） |
 
-模块编码共 35 个，完整清单见 [docs/页面清单.md](docs/页面清单.md)。
+模块编码共 36 个（新增 `skills` 技能管理），完整清单见 [docs/页面清单.md](docs/页面清单.md)。
 
 ---
 
@@ -273,7 +283,10 @@ swm/
 │  │  ├─ m07.py            # 反馈化控制工作台 API
 │  │  ├─ m08.py            # 可视化呈现工作台 API
 │  │  ├─ info_ontology.py  # 社会世界模型词表 API
-│  │  └─ ontology.py       # 本体工作台 API（CRUD / 导入导出 / 分析）
+│  │  ├─ ontology.py       # 本体工作台 API（CRUD / 导入导出 / 分析）
+│  │  ├─ ontology_agent.py # 本体智能体 API（配置 / 样例 / 插入当前本体库）
+│  │  ├─ skills.py         # Skill 管理、Skill 驱动的设计项目、文档与 TTL 导出
+│  │  └─ agent.py          # SWM 全局智能体：meta / history / chat(SSE) / config
 │  ├─ services/
 │  │  ├─ llm.py            # OpenAI 兼容大模型客户端与配置
 │  │  ├─ dke_readiness.py  # 初始化就绪：十八库目录、就绪计算、核验、导入与基线快照
@@ -287,8 +300,14 @@ swm/
 │  │  ├─ visual_presentation.py # m08 四环节提示词、校验与内置样例
 │  │  ├─ vocabulary.py     # 词表 JSON 读取与统计缓存
 │  │  ├─ ontology.py       # 本体存储、默认本体种子、导入导出编排
+│  │  ├─ ontology_agent.py # DeepSeek Harness 无头运行时、Prompt、草案清洗合并与写库
+│  │  ├─ skills.py         # 内置 Skill 种子、定义校验、CRUD/复制/导出
+│  │  ├─ design_domains.py # 三个可修改领域示例模板
+│  │  ├─ design_studio.py  # 设计项目、六阶段保存/进度、Markdown、导出编排
+│  │  ├─ design_ttl.py     # 设计模型 → OWL 2 Turtle（仅标准库）
+│  │  ├─ global_agent.py   # 全局智能体上下文/记忆/提示词/本地导览/阶段起草
 │  │  ├─ ontology_artifacts.py # 读取生成的默认本体与 OWL 挂载清单
-│  │  └─ owl.py            # 轻量 RDF/XML / Turtle 解析、序列化与公理推导
+│  │  └─ owl.py            # 轻量 OWL/XML / RDF/XML / Turtle 解析、序列化与公理推导
 │  ├─ templates/
 │  │  ├─ base.html         # 全局骨架（粒子、页头、页脚）
 │  │  ├─ index.html        # 首页
@@ -296,7 +315,7 @@ swm/
 │  │  ├─ placeholder.html  # 模块空白页
 │  │  ├─ sitemap.html
 │  │  ├─ 404.html
-│  │  ├─ partials/         # header / footer / macros
+│  │  ├─ partials/         # header / footer / macros / global_agent
 │  │  └─ modules/          # 可选：模块页面模板（覆盖占位页）
 │  │     ├─ m01.html       # 形式化搜集业务页
 │  │     ├─ m02.html       # 主题化标引业务页
@@ -309,6 +328,8 @@ swm/
 │  │     ├─ kapa.html      # K-APA 智能流程自动化平台页
 │  │     ├─ rpa.html       # RPA 技术页
 │  │     ├─ info-ontology.html # 信息本体网 · 社会世界模型词表
+│  │     ├─ design.html    # Skill 驱动的简洁产品设计工作区
+│  │     ├─ skills.html    # 技能管理
 │  │     └─ swm-ontology.html # SWM 本体工作台
 │  └─ static/
 │     ├─ css/theme.css     # 设计令牌、页头页脚、通用组件
@@ -325,7 +346,11 @@ swm/
 │     ├─ css/dke.css       # 初始化就绪、首页入口与 m01/m02 桥接栏
 │     ├─ css/kw.css        # K-APA / RPA 产品页
 │     ├─ css/info-ontology.css # 信息本体网 · 词表
-│     ├─ css/ontology.css  # 本体工作台
+│     ├─ css/ontology.css  # 本体工作台：表单、树、模态框、画布等通用组件
+│     ├─ css/ontology-studio.css # 本体工作台：本体库 / 网络图 / 节点编辑 / 智能体布局
+│     ├─ css/design-studio.css # 产品设计六阶段工作区
+│     ├─ css/skills.css    # 技能管理
+│     ├─ css/global-agent.css # 全局智能体悬浮入口与面板
 │     ├─ js/particles.js   # 粒子背景
 │     ├─ js/app.js         # 入场动画、访问统计
 │     ├─ js/collapse.js    # 模块页知识内容两级折叠（整块默认收起、按章节展开）
@@ -345,6 +370,9 @@ swm/
 │     ├─ js/kw.js          # 产品页标签页与产品动画播放控制
 │     ├─ js/info-ontology.js # 词表树、检索、路径总表
 │     ├─ js/ontology.js    # 本体编辑、语义网络、导入导出
+│     ├─ js/design-studio.js # 设计工作区交互（阶段表单、自动保存、预览、起草建议）
+│     ├─ js/skills.js      # Skill 列表/详情/新建编辑 JSON/启停复制删除
+│     ├─ js/global-agent.js # 全局智能体：模块上下文、分模块记忆、SSE、设置
 │     ├─ js/home.js        # 预留：信息面板联动（当前首页未引入）
 │     ├─ img/m06/          # m06 案例配图（简报模板、法律草案、工程链路）
 │     ├─ img/m08/          # m08 案例配图（词云、图像谱系、思维指南、三环节、大屏）
@@ -352,11 +380,13 @@ swm/
 │     └─ img/logo.svg      # 金智维 Logo
 ├─ data/swm.db             # 运行时自动生成（不纳入版本管理）
 ├─ data/ontology/          # 生成的 SWM 本体：swm-social-world.{json,owl,ttl}、swm-vocabulary.{owl,ttl}、manifest.json
+├─ skills/product-design/  # 内置产品设计 Skill：SKILL.md（方法指令）+ skill.json（六阶段字段契约）
 ├─ docs/                   # 开发文档、设计规范、页面清单、需求对照
 ├─ scripts/new_page.py     # 生成模块空白模板
 ├─ scripts/import_vocab.py  # 解析词表 Excel 页签 1 → data/vocab/swm_vocab.json
 ├─ scripts/build_swm_ontology.py # 由词表词典生成 SWM 本体与 OWL 挂载文件
 ├─ scripts/capture_swm_ontology.py # 本体工作台截图与浏览器自检
+├─ scripts/capture_design_studio.py # 设计/技能/全局智能体真实浏览器端到端验收与截图
 ├─ tests/test_smoke.py     # 冒烟测试
 ├─ requirements.txt
 ├─ run.ps1 / run.bat
@@ -370,8 +400,11 @@ swm/
 | 文档 | 内容 |
 | --- | --- |
 | [开发文档](docs/开发文档.md) | 架构、数据模型、新增页面、API、部署与排错 |
+| [智能体开发说明](docs/智能体开发说明.md) | 全局智能体架构、模块上下文扩展、分模块记忆、SSE、配置安全、受控动作与新模块接入步骤 |
+| [产品设计工作区与 Skill 管理](docs/产品设计工作台.md) | Skill 源包、六阶段字段、领域模板、文档与 OWL/TTL 映射、管理 API |
+| [本体工作台与智能体](docs/本体工作台与智能体.md) | SWM 本体工作台与专用本体智能体 |
 | [设计规范](docs/设计规范.md) | 色彩、字体、组件、动效、响应式、可访问性 |
-| [页面清单](docs/页面清单.md) | 35 个模块的路由、编码、分组与状态 |
+| [页面清单](docs/页面清单.md) | 36 个模块的路由、编码、分组与状态 |
 | [需求对照](docs/需求对照.md) | 8 项需求与实现位置逐条对照 |
 
 ### 重新导入词表数据
@@ -389,7 +422,7 @@ python scripts/import_vocab.py
 
 ### 重新生成 SWM 本体与挂载 OWL
 
-`/module/swm-ontology` 的默认本体、`data/ontology/` 下的 OWL 文件与页面「OWL 已挂载」面板都由同一份 Excel 生成：
+`/module/swm-ontology` 的默认本体、`data/ontology/` 下挂载到 `/ontology` 的 OWL 文件都由同一份 Excel 生成；页面可通过「查看 OWL 源码」「导出」打开或下载当前本体库：
 
 ```powershell
 python scripts/build_swm_ontology.py
@@ -407,6 +440,16 @@ python scripts/build_swm_ontology.py
 3. 输出 `data/ontology/swm-social-world.{json,owl,ttl}`、`swm-vocabulary.{owl,ttl}` 与 `manifest.json`，
    由 FastAPI 挂载到 `/ontology`；重新生成后内置本体按产物签名自动重建（`app_settings.ontology_seed_signature`），
    用户新建的本体与在页面上的编辑不会被覆盖。
+
+### 本体智能体（DeepSeek Harness）
+
+「本体智能体」的推理运行时是本机安装的 **DeepSeek Harness**（`dsh --profile headless` 加临时 profile patch），不是页面内置的规则抽取或假回退。服务端只把模型输出当作待校验的 JSON 草案：先做标识清洗、父类 / 定义域 / 值域标签解析、已有标识去重与数据类型归一，再通过现有 OWL 规范化写入 SQLite。
+
+- **模型设置**：智能体弹窗右上角「模型设置」可填写 OpenAI 兼容的 Base URL、模型 ID 与 API Key；API Key 仅写不读，保存在 `app_settings`（`ontology_agent.*`）。未填写专用 Key 时沿用平台 `llm.*` 配置；也可用 `SWM_ONTOLOGY_AGENT_API_KEY`、`SWM_ONTOLOGY_AGENT_TIMEOUT` 环境变量。
+- **运行时定位**：默认使用 Windows 打包安装的 `DeepSeek Harness.exe`（`ELECTRON_RUN_AS_NODE=1` 运行安装目录内的 `lib/bin.js`）；可用 `SWM_DSH_NODE_EXECUTABLE`、`SWM_DSH_INSTALL_DIR`、`SWM_DSH_HOME` 覆盖。独立 DSH home 与工作目录位于 `data/ontology-agent/`。
+- **样例**：内置「智慧医院 · 慢病全程管理」一段话、「电商订单 · 数据结构」嵌套 JSON、「科研项目 · 二维表」CSV 三个样例，点击即可载入编辑。
+- **安全边界**：临时 patch 关闭了工具调用行，Key 仅通过子进程环境变量 `SWM_AGENT_API_KEY` 传递，不写入 patch 文件、命令行、日志或浏览器存储；智能体只新增实体，不修改或删除已有内容。
+- **验证**：`tests/test_ontology_agent.py` 用桩运行时覆盖清洗合并、配置脱敏、API 写入与错误路径；另已在本机用真实 DeepSeek API 经 DeepSeek Harness 完成连通性、空库插入与界面端到端验证。
 
 ### 新增一个模块页面（三步）
 
@@ -435,7 +478,7 @@ python scripts/new_page.py ontology-tool
 python -m pytest tests -q
 ```
 
-覆盖首页关键内容、35 个模块路由、404、站点地图、重定向、API、静态资源；新增 5 项初始化就绪测试，覆盖入口渲染、十八库／七元／四能力目录、项目校验、样例不可核验、m01／m02 导入去重、两本账与主体核验、阻塞放行、快照摘要和 HTML 状态回显。当前 **52 passed, 76 subtests passed**。
+覆盖首页关键内容、36 个模块路由、404、站点地图、重定向、API、静态资源；包括初始化就绪、本体工作台与本体写入 API、旧设计工作台接口、Skill 管理与设计工作区、全局智能体模块记忆。当前 **77 passed, 85 subtests passed**。真实浏览器端到端验收与截图见 `scripts/capture_swm_ontology.py`、`scripts/capture_design_studio.py`，报告与图片在 `data/_shots/`（不入库）。
 
 ---
 

@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}技能管理 · {{ site.name }}{% endblock %}
+{% block description %}SKILL 管理：查看、新建、编辑、复制、启停、导出与删除可复用的方法与流程。内置应用智能体产品设计 Skill。{% endblock %}
+{% block body_class %}page-module page-skills{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/skills.css') }}">
+{% endblock %}
+
+{% block main %}
+<main id="main" class="sk-page" data-skills-app>
+  <div class="sk-shell">
+    <header class="sk-head">
+      <div>
+        <nav class="sk-crumbs" aria-label="面包屑">
+          <a href="/">首页</a><span>/</span><span>平台与导航</span><span>/</span><span aria-current="page">技能管理</span>
+        </nav>
+        <p class="sk-kicker">SKILL LIBRARY · REUSABLE METHODS</p>
+        <h1>技能管理</h1>
+        <p class="sk-lead">Skill 把方法、阶段指令与字段契约封装成可复用的流程。查看每个阶段怎么做，也可以创建自己的 Skill。</p>
+      </div>
+      <div class="sk-head__actions">
+        <div class="sk-counts" aria-label="Skill 统计">
+          <span><strong id="sk-total">—</strong> 个 Skill</span>
+          <i></i>
+          <span><strong id="sk-enabled">—</strong> 个已启用</span>
+        </div>
+        <button type="button" class="sk-btn sk-btn--primary" id="sk-new">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          新建 Skill
+        </button>
+      </div>
+    </header>
+
+    <div class="sk-loading" id="sk-loading"><span class="sk-spinner" aria-hidden="true"></span>正在读取 Skill…</div>
+    <div class="sk-error" id="sk-error" role="alert" hidden>
+      <strong>暂时无法读取 Skill</strong>
+      <p id="sk-error-text"></p>
+      <button type="button" class="sk-btn sk-btn--ghost" id="sk-retry">重新加载</button>
+    </div>
+
+    <div class="sk-layout" id="sk-layout" hidden>
+      <aside class="sk-list-panel" aria-label="Skill 列表">
+        <div class="sk-list-head">
+          <div>
+            <p class="sk-kicker">ALL SKILLS</p>
+            <h2>全部 Skill <span id="sk-list-count">0</span></h2>
+          </div>
+        </div>
+        <label class="sk-search">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.3" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="m10.3 10.3 3 3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <input type="search" id="sk-search" placeholder="搜索名称、标识或描述" autocomplete="off" aria-label="搜索 Skill">
+        </label>
+        <div class="sk-list" id="sk-list"></div>
+        <p class="sk-list-foot">内置 Skill 可查看、编辑定义与复制；自定义 Skill 可启停、导出和删除。</p>
+      </aside>
+
+      <section class="sk-detail" id="sk-detail" aria-live="polite" aria-label="Skill 详情"></section>
+    </div>
+
+    <noscript><p class="sk-noscript">技能管理需要启用 JavaScript，以读取和编辑 Skill 定义。</p></noscript>
+  </div>
+</main>
+
+<dialog class="sk-dialog" id="sk-editor-dialog" aria-labelledby="sk-dialog-title">
+  <form class="sk-dialog__panel" id="sk-form" method="dialog" novalidate autocomplete="off">
+    <header class="sk-dialog__head">
+      <div>
+        <p class="sk-kicker" id="sk-dialog-kicker">NEW SKILL</p>
+        <h2 id="sk-dialog-title">新建 Skill</h2>
+        <p id="sk-dialog-sub">定义基本信息、阶段指令与字段契约，保存后即可在技能列表中查看。</p>
+      </div>
+      <button type="button" class="sk-iconbtn" id="sk-dialog-close" aria-label="关闭">×</button>
+    </header>
+    <div class="sk-dialog__body">
+      <input type="hidden" id="sk-id">
+      <div class="sk-formgrid">
+        <label class="sk-field sk-field--wide">
+          <span>Skill 名称 <b>*</b></span>
+          <input type="text" id="sk-name" maxlength="80" placeholder="例如：客户访谈提纲生成" autocomplete="off">
+        </label>
+        <label class="sk-field">
+          <span>标识 <em>小写字母、数字、连字符</em></span>
+          <input type="text" id="sk-code" maxlength="48" placeholder="例如：interview-outline" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="sk-field">
+          <span>版本</span>
+          <input type="text" id="sk-version" maxlength="30" placeholder="1.0.0" autocomplete="off">
+        </label>
+        <label class="sk-field sk-field--wide">
+          <span>描述</span>
+          <textarea id="sk-description" rows="2" maxlength="1000" placeholder="它解决什么问题、适合什么任务、产出什么。"></textarea>
+        </label>
+        <div class="sk-field sk-field--wide sk-options">
+          <label class="sk-switch"><input type="checkbox" id="sk-enabled" checked><span class="sk-switch__track"><i></i></span><span>启用</span></label>
+          <span class="sk-hint">停用后不能用于新项目，已有项目仍可查看。</span>
+        </div>
+      </div>
+
+      <div class="sk-flow-editor">
+        <div class="sk-flow-editor__head">
+          <div>
+            <strong>流程定义</strong>
+            <p>编辑 <code>stages</code>：阶段的标题、目标、指令、交付物与字段。保存时服务端会校验。</p>
+          </div>
+          <button type="button" class="sk-btn sk-btn--ghost sk-btn--sm" id="sk-format-json">格式化 JSON</button>
+        </div>
+        <textarea id="sk-stages-json" class="sk-json" rows="20" spellcheck="false" aria-label="阶段定义 JSON"></textarea>
+        <p class="sk-json-status" id="sk-json-status" role="status"></p>
+        <details class="sk-schema-help">
+          <summary>字段格式说明</summary>
+          <div>
+            <p>顶层是阶段数组。每个阶段必填 <code>key</code>（小写字母/数字/下划线）、<code>title</code> 和至少一个 <code>sections</code> 字段；<code>summary</code>、<code>objective</code>、<code>instructions</code>、<code>deliverables</code> 为说明性内容。</p>
+            <p>字段 <code>type</code> 可为 <code>text</code>、<code>textarea</code>、<code>rows</code>；<code>rows</code> 表格需要 <code>columns</code>（含 <code>key</code>、<code>label</code>），<code>required</code> 决定是否计入阶段完成条件。</p>
+          </div>
+        </details>
+      </div>
+      <p class="sk-form-error" id="sk-form-error" role="alert" hidden></p>
+    </div>
+    <footer class="sk-dialog__foot">
+      <p>流程定义保存后，新建项目将按最新阶段和字段呈现；已有项目的同名数据会保留。</p>
+      <div>
+        <button type="button" class="sk-btn sk-btn--ghost" id="sk-cancel">取消</button>
+        <button type="submit" class="sk-btn sk-btn--primary" id="sk-save">保存 Skill</button>
+      </div>
+    </footer>
+  </form>
+</dialog>
+
+<div class="sk-toast" id="sk-toast" role="status" aria-live="polite"></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/skills.js') }}" defer></script>
+{% endblock %}

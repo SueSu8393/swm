@@ -84,6 +84,12 @@ OWL_DIFFERENT_FROM = OWL + "differentFrom"
 OWL_VERSION_INFO = OWL + "versionInfo"
 OWL_PRIOR_VERSION = OWL + "priorVersion"
 OWL_DEPRECATED = OWL + "deprecated"
+OWL_COMPLEMENT_OF = OWL + "complementOf"
+OWL_MEMBERS = OWL + "members"
+OWL_HAS_SELF = OWL + "hasSelf"
+OWL_PROPERTY_CHAIN_AXIOM = OWL + "propertyChainAxiom"
+OWL_EQUIVALENT_PROPERTY = OWL + "equivalentProperty"
+OWL_PROPERTY_DISJOINT_WITH = OWL + "propertyDisjointWith"
 
 PREFIXES: dict[str, str] = {
     "rdf": RDF,
@@ -523,6 +529,792 @@ def parse_rdfxml(text: str) -> list[Triple]:
 
 
 # ---------------------------------------------------------------------------
+# OWL/XML 解析（Protégé「OWL/XML」序列化格式）
+# ---------------------------------------------------------------------------
+_DECLARATION_TYPE_URIS = {
+    "Class": OWL_CLASS,
+    "ObjectProperty": OWL_OBJECT_PROPERTY,
+    "DatatypeProperty": OWL_DATATYPE_PROPERTY,
+    "AnnotationProperty": OWL_ANNOTATION_PROPERTY,
+    "NamedIndividual": OWL_NAMED_INDIVIDUAL,
+    "Datatype": RDFS + "Datatype",
+}
+
+_OBJECT_CHARACTERISTIC_TAGS = {
+    "FunctionalObjectProperty": OWL + "FunctionalProperty",
+    "InverseFunctionalObjectProperty": OWL + "InverseFunctionalProperty",
+    "ReflexiveObjectProperty": OWL + "ReflexiveProperty",
+    "IrreflexiveObjectProperty": OWL + "IrreflexiveProperty",
+    "SymmetricObjectProperty": OWL + "SymmetricProperty",
+    "AsymmetricObjectProperty": OWL + "AsymmetricProperty",
+    "TransitiveObjectProperty": OWL + "TransitiveProperty",
+}
+
+_DATATYPE_URIS = {
+    RDFS + "Literal",
+    RDF + "PlainLiteral",
+    RDF + "langString",
+    RDF + "XMLLiteral",
+    RDF + "HTML",
+    RDF + "XML",
+    OWL + "real",
+    OWL + "rational",
+}
+
+
+def _is_datatype_uri(uri: str) -> bool:
+    """判断 IRI 是否表示数据类型（而不是概念类）。"""
+
+    return uri.startswith(XSD) or uri in _DATATYPE_URIS
+
+
+def _local_tag(tag: str) -> str:
+    return tag.rsplit("}", 1)[-1] if "}" in tag else tag
+
+
+def _namespace_of_tag(tag: str) -> str:
+    if tag.startswith("{") and "}" in tag:
+        return tag[1:].split("}", 1)[0]
+    return ""
+
+
+def is_owlxml(text: str) -> bool:
+    """判断文本是否为 OWL/XML（根元素为 owl:Ontology）序列化格式。"""
+
+    head = (text or "").lstrip("\ufeff").lstrip()
+    if not head.startswith("<"):
+        return False
+    probe = re.sub(
+        r"^\s*(?:<\?xml[^>]*\?>\s*)?(?:<!--.*?-->\s*)*(?:<!DOCTYPE[^>]*>\s*)?",
+        "",
+        head[:16384],
+        flags=re.S | re.I,
+    )
+    match = re.match(r"<([A-Za-z_][\w.\-]*:)?Ontology\b([^>]*)>", probe, re.S)
+    if not match:
+        return False
+    prefix = (match.group(1) or "").rstrip(":")
+    attrs = match.group(2)
+    if prefix:
+        pattern = r'xmlns:' + re.escape(prefix) + r'\s*=\s*["\']' + re.escape(OWL) + r'["\']'
+    else:
+        pattern = r'xmlns\s*=\s*["\']' + re.escape(OWL) + r'["\']'
+    return bool(re.search(pattern, attrs))
+
+
+class _OwlXmlReader:
+    """把 OWL/XML 文档还原为 RDF 三元组，再交给统一的结构化映射。
+
+    OWL/XML 与 RDF/XML 是同一 OWL 2 本体模型的不同序列化语法。这里把
+    OWL/XML 的声明、类公理、属性公理、个体断言与注解还原为等价的 RDF
+    三元组（匿名类表达式 / 限制使用空白节点），从而复用
+    :func:`model_from_triples` 的标识分配、标签提取与校验逻辑。
+    """
+
+    def __init__(self, text: str) -> None:
+        cleaned = (text or "").lstrip("\ufeff").strip()
+        try:
+            self.root = ET.fromstring(cleaned)
+        except ET.ParseError as exc:
+            raise OwlError(f"OWL/XML 解析失败：{exc}") from exc
+        if _local_tag(self.root.tag) != "Ontology" or _namespace_of_tag(self.root.tag) != OWL:
+            raise OwlError("不是有效的 OWL/XML 文档：根元素必须是 owl:Ontology")
+        self.triples: list[Triple] = []
+        self.counter = 0
+        self.unsupported: set[str] = set()
+        self.ontology_iri = (self.root.attrib.get("ontologyIRI") or "").strip()
+        self.base = (_attr(self.root, XML_BASE) or self.ontology_iri or "").strip()
+        self.prefixes: dict[str, str] = {
+            "rdf": RDF,
+            "rdfs": RDFS,
+            "owl": OWL,
+            "xsd": XSD,
+            "xml": XML_NS,
+        }
+        for child in self.root:
+            if isinstance(child.tag, str) and _local_tag(child.tag) == "Prefix":
+                self.prefixes[child.attrib.get("name", "")] = child.attrib.get("IRI", "")
+        if not self.ontology_iri:
+            self.ontology_iri = self.base
+        self.classes: set[str] = set()
+        self.object_properties: set[str] = set()
+        self.data_properties: set[str] = set()
+        self.annotation_properties: set[str] = set()
+        self.individuals: set[str] = set()
+        self._builtin_entities = {
+            OWL + "Thing",
+            OWL + "Nothing",
+            RDFS + "Resource",
+            RDFS + "Literal",
+            RDF + "List",
+        }
+
+    # ---- 基础工具 ---------------------------------------------------------
+    def _expand_iri(self, value: str | None) -> str:
+        value = (value or "").strip()
+        if value.startswith("<") and value.endswith(">"):
+            value = value[1:-1].strip()
+        if not value:
+            return ""
+        if value.startswith(":"):
+            return self.prefixes.get("", "") + value[1:]
+        match = re.match(r"^([A-Za-z][A-Za-z0-9+.-]*):(.*)$", value, re.S)
+        if match and not value.startswith(("http:", "https:", "urn:", "file:", "mailto:", "tag:")):
+            prefix = match.group(1)
+            namespace = self.prefixes.get(prefix) or PREFIXES.get(prefix)
+            if namespace:
+                return namespace + match.group(2)
+        return _resolve_iri(value, self.base, self.prefixes)
+
+    def _attr_iri(self, elem: ET.Element) -> str:
+        value = elem.attrib.get("IRI")
+        if value is not None:
+            return self._expand_iri(value)
+        value = elem.attrib.get("abbreviatedIRI")
+        if value is not None:
+            return self._expand_iri(value)
+        return ""
+
+    @staticmethod
+    def _operands(elem: ET.Element) -> list[ET.Element]:
+        """返回公理的操作数，跳过公理注解（owl:Annotation）。"""
+
+        return [child for child in elem if isinstance(child.tag, str) and _local_tag(child.tag) != "Annotation"]
+
+    def _new_bnode(self, hint: str = "ox") -> BNode:
+        self.counter += 1
+        return BNode(f"{hint}{self.counter}")
+
+    def _emit(self, subject: str | BNode, predicate: str, obj: Any) -> None:
+        self.triples.append((subject, predicate, obj))
+
+    def _rdf_list(self, items: list[Any]) -> str | BNode:
+        if not items:
+            return RDF_NIL
+        head = self._new_bnode("ol")
+        current = head
+        for index, item in enumerate(items):
+            self._emit(current, RDF_FIRST, item)
+            if index == len(items) - 1:
+                self._emit(current, RDF_REST, RDF_NIL)
+            else:
+                nxt = self._new_bnode("ol")
+                self._emit(current, RDF_REST, nxt)
+                current = nxt
+        return head
+
+    def _list_items(self, node: Any) -> list[Any]:
+        items: list[Any] = []
+        seen: set[Any] = set()
+        while isinstance(node, BNode) and node not in seen:
+            seen.add(node)
+            first = next((obj for subject, predicate, obj in self.triples if subject == node and predicate == RDF_FIRST), None)
+            rest = next((obj for subject, predicate, obj in self.triples if subject == node and predicate == RDF_REST), None)
+            if first is not None:
+                items.append(first)
+            if rest is None or rest == RDF_NIL:
+                break
+            node = rest
+        return items
+
+    def _literal(self, elem: ET.Element) -> Literal:
+        raw = "".join(elem.itertext())
+        lang = _attr(elem, XML_LANG)
+        datatype = elem.attrib.get("datatypeIRI")
+        return Literal(
+            raw,
+            lang.lower() if lang else None,
+            self._expand_iri(datatype) if datatype else None,
+        )
+
+    # ---- 声明 -------------------------------------------------------------
+    def _declare_class(self, uri: str) -> None:
+        if not uri or uri in self._builtin_entities or _is_datatype_uri(uri) or uri in self.classes:
+            return
+        self.classes.add(uri)
+        self._emit(uri, RDF_TYPE, OWL_CLASS)
+
+    def _declare_object_property(self, uri: str) -> None:
+        if not uri or uri in self.object_properties:
+            return
+        self.object_properties.add(uri)
+        self._emit(uri, RDF_TYPE, OWL_OBJECT_PROPERTY)
+
+    def _declare_data_property(self, uri: str) -> None:
+        if not uri or uri in self.data_properties:
+            return
+        self.data_properties.add(uri)
+        self._emit(uri, RDF_TYPE, OWL_DATATYPE_PROPERTY)
+
+    def _declare_annotation_property(self, uri: str) -> None:
+        if not uri or uri in self.annotation_properties:
+            return
+        self.annotation_properties.add(uri)
+        self._emit(uri, RDF_TYPE, OWL_ANNOTATION_PROPERTY)
+
+    def _declare_individual(self, uri: str) -> None:
+        if not uri or uri in self.individuals:
+            return
+        self.individuals.add(uri)
+        self._emit(uri, RDF_TYPE, OWL_NAMED_INDIVIDUAL)
+
+    def axiom_Declaration(self, elem: ET.Element) -> None:
+        kids = self._operands(elem)
+        if not kids:
+            return
+        entity = kids[0]
+        kind = _local_tag(entity.tag)
+        uri = self._attr_iri(entity)
+        if not uri:
+            return
+        type_uri = _DECLARATION_TYPE_URIS.get(kind)
+        if not type_uri:
+            self.unsupported.add(f"Declaration/{kind}")
+            return
+        if kind == "Class":
+            self._declare_class(uri)
+        elif kind == "ObjectProperty":
+            self._declare_object_property(uri)
+        elif kind == "DatatypeProperty":
+            self._declare_data_property(uri)
+        elif kind == "AnnotationProperty":
+            self._declare_annotation_property(uri)
+        elif kind == "NamedIndividual":
+            self._declare_individual(uri)
+        elif kind == "Datatype":
+            self._emit(uri, RDF_TYPE, RDFS + "Datatype")
+
+    # ---- 注解 -------------------------------------------------------------
+    def _annotation_value(self, elem: ET.Element) -> Any:
+        tag = _local_tag(elem.tag)
+        if tag == "Literal":
+            return self._literal(elem)
+        if tag in ("IRI", "AbbreviatedIRI"):
+            return self._expand_iri(elem.text or "")
+        if tag == "AnonymousIndividual":
+            return BNode(elem.attrib.get("nodeID") or "anon")
+        return None
+
+    def _annotation(self, elem: ET.Element, subject: Any) -> None:
+        kids = self._operands(elem)
+        if len(kids) < 2 or not subject:
+            return
+        prop_elem = kids[0]
+        prop = self._attr_iri(prop_elem)
+        if prop:
+            self._declare_annotation_property(prop)
+        value = self._annotation_value(kids[-1])
+        if prop and value is not None:
+            self._emit(subject, prop, value)
+
+    def axiom_AnnotationAssertion(self, elem: ET.Element) -> None:
+        kids = self._operands(elem)
+        if len(kids) < 3:
+            return
+        prop = self._attr_iri(kids[0])
+        if prop:
+            self._declare_annotation_property(prop)
+        subject = self._annotation_value(kids[1])
+        if subject is None or not isinstance(subject, (str, BNode)):
+            return
+        value = self._annotation_value(kids[2])
+        if prop and value is not None:
+            self._emit(subject, prop, value)
+
+    def _annotation_property_axiom(self, elem: ET.Element, predicate: str, range_: bool = False) -> None:
+        kids = self._operands(elem)
+        if len(kids) < 2:
+            return
+        prop = self._attr_iri(kids[0])
+        if not prop:
+            return
+        self._declare_annotation_property(prop)
+        target: Any
+        if range_:
+            target = self._annotation_value(kids[1])
+        else:
+            target = self._class_expr(kids[1])
+        if target is not None:
+            self._emit(prop, predicate, target)
+
+    def axiom_AnnotationPropertyDomain(self, elem: ET.Element) -> None:
+        self._annotation_property_axiom(elem, RDFS_DOMAIN)
+
+    def axiom_AnnotationPropertyRange(self, elem: ET.Element) -> None:
+        self._annotation_property_axiom(elem, RDFS_RANGE, range_=True)
+
+    def axiom_SubAnnotationPropertyOf(self, elem: ET.Element) -> None:
+        kids = self._operands(elem)
+        if len(kids) < 2:
+            return
+        sub = self._attr_iri(kids[0])
+        sup = self._attr_iri(kids[1])
+        if sub and sup:
+            self._emit(sub, RDFS_SUBPROPERTY, sup)
+
+    # ---- 属性表达式 -------------------------------------------------------
+    def _object_property_ref(self, elem: ET.Element) -> Any:
+        tag = _local_tag(elem.tag)
+        if tag == "ObjectProperty":
+            uri = self._attr_iri(elem)
+            self._declare_object_property(uri)
+            return uri
+        if tag == "InverseObjectProperty":
+            kids = self._operands(elem)
+            inner = self._object_property_ref(kids[0]) if kids else ""
+            if not inner:
+                return ""
+            node = self._new_bnode()
+            self._emit(node, RDF_TYPE, OWL_OBJECT_PROPERTY)
+            self._emit(node, OWL_INVERSE_OF, inner)
+            return node
+        uri = self._attr_iri(elem)
+        if uri:
+            self._declare_object_property(uri)
+        return uri
+
+    def _data_property_ref(self, elem: ET.Element) -> str:
+        uri = self._attr_iri(elem)
+        self._declare_data_property(uri)
+        return uri
+
+    def _individual_ref(self, elem: ET.Element) -> Any:
+        tag = _local_tag(elem.tag)
+        if tag == "AnonymousIndividual":
+            return BNode(elem.attrib.get("nodeID") or "anon")
+        if tag in ("IRI", "AbbreviatedIRI"):
+            uri = self._expand_iri(elem.text or "")
+        else:
+            uri = self._attr_iri(elem)
+        if uri:
+            self._declare_individual(uri)
+        return uri
+
+    # ---- 类表达式 ---------------------------------------------------------
+    def _restriction(self, prop: Any) -> BNode:
+        node = self._new_bnode("or")
+        self._emit(node, RDF_TYPE, OWL_RESTRICTION)
+        self._emit(node, OWL_ON_PROPERTY, prop)
+        return node
+
+    def _data_range(self, elem: ET.Element) -> Any:
+        tag = _local_tag(elem.tag)
+        if tag == "Datatype":
+            return self._attr_iri(elem)
+        if tag in ("DataIntersectionOf", "DataUnionOf"):
+            items = [self._data_range(child) for child in self._operands(elem)]
+            items = [item for item in items if item]
+            if not items:
+                return ""
+            if len(items) == 1:
+                return items[0]
+            node = self._new_bnode()
+            self._emit(node, RDF_TYPE, RDFS + "Datatype")
+            predicate = OWL_INTERSECTION_OF if tag == "DataIntersectionOf" else OWL_UNION_OF
+            self._emit(node, predicate, self._rdf_list(items))
+            return node
+        if tag == "DataComplementOf":
+            kids = self._operands(elem)
+            return self._data_range(kids[0]) if kids else ""
+        if tag == "DatatypeRestriction":
+            kids = self._operands(elem)
+            return self._attr_iri(kids[0]) if kids else ""
+        if tag == "DataOneOf":
+            values = [self._literal(child) for child in self._operands(elem) if _local_tag(child.tag) == "Literal"]
+            if not values:
+                return ""
+            node = self._new_bnode()
+            self._emit(node, RDF_TYPE, RDFS + "Datatype")
+            self._emit(node, OWL_ONE_OF, self._rdf_list(values))
+            return node
+        if tag in ("IRI", "AbbreviatedIRI"):
+            return self._expand_iri(elem.text or "")
+        return self._attr_iri(elem)
+
+    def _class_expr(self, elem: ET.Element) -> Any:
+        tag = _local_tag(elem.tag)
+        if tag == "Class":
+            uri = self._attr_iri(elem)
+            self._declare_class(uri)
+            return uri
+        if tag in ("ObjectIntersectionOf", "ObjectUnionOf"):
+            items = [self._class_expr(child) for child in self._operands(elem)]
+            items = [item for item in items if item]
+            if not items:
+                return None
+            if len(items) == 1:
+                return items[0]
+            node = self._new_bnode()
+            self._emit(node, RDF_TYPE, OWL_CLASS)
+            predicate = OWL_INTERSECTION_OF if tag == "ObjectIntersectionOf" else OWL_UNION_OF
+            self._emit(node, predicate, self._rdf_list(items))
+            return node
+        if tag == "ObjectComplementOf":
+            kids = self._operands(elem)
+            if not kids:
+                return None
+            inner = self._class_expr(kids[0])
+            if not inner:
+                return None
+            node = self._new_bnode()
+            self._emit(node, RDF_TYPE, OWL_CLASS)
+            self._emit(node, OWL_COMPLEMENT_OF, inner)
+            return node
+        if tag == "ObjectOneOf":
+            members = [self._individual_ref(child) for child in self._operands(elem)]
+            members = [member for member in members if isinstance(member, str) and member]
+            if not members:
+                return None
+            node = self._new_bnode()
+            self._emit(node, RDF_TYPE, OWL_CLASS)
+            self._emit(node, OWL_ONE_OF, self._rdf_list(members))
+            return node
+        if tag in ("ObjectSomeValuesFrom", "ObjectAllValuesFrom"):
+            kids = self._operands(elem)
+            if len(kids) < 2:
+                return None
+            prop = self._object_property_ref(kids[0])
+            filler = self._class_expr(kids[1])
+            if not prop or not filler:
+                return None
+            node = self._restriction(prop)
+            predicate = OWL_SOME_VALUES_FROM if tag == "ObjectSomeValuesFrom" else OWL_ALL_VALUES_FROM
+            self._emit(node, predicate, filler)
+            return node
+        if tag == "ObjectHasValue":
+            kids = self._operands(elem)
+            if len(kids) < 2:
+                return None
+            prop = self._object_property_ref(kids[0])
+            value = self._individual_ref(kids[1])
+            if not prop or not value:
+                return None
+            node = self._restriction(prop)
+            self._emit(node, OWL_HAS_VALUE, value)
+            return node
+        if tag in ("ObjectMinCardinality", "ObjectMaxCardinality", "ObjectExactCardinality"):
+            kids = self._operands(elem)
+            if not kids:
+                return None
+            prop = self._object_property_ref(kids[0])
+            if not prop:
+                return None
+            filler = self._class_expr(kids[1]) if len(kids) > 1 else None
+            qualified, plain = {
+                "ObjectMinCardinality": (OWL_MIN_QUALIFIED_CARDINALITY, OWL_MIN_CARDINALITY),
+                "ObjectMaxCardinality": (OWL_MAX_QUALIFIED_CARDINALITY, OWL_MAX_CARDINALITY),
+                "ObjectExactCardinality": (OWL_QUALIFIED_CARDINALITY, OWL_CARDINALITY),
+            }[tag]
+            count = (elem.attrib.get("cardinality") or "0").strip()
+            node = self._restriction(prop)
+            self._emit(node, qualified if filler else plain, Literal(count, datatype=XSD + "nonNegativeInteger"))
+            if filler:
+                self._emit(node, OWL_ON_CLASS, filler)
+            return node
+        if tag in ("DataSomeValuesFrom", "DataAllValuesFrom"):
+            kids = self._operands(elem)
+            if len(kids) < 2:
+                return None
+            prop = self._data_property_ref(kids[0])
+            filler = self._data_range(kids[-1])
+            if not prop or not filler:
+                return None
+            node = self._restriction(prop)
+            predicate = OWL_SOME_VALUES_FROM if tag == "DataSomeValuesFrom" else OWL_ALL_VALUES_FROM
+            self._emit(node, predicate, filler)
+            return node
+        if tag == "DataHasValue":
+            kids = self._operands(elem)
+            if len(kids) < 2:
+                return None
+            prop = self._data_property_ref(kids[0])
+            if not prop:
+                return None
+            node = self._restriction(prop)
+            self._emit(node, OWL_HAS_VALUE, self._literal(kids[1]))
+            return node
+        if tag in ("DataMinCardinality", "DataMaxCardinality", "DataExactCardinality"):
+            kids = self._operands(elem)
+            if not kids:
+                return None
+            prop = self._data_property_ref(kids[0])
+            if not prop:
+                return None
+            predicate = {
+                "DataMinCardinality": OWL_MIN_CARDINALITY,
+                "DataMaxCardinality": OWL_MAX_CARDINALITY,
+                "DataExactCardinality": OWL_CARDINALITY,
+            }[tag]
+            count = (elem.attrib.get("cardinality") or "0").strip()
+            node = self._restriction(prop)
+            self._emit(node, predicate, Literal(count, datatype=XSD + "nonNegativeInteger"))
+            return node
+        self.unsupported.add(tag)
+        return None
+
+    # ---- 类公理 -----------------------------------------------------------
+    def axiom_SubClassOf(self, elem: ET.Element) -> None:
+        kids = self._operands(elem)
+        if len(kids) < 2:
+            return
+        sub = self._class_expr(kids[0])
+        sup = self._class_expr(kids[1])
+        if sub and sup:
+            self._emit(sub, RDFS_SUBCLASS, sup)
+
+    def _flatten_equivalent(self, anchor: str, expr: Any) -> None:
+        """把 ``A EquivalentTo (B and R)`` 中的限制同时映射为 A 的子类限制。
+
+        工作台用「等价类 + 限制」两个字段描述定义类，这里把交集表达式里的
+        匿名限制下放为 A 的 rdfs:subClassOf 限制，避免定义类信息丢失。
+        """
+
+        if not isinstance(expr, BNode):
+            return
+        heads = [obj for subject, predicate, obj in self.triples if subject == expr and predicate == OWL_INTERSECTION_OF]
+        for head in heads:
+            for item in self._list_items(head):
+                if not isinstance(item, BNode):
+                    continue
+                is_restriction = any(
+                    subject == item and predicate == OWL_ON_PROPERTY for subject, predicate, _ in self.triples
+                )
+                if is_restriction:
+                    self._emit(anchor, RDFS_SUBCLASS, item)
+
+    def axiom_EquivalentClasses(self, elem: ET.Element) -> None:
+        nodes = [self._class_expr(child) for child in self._operands(elem)]
+        nodes = [node for node in nodes if node]
+        if len(nodes) < 2:
+            return
+        named = [node for node in nodes if isinstance(node, str)]
+        anchor = nodes[0] if isinstance(nodes[0], str) else (named[0] if named else None)
+        if not isinstance(anchor, str):
+            return
+        for other in nodes:
+            if other is anchor or other == anchor:
+                continue
+            self._emit(anchor, OWL_EQUIVALENT_CLASS, other)
+            self._flatten_equivalent(anchor, other)
+
+    def axiom_DisjointClasses(self, elem: ET.Element) -> None:
+        nodes = [self._class_expr(child) for child in self._operands(elem)]
+        nodes = [node for node in nodes if isinstance(node, str)]
+        for index, first in enumerate(nodes):
+            for second in nodes[index + 1 :]:
+                if first != second:
+                    self._emit(first, OWL_DISJOINT_WITH, second)
+
+    def axiom_DisjointUnion(self, elem: ET.Element) -> None:
+        self.unsupported.add("DisjointUnion")
+
+    # ---- 对象属性公理 -----------------------------------------------------
+    def axiom_SubObjectPropertyOf(self, elem: ET.Element) -> None:
+        kids = self._operands(elem)
+        if len(kids) < 2:
+            return
+        if _local_tag(kids[0].tag) == "ObjectPropertyChain":
+            self.unsupported.add("ObjectPropertyChain")
+            return
+        sub = self._object_property_ref(kids[0])
+        sup = self._object_property_ref(kids[1])
+        if isinstance(sub, str) and isinstance(sup, str) and sub and sup:
+            self._emit(sub, RDFS_SUBPROPERTY, sup)
+
+    def axiom_EquivalentObjectProperties(self, elem: ET.Element) -> None:
+        names = [self._object_property_ref(child) for child in self._operands(elem)]
+        names = [name for name in names if isinstance(name, str) and name]
+        for index, first in enumerate(names):
+            for second in names[index + 1 :]:
+                if first != second:
+                    self._emit(first, RDFS_SUBPROPERTY, second)
+                    self._emit(second, RDFS_SUBPROPERTY, first)
+
+    def axiom_DisjointObjectProperties(self, elem: ET.Element) -> None:
+        names = [self._object_property_ref(child) for child in self._operands(elem)]
+        names = [name for name in names if isinstance(name, str) and name]
+        for index, first in enumerate(names):
+            for second in names[index + 1 :]:
+                if first != second:
+                    self._emit(first, OWL_PROPERTY_DISJOINT_WITH, second)
+
+    def axiom_InverseObjectProperties(self, elem: ET.Element) -> None:
+        kids = self._operands(elem)
+        if len(kids) < 2:
+            return
+        first = self._object_property_ref(kids[0])
+        second = self._object_property_ref(kids[1])
+        if isinstance(first, str) and isinstance(second, str) and first and second:
+            self._emit(first, OWL_INVERSE_OF, second)
+            self._emit(second, OWL_INVERSE_OF, first)
+
+    def axiom_ObjectPropertyDomain(self, elem: ET.Element) -> None:
+        kids = self._operands(elem)
+        if len(kids) < 2:
+            return
+        prop = self._object_property_ref(kids[0])
+        domain = self._class_expr(kids[1])
+        if isinstance(prop, str) and prop and domain:
+            self._emit(prop, RDFS_DOMAIN, domain)
+
+    def axiom_ObjectPropertyRange(self, elem: ET.Element) -> None:
+        kids = self._operands(elem)
+        if len(kids) < 2:
+            return
+        prop = self._object_property_ref(kids[0])
+        range_value = self._class_expr(kids[1])
+        if isinstance(prop, str) and prop and range_value:
+            self._emit(prop, RDFS_RANGE, range_value)
+
+    def _object_characteristic(self, elem: ET.Element, type_uri: str) -> None:
+        kids = self._operands(elem)
+        if not kids:
+            return
+        prop = self._object_property_ref(kids[0])
+        if isinstance(prop, str) and prop:
+            self._emit(prop, RDF_TYPE, type_uri)
+
+    # ---- 数据属性公理 -----------------------------------------------------
+    def axiom_SubDataPropertyOf(self, elem: ET.Element) -> None:
+        kids = self._operands(elem)
+        if len(kids) < 2:
+            return
+        sub = self._data_property_ref(kids[0])
+        sup = self._data_property_ref(kids[1])
+        if sub and sup:
+            self._emit(sub, RDFS_SUBPROPERTY, sup)
+
+    def axiom_EquivalentDataProperties(self, elem: ET.Element) -> None:
+        names = [self._data_property_ref(child) for child in self._operands(elem)]
+        names = [name for name in names if name]
+        for index, first in enumerate(names):
+            for second in names[index + 1 :]:
+                if first != second:
+                    self._emit(first, RDFS_SUBPROPERTY, second)
+                    self._emit(second, RDFS_SUBPROPERTY, first)
+
+    def axiom_DisjointDataProperties(self, elem: ET.Element) -> None:
+        names = [self._data_property_ref(child) for child in self._operands(elem)]
+        names = [name for name in names if name]
+        for index, first in enumerate(names):
+            for second in names[index + 1 :]:
+                if first != second:
+                    self._emit(first, OWL_PROPERTY_DISJOINT_WITH, second)
+
+    def axiom_DataPropertyDomain(self, elem: ET.Element) -> None:
+        kids = self._operands(elem)
+        if len(kids) < 2:
+            return
+        prop = self._data_property_ref(kids[0])
+        domain = self._class_expr(kids[1])
+        if prop and domain:
+            self._emit(prop, RDFS_DOMAIN, domain)
+
+    def axiom_DataPropertyRange(self, elem: ET.Element) -> None:
+        kids = self._operands(elem)
+        if len(kids) < 2:
+            return
+        prop = self._data_property_ref(kids[0])
+        range_value = self._data_range(kids[1])
+        if prop and range_value:
+            self._emit(prop, RDFS_RANGE, range_value)
+
+    def axiom_FunctionalDataProperty(self, elem: ET.Element) -> None:
+        kids = self._operands(elem)
+        if not kids:
+            return
+        prop = self._data_property_ref(kids[0])
+        if prop:
+            self._emit(prop, RDF_TYPE, OWL + "FunctionalProperty")
+
+    def axiom_DatatypeDefinition(self, elem: ET.Element) -> None:
+        self.unsupported.add("DatatypeDefinition")
+
+    # ---- 个体公理 ---------------------------------------------------------
+    def axiom_ClassAssertion(self, elem: ET.Element) -> None:
+        kids = self._operands(elem)
+        if len(kids) < 2:
+            return
+        cls = self._class_expr(kids[0])
+        individual = self._individual_ref(kids[1])
+        if cls and isinstance(individual, str) and individual:
+            self._emit(individual, RDF_TYPE, cls)
+
+    def axiom_SameIndividual(self, elem: ET.Element) -> None:
+        names = [self._individual_ref(child) for child in self._operands(elem)]
+        names = [name for name in names if isinstance(name, str) and name]
+        for other in names[1:]:
+            if other != names[0]:
+                self._emit(names[0], OWL_SAME_AS, other)
+
+    def axiom_DifferentIndividuals(self, elem: ET.Element) -> None:
+        names = [self._individual_ref(child) for child in self._operands(elem)]
+        names = [name for name in names if isinstance(name, str) and name]
+        for index, first in enumerate(names):
+            for second in names[index + 1 :]:
+                if first != second:
+                    self._emit(first, OWL_DIFFERENT_FROM, second)
+
+    def axiom_ObjectPropertyAssertion(self, elem: ET.Element) -> None:
+        kids = self._operands(elem)
+        if len(kids) < 3:
+            return
+        prop = self._object_property_ref(kids[0])
+        subject = self._individual_ref(kids[1])
+        obj = self._individual_ref(kids[2])
+        if (
+            isinstance(prop, str)
+            and prop
+            and isinstance(subject, str)
+            and subject
+            and isinstance(obj, str)
+            and obj
+        ):
+            self._emit(subject, prop, obj)
+
+    def axiom_DataPropertyAssertion(self, elem: ET.Element) -> None:
+        kids = self._operands(elem)
+        if len(kids) < 3 or _local_tag(kids[2].tag) != "Literal":
+            return
+        prop = self._data_property_ref(kids[0])
+        subject = self._individual_ref(kids[1])
+        if prop and isinstance(subject, str) and subject:
+            self._emit(subject, prop, self._literal(kids[2]))
+
+    # ---- 入口 -------------------------------------------------------------
+    def parse(self) -> list[Triple]:
+        if self.ontology_iri:
+            self._emit(self.ontology_iri, RDF_TYPE, OWL_ONTOLOGY)
+        for child in self.root:
+            if not isinstance(child.tag, str):
+                continue
+            tag = _local_tag(child.tag)
+            if tag == "Prefix":
+                continue
+            if tag == "Import":
+                self.unsupported.add("Import")
+                continue
+            if tag == "Annotation":
+                self._annotation(child, self.ontology_iri)
+                continue
+            if tag in _OBJECT_CHARACTERISTIC_TAGS:
+                self._object_characteristic(child, _OBJECT_CHARACTERISTIC_TAGS[tag])
+                continue
+            handler = getattr(self, f"axiom_{tag}", None)
+            if callable(handler):
+                handler(child)
+            else:
+                self.unsupported.add(tag)
+        return self.triples
+
+
+def parse_owlxml(text: str) -> list[Triple]:
+    """解析 OWL/XML（Protégé「OWL/XML Syntax」导出）为 RDF 三元组。"""
+
+    return _OwlXmlReader(text).parse()
+
+
+# ---------------------------------------------------------------------------
 # Turtle 解析（OWL 常用子集）
 # ---------------------------------------------------------------------------
 def _tokenize_turtle(text: str) -> list[tuple[str, str]]:
@@ -811,10 +1603,12 @@ def parse_turtle(text: str) -> list[Triple]:
 
 
 def parse_graph(text: str, fmt: str = "auto") -> list[Triple]:
-    fmt = (fmt or "auto").lower()
-    if fmt == "auto":
-        stripped = text.lstrip()
-        if stripped.startswith("<"):
+    fmt = (fmt or "auto").strip().lower()
+    if fmt in ("auto", ""):
+        stripped = text.lstrip("\ufeff \t\r\n")
+        if is_owlxml(text):
+            fmt = "owlxml"
+        elif stripped.startswith("<"):
             fmt = "rdfxml"
         elif re.search(r"(?im)^\s*(?:@prefix|@base|prefix|base)\s", text):
             fmt = "turtle"
@@ -822,11 +1616,16 @@ def parse_graph(text: str, fmt: str = "auto") -> list[Triple]:
             fmt = "turtle"
         else:
             fmt = "turtle"
+    if fmt in ("owlxml", "owx", "owl/xml"):
+        return parse_owlxml(text)
     if fmt in ("rdfxml", "rdf", "xml", "owl"):
+        # 文件扩展名同为 .owl：实际内容是 Protégé 的 OWL/XML 时自动按 OWL/XML 解析
+        if is_owlxml(text):
+            return parse_owlxml(text)
         return parse_rdfxml(text)
     if fmt in ("turtle", "ttl"):
         return parse_turtle(text)
-    raise OwlError(f"不支持的 RDF 格式：{fmt}")
+    raise OwlError(f"不支持的导入格式：{fmt}（支持 OWL/XML、RDF/XML、Turtle 与 SWM JSON）")
 
 
 # ---------------------------------------------------------------------------
@@ -948,19 +1747,25 @@ def model_from_triples(
 
     # 补全被引用但未声明的类 / 属性
     for subject, predicate, obj in triples:
-        if predicate in (RDFS_SUBCLASS, OWL_EQUIVALENT_CLASS, OWL_DISJOINT_WITH) and isinstance(obj, str):
+        if (
+            predicate in (RDFS_SUBCLASS, OWL_EQUIVALENT_CLASS, OWL_DISJOINT_WITH)
+            and isinstance(obj, str)
+            and obj not in BUILTIN_TYPE_URIS
+            and not _is_datatype_uri(obj)
+        ):
             classes.add(obj)
         if predicate == RDF_TYPE and isinstance(subject, str) and subject in individuals and isinstance(obj, str):
-            if obj not in BUILTIN_TYPE_URIS:
+            if obj not in BUILTIN_TYPE_URIS and not _is_datatype_uri(obj):
                 classes.add(obj)
         if predicate in (RDFS_DOMAIN, RDFS_RANGE) and isinstance(obj, str):
             if subject in data_properties:
-                if predicate == RDFS_DOMAIN:
+                if predicate == RDFS_DOMAIN and not _is_datatype_uri(obj):
                     classes.add(obj)
             else:
                 if subject not in object_properties and subject not in data_properties:
                     object_properties.add(subject)
-                classes.add(obj)
+                if not _is_datatype_uri(obj):
+                    classes.add(obj)
         if predicate in (RDFS_SUBPROPERTY, OWL_INVERSE_OF):
             if isinstance(subject, str) and subject not in data_properties:
                 object_properties.add(subject)
@@ -973,7 +1778,12 @@ def model_from_triples(
                 object_properties.add(obj)
         elif predicate == OWL_INVERSE_OF and isinstance(obj, str):
             object_properties.add(obj)
-        if predicate in (OWL_SOME_VALUES_FROM, OWL_ALL_VALUES_FROM, OWL_ON_CLASS) and isinstance(obj, str):
+        if (
+            predicate in (OWL_SOME_VALUES_FROM, OWL_ALL_VALUES_FROM, OWL_ON_CLASS)
+            and isinstance(obj, str)
+            and obj not in BUILTIN_TYPE_URIS
+            and not _is_datatype_uri(obj)
+        ):
             classes.add(obj)
 
     # 个体断言中首次出现的属性
@@ -1060,6 +1870,8 @@ def model_from_triples(
                 restriction["kind"] = "some"
                 if isinstance(obj, Literal):
                     restriction["filler"] = obj.value
+                elif isinstance(obj, str) and _is_datatype_uri(obj):
+                    restriction["filler"] = _compact_datatype(obj)
                 else:
                     members = expression_members(obj)
                     restriction["filler"] = ident(members[0]) if members else ""
@@ -1068,6 +1880,8 @@ def model_from_triples(
                 restriction["kind"] = "only"
                 if isinstance(obj, Literal):
                     restriction["filler"] = obj.value
+                elif isinstance(obj, str) and _is_datatype_uri(obj):
+                    restriction["filler"] = _compact_datatype(obj)
                 else:
                     members = expression_members(obj)
                     restriction["filler"] = ident(members[0]) if members else ""
@@ -1081,9 +1895,15 @@ def model_from_triples(
             elif pred in (OWL_MAX_CARDINALITY, OWL_MAX_QUALIFIED_CARDINALITY):
                 restriction["kind"] = "max"
                 restriction["cardinality"] = int(float(obj.value)) if isinstance(obj, Literal) else 1
-            elif pred in (OWL_ON_CLASS, OWL_ON_DATA_RANGE):
+            elif pred == OWL_ON_CLASS:
                 members = expression_members(obj)
                 restriction["filler"] = ident(members[0]) if members else ""
+            elif pred == OWL_ON_DATA_RANGE:
+                if isinstance(obj, str) and _is_datatype_uri(obj):
+                    restriction["filler"] = _compact_datatype(obj)
+                else:
+                    members = expression_members(obj)
+                    restriction["filler"] = ident(members[0]) if members else ""
             elif pred == OWL_HAS_VALUE:
                 restriction["kind"] = "value"
                 restriction["filler"] = obj.value if isinstance(obj, Literal) else ident(obj)
@@ -1532,7 +2352,14 @@ def validate_model(model: dict[str, Any]) -> list[str]:
             if prop and prop not in object_ids | data_ids:
                 warnings.append(f"概念类 {ident} 的限制引用了不存在的属性：{prop}")
             filler = restriction.get("filler", "")
-            if filler and restriction.get("kind") in ("some", "only") and filler not in class_ids:
+            # 数据属性限制的填充是数据类型（如 xsd:string），不是概念类，不参与类存在性检查
+            if (
+                filler
+                and restriction.get("kind") in ("some", "only")
+                and filler not in class_ids
+                and prop not in data_ids
+                and not filler.startswith(("xsd:", "rdf:", "rdfs:", "http://", "https://"))
+            ):
                 warnings.append(f"概念类 {ident} 的限制填充类不存在：{filler}")
 
     for entity in object_properties:

@@ -15,7 +15,7 @@ router = APIRouter(prefix="/api/ontology", tags=["ontology"])
 
 
 class CreateRequest(BaseModel):
-    name: str = Field(default="新建本体", max_length=120)
+    name: str = Field(default="新建本体库", max_length=120)
     iri: str = Field(default="", max_length=500)
     prefix: str = Field(default="", max_length=40)
     description: str = Field(default="", max_length=4000)
@@ -47,7 +47,7 @@ def list_ontologies() -> dict[str, Any]:
     return ontology_service.overview()
 
 
-@router.post("/create", summary="新建本体")
+@router.post("/create", summary="新建本体库")
 def create_ontology(payload: CreateRequest) -> dict[str, Any]:
     try:
         return ontology_service.create_ontology(

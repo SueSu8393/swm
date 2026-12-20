@@ -162,6 +162,11 @@ def architecture_redirect() -> RedirectResponse:
     return RedirectResponse("/module/platform-architecture", status_code=307)
 
 
+@router.get("/skills", include_in_schema=False)
+def skills_redirect() -> RedirectResponse:
+    return RedirectResponse("/module/skills", status_code=307)
+
+
 @router.get("/swm", include_in_schema=False)
 def swm_redirect() -> RedirectResponse:
     return RedirectResponse("/module/swm-ontology", status_code=307)

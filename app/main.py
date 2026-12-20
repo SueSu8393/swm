@@ -15,6 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from . import db
 from .config import ONTOLOGY_DIR, STATIC_DIR, settings
 from .routers import (
+    agent as agent_router,
     api,
     design,
     dke,
@@ -29,9 +30,11 @@ from .routers import (
     m07,
     m08,
     ontology,
+    ontology_agent,
     pages,
+    skills as skills_router,
 )
-from .services import design_workbench, dke_readiness
+from .services import design_studio, design_workbench, dke_readiness, skills
 from .templating import templates
 
 logger = logging.getLogger("swm")
@@ -46,6 +49,10 @@ async def lifespan(app: FastAPI):
         logger.info("初始化就绪：已写入示例试点项目（不含任何伪造证据）")
     if design_workbench.seed_demo():
         logger.info("产品设计工作台：已写入演示样例与评审台账（全部为虚构示例）")
+    if skills.seed_builtin():
+        logger.info("Skill 管理：已载入内置应用智能体产品设计 Skill")
+    if design_studio.seed_demo():
+        logger.info("Skill 设计工作区：已写入示例设计（对公信贷贷后风险监测，虚构示例）")
     yield
     logger.info("服务已停止")
 
@@ -77,6 +84,8 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 app.mount("/ontology", StaticFiles(directory=str(ONTOLOGY_DIR)), name="ontology")
 
 app.include_router(api.router)
+app.include_router(skills_router.router)
+app.include_router(agent_router.router)
 app.include_router(design.router)
 app.include_router(dke.router)
 app.include_router(m01.router)
@@ -87,6 +96,7 @@ app.include_router(m05.router)
 app.include_router(m06.router)
 app.include_router(m07.router)
 app.include_router(m08.router)
+app.include_router(ontology_agent.router)
 app.include_router(ontology.router)
 app.include_router(info_entity.router)
 app.include_router(info_ontology.router)

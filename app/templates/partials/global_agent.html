@@ -1,0 +1,75 @@
+{# SWM 全局智能体：所有页面共用；每个模块有独立的服务端对话线程。 #}
+<div class="ga-root" id="ga-root" data-global-agent>
+  <button type="button" class="ga-orb" id="ga-orb" aria-label="打开 SWM 智能体" aria-expanded="false" aria-controls="ga-panel" title="SWM 智能体">
+    <span class="ga-orb__orbit" aria-hidden="true"></span>
+    <span class="ga-orb__core" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 2.4c.6 5.2 3.1 7.7 8.3 8.3-5.2.6-7.7 3.1-8.3 8.3-.6-5.2-3.1-7.7-8.3-8.3 5.2-.6 7.7-3.1 8.3-8.3ZM19 16.2c.26 2.15 1.28 3.17 3.43 3.43-2.15.26-3.17 1.28-3.43 3.43-.26-2.15-1.28-3.17-3.43-3.43 2.15-.26 3.17-1.28 3.43-3.43Z" fill="currentColor"/></svg>
+    </span>
+    <span class="ga-orb__dot" id="ga-orb-dot" aria-hidden="true"></span>
+    <span class="ga-orb__tip" id="ga-orb-tip">SWM 智能体</span>
+  </button>
+
+  <aside class="ga-panel" id="ga-panel" aria-hidden="true" aria-label="SWM 全局智能体">
+    <header class="ga-head">
+      <span class="ga-avatar" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 2.4c.6 5.2 3.1 7.7 8.3 8.3-5.2.6-7.7 3.1-8.3 8.3-.6-5.2-3.1-7.7-8.3-8.3 5.2-.6 7.7-3.1 8.3-8.3ZM19 16.2c.26 2.15 1.28 3.17 3.43 3.43-2.15.26-3.17 1.28-3.43 3.43-.26-2.15-1.28-3.17-3.43-3.43 2.15-.26 3.17-1.28 3.43-3.43Z" fill="currentColor"/></svg>
+      </span>
+      <span class="ga-title">
+        <strong>SWM 智能体</strong>
+        <small id="ga-sub">正在识别当前模块…</small>
+      </span>
+      <span class="ga-tools">
+        <button type="button" class="ga-tool" id="ga-settings-toggle" aria-label="模型设置" title="模型设置" aria-expanded="false" aria-controls="ga-settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Zm7.1 4.7v-1.8l-2-.5a5.8 5.8 0 0 0-.6-1.4l1-1.8-1.3-1.3-1.8 1a5.8 5.8 0 0 0-1.4-.6l-.5-2h-1.8l-.5 2a5.8 5.8 0 0 0-1.4.6l-1.8-1-1.3 1.3 1 1.8a5.8 5.8 0 0 0-.6 1.4l-2 .5v1.8l2 .5c.14.49.34.96.6 1.4l-1 1.8 1.3 1.3 1.8-1c.44.26.91.46 1.4.6l.5 2h1.8l.5-2c.49-.14.96-.34 1.4-.6l1.8 1 1.3-1.3-1-1.8c.26-.44.46-.91.6-1.4l2-.5Z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="ga-tool" id="ga-clear" aria-label="清空当前模块对话" title="清空当前模块对话">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3L19 8.3M19.5 12a7.5 7.5 0 0 1-12.8 5.3L5 15.7M18.8 4.5v3.8H15M5.2 19.5v-3.8H9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="ga-tool" id="ga-close" aria-label="收起智能体" title="收起">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11m0-11-11 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </span>
+    </header>
+
+    <div class="ga-context">
+      <span class="ga-context__pulse" aria-hidden="true"></span>
+      <span class="ga-context__text" id="ga-context-text">正在读取当前模块…</span>
+      <span class="ga-mode" id="ga-mode">…</span>
+    </div>
+
+    <section class="ga-settings" id="ga-settings" hidden aria-label="模型设置">
+      <div class="ga-settings__head">
+        <div>
+          <strong>模型设置</strong>
+          <small>兼容 OpenAI 协议；与本体工作台共用模型配置</small>
+        </div>
+        <span class="ga-config-state" id="ga-config-state">读取中…</span>
+      </div>
+      <div class="ga-settings__grid">
+        <label class="ga-field ga-field--wide"><span>Base URL</span><input type="text" id="ga-base-url" placeholder="https://api.deepseek.com/v1" autocomplete="off" spellcheck="false"></label>
+        <label class="ga-field"><span>模型 ID</span><input type="text" id="ga-model" placeholder="deepseek-chat" autocomplete="off" spellcheck="false"></label>
+        <label class="ga-field"><span>API Key <em>只写不读</em></span><input type="password" id="ga-api-key" placeholder="sk-..." autocomplete="new-password" spellcheck="false"></label>
+      </div>
+      <div class="ga-settings__foot">
+        <p id="ga-settings-msg">Key 仅保存在本机 SQLite，通过运行时环境变量传递，不进入浏览器存储。</p>
+        <div>
+          <button type="button" class="ga-smallbtn" id="ga-test">测试连接</button>
+          <button type="button" class="ga-smallbtn ga-smallbtn--primary" id="ga-save">保存设置</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="ga-messages" id="ga-messages" aria-live="polite"></div>
+
+    <footer class="ga-foot">
+      <div class="ga-presets" id="ga-presets" aria-label="本模块预设问题"></div>
+      <div class="ga-composer">
+        <textarea id="ga-input" rows="1" maxlength="4000" placeholder="向智能体提问…" aria-label="输入消息" autocomplete="off"></textarea>
+        <button type="button" class="ga-send" id="ga-send" aria-label="发送" title="发送（Enter）">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 11.7 19.5 4.8l-5 14.4-3.1-5.8-6.9-1.7ZM11.4 13.4l8.1-8.6" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="ga-foot__hint"><span>Enter 发送 · Shift + Enter 换行</span><span>本模块独立记忆 · 切换不串线</span></div>
+    </footer>
+  </aside>
+</div>

@@ -72,6 +72,63 @@ CREATE TABLE IF NOT EXISTS ontologies (
 );
 
 -- ---------------------------------------------------------------------------
+-- Skill 管理：可复用的方法、阶段指令与字段契约
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS skills (
+    id              TEXT PRIMARY KEY,
+    code            TEXT NOT NULL UNIQUE,
+    name            TEXT NOT NULL,
+    description     TEXT NOT NULL DEFAULT '',
+    version         TEXT NOT NULL DEFAULT '1.0.0',
+    enabled         INTEGER NOT NULL DEFAULT 1,
+    is_builtin      INTEGER NOT NULL DEFAULT 0,
+    icon            TEXT NOT NULL DEFAULT 'spark',
+    accent          TEXT NOT NULL DEFAULT 'cyan',
+    definition_json TEXT NOT NULL DEFAULT '{}',
+    created_at      TEXT NOT NULL DEFAULT '',
+    updated_at      TEXT NOT NULL DEFAULT ''
+);
+
+-- 运行某个 Skill 的设计项目：data_json 以阶段 key 分组存放字段与表格行。
+CREATE TABLE IF NOT EXISTS skill_projects (
+    id            TEXT PRIMARY KEY,
+    skill_id      TEXT NOT NULL REFERENCES skills(id) ON DELETE RESTRICT,
+    skill_version TEXT NOT NULL DEFAULT '',
+    name          TEXT NOT NULL,
+    domain        TEXT NOT NULL DEFAULT '',
+    preset_id     TEXT NOT NULL DEFAULT '',
+    is_sample     INTEGER NOT NULL DEFAULT 0,
+    data_json     TEXT NOT NULL DEFAULT '{}',
+    created_at    TEXT NOT NULL DEFAULT '',
+    updated_at    TEXT NOT NULL DEFAULT ''
+);
+
+CREATE INDEX IF NOT EXISTS idx_skill_projects_skill ON skill_projects(skill_id, updated_at DESC);
+
+-- ---------------------------------------------------------------------------
+-- 全局智能体：每个访客在每个模块各有一条独立线程；切模块隐藏而不丢失。
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS agent_threads (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    visitor_id  TEXT NOT NULL,
+    module_key  TEXT NOT NULL,
+    created_at  TEXT NOT NULL DEFAULT '',
+    updated_at  TEXT NOT NULL DEFAULT '',
+    UNIQUE (visitor_id, module_key)
+);
+
+CREATE TABLE IF NOT EXISTS agent_messages (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    thread_id     INTEGER NOT NULL REFERENCES agent_threads(id) ON DELETE CASCADE,
+    role          TEXT NOT NULL,
+    content       TEXT NOT NULL,
+    metadata_json TEXT NOT NULL DEFAULT '{}',
+    created_at    TEXT NOT NULL DEFAULT ''
+);
+
+CREATE INDEX IF NOT EXISTS idx_agent_messages_thread ON agent_messages(thread_id, id);
+
+-- ---------------------------------------------------------------------------
 -- 初始化就绪（DKE）：项目、两本账、工作台运行与基线快照
 -- 试验阶段统一放在 swm.db 中，业务记录只引用既有语义资产，不另造词表。
 -- ---------------------------------------------------------------------------

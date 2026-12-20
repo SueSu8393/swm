@@ -418,6 +418,15 @@ MODULES: list[dict] = [
         "meta": {},
     },
     {
+        "code": "skills",
+        "group_key": "platform",
+        "title": "技能管理",
+        "en_title": "SKILL MANAGEMENT",
+        "subtitle": "可复用的方法与流程",
+        "description": "集中管理平台 Skill：查看阶段指令与交付物，新建、编辑、复制、启停与导出。内置「应用智能体产品设计」Skill，把领域选择到当前交付产品设计的六阶段方法变成可执行流程。",
+        "meta": {"keywords": ["Skill", "产品设计", "可复用流程", "Agent Skills"]},
+    },
+    {
         "code": "social-physical-alignment",
         "group_key": "platform",
         "title": "社会物理实体态对齐",
