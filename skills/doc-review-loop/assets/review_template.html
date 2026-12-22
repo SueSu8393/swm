@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文档审阅台 · __DOC_TITLE__</title>
+<style>
+:root{
+  --bg:#f7f7f5; --panel:#ffffff; --ink:#1f2328; --sub:#6b7280; --line:#e5e7eb;
+  --accent:#2563eb; --accent-soft:#eff4ff; --warn:#b45309; --warn-soft:#fff7ed;
+  --danger:#dc2626; --danger-soft:#fef2f2; --ok:#059669; --ok-soft:#ecfdf5;
+  --yellow:#eab308; --yellow-soft:#fef9c3; --sub-soft:#f3f4f6; --yellow-ink:#8a6100;
+  --prev:#7c3aed; --prev-soft:#f5f3ff; --amber:#d97706; --amber-soft:#fffbeb;
+  --orange:#ea580c; --orange-soft:#fff2e8; --orange-ink:#9a3412;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.06);
+  --hit:#ffe58a; --hit-cur:#ff9f1a; --hit-ink:#1f2328;
+  --radius:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#14161a; --panel:#1c1f24; --ink:#e6e8eb; --sub:#9aa4b2; --line:#2c3138;
+    --accent:#60a5fa; --accent-soft:#1e2b40; --warn:#fbbf24; --warn-soft:#2a2318;
+    --danger:#f87171; --danger-soft:#2a1a1a; --ok:#34d399; --ok-soft:#12261f;
+    --yellow:#facc15; --yellow-soft:#3b3208; --sub-soft:#23262b; --yellow-ink:#facc15;
+    --prev:#a78bfa; --prev-soft:#241f38; --amber:#fbbf24; --amber-soft:#2a2318;
+    --orange:#fb923c; --orange-soft:#3a2410; --orange-ink:#fdba74;
+    --shadow:0 1px 2px rgba(0,0,0,.5),0 8px 24px rgba(0,0,0,.4);
+    --hit:#7a5a12; --hit-cur:#d97706; --hit-ink:#fff7e6;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:15px; line-height:1.75;
+}
+/* ---------- 顶部栏 ---------- */
+.topbar{
+  position:sticky; top:0; z-index:50; display:flex; align-items:center; gap:12px;
+  padding:10px 20px; background:var(--panel); border-bottom:1px solid var(--line); flex-wrap:wrap;
+}
+.topbar h1{font-size:15px; margin:0; font-weight:600; flex:1 1 auto; min-width:120px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+@media (max-width:700px){
+  .topbar h1{order:-1; flex:1 1 100%; min-width:0}
+  .topbar{padding:8px 12px; gap:8px}
+  .topbar .btn{padding:5px 9px; font-size:12.5px}
+  .topbar .badge{font-size:11.5px; padding:2px 7px}
+}
+.badge{font-size:12px; color:var(--sub); background:var(--accent-soft); color:var(--accent); padding:2px 8px; border-radius:999px; font-weight:600}
+.btn{
+  border:1px solid var(--line); background:var(--panel); color:var(--ink);
+  padding:6px 12px; border-radius:8px; font-size:13px; cursor:pointer; white-space:nowrap;
+  transition:.15s;
+}
+.btn:hover{border-color:var(--accent); color:var(--accent)}
+.btn.primary{background:var(--accent); border-color:var(--accent); color:#fff}
+.btn.primary:hover{filter:brightness(1.08); color:#fff}
+.btn.ghost{background:transparent}
+/* ---------- 大纲（左侧抽屉） ---------- */
+.toc-tab{
+  position:fixed; left:0; top:50%; transform:translateY(-50%); z-index:61;
+  writing-mode:vertical-rl; text-orientation:upright; letter-spacing:2px;
+  font-size:12px; color:var(--sub); background:var(--panel);
+  border:1px solid var(--line); border-left:none; border-radius:0 8px 8px 0;
+  padding:10px 6px; cursor:pointer;
+  transition:left .22s ease, background .15s, color .15s, border-color .15s, padding .15s;
+}
+.toc-tab:hover{color:var(--accent); border-color:var(--accent); padding-left:9px}
+.toc-tab.on{background:var(--accent); border-color:var(--accent); color:#fff; padding-left:9px}
+.toc-drawer{
+  position:fixed; left:0; top:0; bottom:0; width:290px; z-index:60;
+  background:var(--panel); border-right:1px solid var(--line); box-shadow:var(--shadow);
+  transform:translateX(-103%); transition:transform .22s ease;
+  display:flex; flex-direction:column;
+}
+.toc-drawer.on{transform:none}
+.toc-head{
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding:12px 14px; border-bottom:1px solid var(--line);
+  font-size:13px; font-weight:600; color:var(--sub);
+}
+.toc-head .cnt{font-weight:400; font-size:12px; color:var(--sub)}
+.toc-x{border:none; background:transparent; color:var(--sub); font-size:20px; line-height:1; cursor:pointer; padding:0 2px}
+.toc-x:hover{color:var(--accent)}
+.toc-list{overflow-y:auto; padding:8px 6px 28px; flex:1}
+.toc-item{
+  display:block; width:100%; text-align:left; border:none; background:transparent;
+  color:var(--ink); font-size:13px; line-height:1.5; padding:6px 10px;
+  border-radius:6px; cursor:pointer; font-family:inherit;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.toc-item:hover{background:var(--accent-soft); color:var(--accent)}
+.toc-item.on{background:var(--accent-soft); color:var(--accent); font-weight:600; box-shadow:inset 3px 0 0 var(--accent)}
+.toc-item.lv1{padding-left:10px; font-weight:600}
+.toc-item.lv2{padding-left:22px}
+.toc-item.lv3{padding-left:34px; font-size:12.5px}
+.toc-item.lv4{padding-left:46px; font-size:12.5px; color:var(--sub)}
+.toc-item.sheet{color:var(--sub); font-style:normal}
+.toc-item.sheet.on{color:var(--accent)}
+.toc-empty{color:var(--sub); font-size:12.5px; padding:12px 14px; line-height:1.6}
+@media (max-width:700px){
+  .toc-tab{font-size:11px; padding:8px 5px}
+  .toc-drawer{width:min(86vw,300px)}
+}
+/* ---------- 主体布局 ---------- */
+.wrap{
+  display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:0; height:calc(100vh - 49px);
+  transition:margin-left .22s ease, width .22s ease;
+}
+/* 大纲展开：正文整体右移让出抽屉宽度（不浮在正文上），收起后回到原比例 */
+body.toc-on .wrap{margin-left:290px; width:calc(100% - 290px)}
+body.toc-on .topbar{padding-left:306px}
+@media (max-width:1080px){
+  body.toc-on .wrap{margin-left:0; width:100%}
+  body.toc-on .topbar{padding-left:20px}
+}
+@media (max-width:980px){.wrap{grid-template-columns:1fr; height:auto}}
+.doc-pane{overflow-y:auto; padding:20px 8px 120px}
+.doc{
+  max-width:none; margin:0; background:var(--panel);
+  border:1px solid var(--line); border-radius:var(--radius);
+  padding:44px 48px; box-shadow:var(--shadow);
+}
+/* ---------- 图例（挂在顶栏的浮层，不占正文空间） ---------- */
+.legend{
+  position:absolute; top:calc(100% + 6px); right:16px; z-index:80;
+  display:none; flex-direction:column; gap:9px; min-width:264px; max-width:calc(100vw - 28px);
+  padding:11px 13px; background:var(--panel);
+  border:1px solid var(--line); border-radius:10px;
+  box-shadow:var(--shadow);
+  font-size:12px; color:var(--sub);
+}
+.legend.on{display:flex}
+.legend .row{display:flex; gap:12px 13px; flex-wrap:wrap; align-items:center}
+.legend .row>b{font-weight:600; color:var(--ink); font-size:11.5px; flex:none; width:100%}
+.legend .it{display:inline-flex; align-items:center; gap:5px; white-space:nowrap}
+.legend .it[hidden]{display:none}
+.legend .row.tip{font-size:11px; color:var(--sub); line-height:1.5}
+.legend .sw{width:11px; height:11px; border-radius:3px; flex:none}
+.legend .sw-txt{font-weight:700; font-size:11.5px; line-height:1; font-family:Georgia,serif}
+.legend .sw-txt.now{color:var(--prev)}
+.legend .sw-txt.inline-del{color:var(--danger); text-decoration:line-through; text-decoration-thickness:1.5px}
+.legend .sw.issue{background:var(--yellow)}
+.legend .sw.revise{background:var(--accent)}
+.legend .sw.add{background:var(--ok)}
+.legend .sw.question{background:var(--orange)}
+/* ---------- 查询（顶栏浮层：像 Word 查找，查正文 + 表格 + 批注内容） ---------- */
+.findbar{
+  position:absolute; top:calc(100% + 6px); right:16px; z-index:85;
+  display:none; align-items:center; gap:6px;
+  padding:7px 8px; background:var(--panel); border:1px solid var(--line);
+  border-radius:10px; box-shadow:var(--shadow); max-width:calc(100vw - 28px);
+}
+.findbar.on{display:flex}
+.findbar input{
+  width:200px; min-width:90px; border:1px solid var(--line); border-radius:7px;
+  padding:5px 9px; font-size:13px; font-family:inherit; color:var(--ink); background:var(--bg); outline:none;
+}
+.findbar input:focus{border-color:var(--accent)}
+.find-cnt{font-size:12px; color:var(--sub); min-width:52px; text-align:center; white-space:nowrap}
+.find-cnt.none{color:var(--danger)}
+.fs-btn{
+  border:1px solid var(--line); background:var(--panel); color:var(--ink);
+  width:26px; height:26px; flex:none; border-radius:6px; font-size:12px; cursor:pointer; line-height:1;
+  display:inline-flex; align-items:center; justify-content:center; padding:0;
+}
+.fs-btn:hover{border-color:var(--accent); color:var(--accent)}
+.find-hint{font-size:11px; color:var(--sub); white-space:nowrap}
+@media (max-width:760px){ .find-hint{display:none} .findbar input{width:130px} }
+mark.find-hit{background:var(--hit); color:var(--hit-ink); border-radius:2px; padding:0 1px}
+mark.find-hit.find-cur{background:var(--hit-cur); color:var(--hit-ink); box-shadow:0 0 0 2px rgba(255,159,26,.35)}
+@media (max-width:560px){
+  .legend{padding:9px 11px; gap:8px; min-width:0}
+  .legend .row{gap:9px 10px}
+}
+/* ---------- 内容排版 ---------- */
+.doc h1,.doc h2,.doc h3,.doc h4{line-height:1.4; margin:1.4em 0 .6em; font-weight:650}
+.doc h1{font-size:25px} .doc h2{font-size:21px} .doc h3{font-size:18px} .doc h4{font-size:16px}
+.doc p,.doc li{margin:.55em 0; color:var(--ink)}
+.doc ul,.doc ol{padding-left:1.6em; margin:.5em 0}
+/* 块盒向两侧外扩 26/28px，把 + 与 ✕ 按钮纳入盒内，悬停不丢；正文视觉位置不变 */
+.block{
+  position:relative; padding:2px 28px 2px 26px; margin:0 -28px 0 -26px;
+  border-radius:6px; transition:background .15s; scroll-margin-top:78px;
+}
+.block.tbl{padding:2px 0; margin:0}
+.block:hover{background:rgba(37,99,235,.04)}
+/* 左侧状态条：默认透明，只有批注（蓝）与删除（红）上条，上轮修订走紫字不上条 */
+.block::before{
+  content:''; position:absolute; left:2px; top:3px; bottom:3px; width:3px;
+  border-radius:2px; background:transparent;
+}
+/* 左侧色条与浅底随批注类型着色，和右侧批注卡片颜色一一对应 */
+.block.marked{background:var(--accent-soft)}
+.block.marked::before{background:var(--accent)}
+.block.marked.mk-issue{background:var(--yellow-soft)}
+.block.marked.mk-issue::before{background:var(--yellow)}
+.block.marked.mk-revise{background:var(--accent-soft)}
+.block.marked.mk-revise::before{background:var(--accent)}
+.block.marked.mk-add{background:var(--ok-soft)}
+.block.marked.mk-add::before{background:var(--ok)}
+.block.marked.mk-question{background:var(--orange-soft)}
+.block.marked.mk-question::before{background:var(--orange)}
+/* 侧栏「定位」闪烁 */
+.block.loc-flash,.doc tbody tr.loc-flash{outline:2px solid var(--accent); outline-offset:2px}
+/* 侧栏批注卡片被正文点击命中时闪一下 */
+.note.loc-flash{outline:2px solid var(--accent); outline-offset:1px; box-shadow:0 0 0 3px var(--accent-soft)}
+/* 上轮修订：整块紫色文字，不分新增/删除/改写 */
+.block.rchg-now,
+.block.rchg-now p,
+.block.rchg-now li,
+.block.rchg-now h1,.block.rchg-now h2,.block.rchg-now h3,.block.rchg-now h4,
+.block.rchg-now .sent,
+.block.rchg-now td{color:var(--prev)}
+/* 表格改动细化：只把改过的单元格（或整行）标紫，不是整张表 */
+.doc td.rchg-cell,.doc th.rchg-cell{color:var(--prev); font-weight:inherit}
+.doc tbody tr.rchg-row > td{color:var(--prev)}
+/* 同时被标删的块：删除标记优先，由后面的 .block.deleted 红字划线覆盖紫字 */
+.sent{cursor:text; border-radius:3px; transition:background .12s}
+.sent:hover{background:rgba(37,99,235,.08)}
+.sent.sel-hl{background:rgba(37,99,235,.18)}
+/* 段落级按钮 */
+.block .margin-btn,.block .kill-btn{
+  position:absolute; width:22px; height:22px; border-radius:50%; padding:0;
+  border:1px solid var(--line); background:var(--panel); color:var(--sub);
+  font-size:13px; line-height:1; cursor:pointer; display:none; z-index:3;
+  align-items:center; justify-content:center;
+}
+.block .margin-btn{left:2px; top:3px}
+.block .kill-btn{right:2px; top:3px}
+.block:hover .margin-btn,.block:hover .kill-btn{display:flex}
+.block .margin-btn:hover{border-color:var(--accent); color:var(--accent)}
+.block .kill-btn:hover{border-color:var(--danger); color:var(--danger)}
+/* 片段删除：只删选中的字/词/句，其余保留 —— 统一红字划线，不加底色 */
+.del-inline{
+  color:var(--danger);
+  text-decoration:line-through; text-decoration-color:var(--danger); text-decoration-thickness:1.5px;
+}
+/* 已批注的文字：字/词/句/段都加同色下划线，一眼看出哪处被批注过（颜色对齐图例） */
+.note-u{
+  text-decoration:underline; text-decoration-thickness:1.5px; text-underline-offset:3px;
+  text-decoration-skip-ink:none; border-radius:2px; cursor:pointer;
+}
+.note-u.mk-issue{text-decoration-color:var(--yellow-ink)}
+.note-u.mk-revise{text-decoration-color:var(--accent)}
+.note-u.mk-add{text-decoration-color:var(--ok)}
+.note-u.mk-question{text-decoration-color:var(--orange)}
+/* 整段/整行删除：与片段删除同一套标记——红字 + 划线，不加底色、不加左条 */
+.block.deleted{background:none !important; opacity:1}
+.block.deleted,
+.block.deleted p,.block.deleted li,.block.deleted h1,.block.deleted h2,
+.block.deleted h3,.block.deleted h4,.block.deleted span,.block.deleted .sent,
+.block.deleted td{color:var(--danger); text-decoration:line-through;
+  text-decoration-color:var(--danger); text-decoration-thickness:1.5px}
+.block.deleted .kill-btn{display:flex; color:var(--danger); border-color:var(--danger)}
+.block.deleted .margin-btn{display:none}
+/* 表格：数据列 ≤4 时按页宽铺满、单元格内折行；>4 列时每列给最小宽，整表横向滚动 */
+.tbl-scroll{margin:1em 0}
+.doc table{border-collapse:collapse; width:100%; table-layout:fixed; margin:0; font-size:13.5px}
+.doc th,.doc td{
+  border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top;
+  white-space:normal; overflow-wrap:anywhere; word-break:break-word;
+}
+.doc th{background:var(--bg); font-weight:600}
+/* >4 列：列宽 = (页宽 - 行号列) / 4，正好露出 4 列，第 5 列起横向滚动 */
+.tbl-scroll.many{--rowno-w:46px; container-type:inline-size;
+  overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:6px;
+  scrollbar-width:thin; scrollbar-color:var(--line) transparent}
+.tbl-scroll.many::-webkit-scrollbar{height:10px}
+.tbl-scroll.many::-webkit-scrollbar-thumb{background:var(--line); border-radius:10px}
+.tbl-scroll.many::-webkit-scrollbar-thumb:hover{background:var(--sub)}
+.tbl-scroll.many table{
+  table-layout:fixed; min-width:0;
+  --colw:calc((100cqw - var(--rowno-w)) / 4);
+  width:calc(var(--rowno-w) + var(--cols, 5) * var(--colw));
+}
+.tbl-scroll.many .rowno{width:var(--rowno-w); min-width:var(--rowno-w)}
+.doc tbody tr{cursor:pointer; transition:background .12s}
+.doc tbody tr:hover{background:rgba(37,99,235,.05)}
+.doc tbody tr.marked{background:var(--accent-soft); box-shadow:inset 3px 0 0 var(--accent)}
+.doc tbody tr.marked.mk-issue{background:var(--yellow-soft); box-shadow:inset 3px 0 0 var(--yellow)}
+.doc tbody tr.marked.mk-revise{background:var(--accent-soft); box-shadow:inset 3px 0 0 var(--accent)}
+.doc tbody tr.marked.mk-add{background:var(--ok-soft); box-shadow:inset 3px 0 0 var(--ok)}
+.doc tbody tr.marked.mk-question{background:var(--orange-soft); box-shadow:inset 3px 0 0 var(--orange)}
+.doc tbody tr.deleted{background:none !important; opacity:1}
+.doc tbody tr.deleted td{color:var(--danger); text-decoration:line-through;
+  text-decoration-color:var(--danger); text-decoration-thickness:1.5px}
+.rowno{color:var(--sub); font-size:11px; text-align:center; width:46px; user-select:none; white-space:nowrap}
+.row-kill{
+  border:none; background:transparent; color:var(--sub); cursor:pointer;
+  font-size:11px; padding:0 2px; display:none;
+}
+tr:hover .row-kill{display:inline-block; color:var(--danger)}
+tr.deleted .row-kill{display:inline-block; color:var(--danger)}
+/* ---------- 右侧批注面板 ---------- */
+.side{
+  border-left:1px solid var(--line); background:var(--panel); overflow-y:auto;
+  padding:16px; display:flex; flex-direction:column; gap:10px;
+}
+@media (max-width:980px){.side{border-left:none; border-top:1px solid var(--line)}}
+.side-head{display:flex; align-items:center; justify-content:space-between; font-size:13px; color:var(--sub); font-weight:600}
+.note{
+  border:1px solid var(--line); border-radius:9px; padding:10px 12px; background:var(--bg);
+  font-size:13px; position:relative;
+}
+.note.issue{border-left:3px solid var(--yellow)}
+.note.revise{border-left:3px solid var(--accent)}
+.note.delete{border-left:3px solid var(--danger)}
+.note.add{border-left:3px solid var(--ok)}
+.note.question{border-left:3px solid var(--orange)}
+.note.kill{border-left:3px solid var(--danger); background:var(--danger-soft)}
+.note .anchor.kill{background:var(--danger-soft); color:var(--danger)}
+/* 类型标签按图例配色：黄=问题、蓝=修改、绿=补充、橙=提问、红=删除 */
+.note.issue .anchor{background:var(--yellow-soft); color:var(--yellow-ink)}
+.note.revise .anchor{background:var(--accent-soft); color:var(--accent)}
+.note.add .anchor{background:var(--ok-soft); color:var(--ok)}
+.note.question .anchor{background:var(--orange-soft); color:var(--orange-ink)}
+.side-sub{font-size:12px; color:var(--sub); font-weight:600; margin:10px 0 2px; padding-top:8px; border-top:1px dashed var(--line)}
+.note .q{color:var(--sub); font-size:12px; margin-bottom:4px; display:flex; gap:6px; align-items:center; flex-wrap:wrap}
+.note .anchor{background:var(--accent-soft); color:var(--accent); padding:1px 5px; border-radius:4px; font-size:11px}
+.note .req{color:var(--ink); white-space:pre-wrap; word-break:break-word}
+.note .acts{position:absolute; top:6px; right:8px; display:none; gap:4px}
+.note:hover .acts{display:flex}
+.mini{background:none; border:none; cursor:pointer; color:var(--sub); font-size:12px; padding:2px 4px; border-radius:4px}
+.mini:hover{background:var(--line); color:var(--ink)}
+.empty{
+  text-align:center; color:var(--sub); font-size:13px; padding:40px 16px; line-height:1.9;
+  border:1px dashed var(--line); border-radius:var(--radius);
+}
+/* ---------- 浮动工具栏 ---------- */
+.floater{
+  position:fixed; z-index:100; display:none; gap:4px; padding:5px;
+  background:var(--panel); border:1px solid var(--line); border-radius:9px; box-shadow:var(--shadow);
+}
+.floater button{
+  border:none; background:transparent; color:var(--ink); font-size:12.5px;
+  padding:5px 9px; border-radius:6px; cursor:pointer; white-space:nowrap;
+}
+.floater button:hover{background:var(--accent-soft); color:var(--accent)}
+.floater button.del{color:var(--danger)}
+.floater button.del:hover{background:var(--danger-soft); color:var(--danger)}
+/* ---------- 弹层 ---------- */
+.mask{position:fixed; inset:0; background:rgba(0,0,0,.35); display:none; z-index:200; align-items:center; justify-content:center; padding:24px}
+.mask.on{display:flex}
+.modal{
+  background:var(--panel); border-radius:14px; box-shadow:var(--shadow); width:min(560px,100%);
+  padding:20px 22px; max-height:80vh; overflow-y:auto;
+}
+.modal h3{margin:0 0 4px; font-size:16px}
+.modal .hint{color:var(--sub); font-size:12.5px; margin-bottom:12px}
+/* 添加/编辑批注时弹层靠右，左侧正文保持可见（遮罩极淡，不压暗阅读） */
+#mask.side-note{align-items:flex-start; justify-content:flex-end; padding:72px 22px 22px; background:rgba(15,23,42,.10)}
+#mask.side-note .modal{width:min(430px,100%); max-height:calc(100vh - 96px)}
+/* 窄屏没有「右侧」可让，改为居中偏上，仍然露出上方正文 */
+@media (max-width:760px){
+  #mask.side-note{justify-content:center; padding:56px 10px 10px}
+}
+/* 锚点片段：把选中的原文完整摆出来，确认批的是哪一段哪一句 */
+.anchor-quote{
+  display:block; margin-top:6px; padding:7px 9px; border-radius:7px;
+  background:var(--warn-soft); color:var(--ink); border-left:3px solid var(--amber);
+  font-size:12.5px; line-height:1.65; max-height:104px; overflow:auto;
+  white-space:pre-wrap; word-break:break-word;
+}
+/* 顶栏自动保存提示 */
+.save-tip{font-size:11.5px; color:var(--ok); opacity:0; transition:opacity .3s; white-space:nowrap}
+.save-tip.on{opacity:1}
+.modal textarea{
+  width:100%; min-height:110px; resize:vertical; border:1px solid var(--line); border-radius:8px;
+  padding:10px; font-size:14px; font-family:inherit; background:var(--bg); color:var(--ink);
+}
+.modal .foot{display:flex; justify-content:flex-end; gap:8px; margin-top:12px}
+.types{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap}
+.types label{
+  font-size:12.5px; border:1px solid var(--line); border-radius:999px; padding:3px 11px; cursor:pointer;
+  display:inline-flex; align-items:center; gap:5px; transition:border-color .12s, background .12s;
+}
+.types input{display:none}
+.types .dot{width:8px; height:8px; border-radius:50%; display:inline-block; flex:none; background:var(--sub)}
+.types label[data-t=issue] .dot{background:var(--yellow)}
+.types label[data-t=revise] .dot{background:var(--accent)}
+.types label[data-t=add] .dot{background:var(--ok)}
+.types label[data-t=question] .dot{background:var(--orange)}
+/* 选中态：底色与边框用图例同一套颜色 */
+.types label:has(input:checked){font-weight:600}
+.types label[data-t=issue]:has(input:checked){border-color:var(--yellow); background:var(--yellow-soft)}
+.types label[data-t=issue]:has(input:checked) span{color:var(--yellow-ink)}
+.types label[data-t=revise]:has(input:checked){border-color:var(--accent); background:var(--accent-soft)}
+.types label[data-t=revise]:has(input:checked) span{color:var(--accent)}
+.types label[data-t=add]:has(input:checked){border-color:var(--ok); background:var(--ok-soft)}
+.types label[data-t=add]:has(input:checked) span{color:var(--ok)}
+.types label[data-t=question]:has(input:checked){border-color:var(--orange); background:var(--orange-soft)}
+.types label[data-t=question]:has(input:checked) span{color:var(--orange-ink)}
+textarea.code{
+  width:100%; min-height:320px; font-family:ui-monospace,Consolas,monospace; font-size:12px;
+  border:1px solid var(--line); border-radius:8px; padding:10px; background:var(--bg); color:var(--ink);
+}
+.tip{font-size:12px; color:var(--sub); margin-top:8px}
+.toast{
+  position:fixed; left:50%; bottom:28px; transform:translateX(-50%) translateY(20px);
+  background:var(--ink); color:var(--bg); padding:9px 18px; border-radius:999px;
+  font-size:13px; opacity:0; pointer-events:none; transition:.25s; z-index:300;
+}
+.toast.on{opacity:1; transform:translateX(-50%) translateY(0)}
+/* ---------- 窄屏收尾（放在最后，确保覆盖前面同优先级的桌面规则） ---------- */
+@media (max-width:700px){
+  .doc-pane{padding:12px 10px 80px}
+  .doc{padding:26px 18px}
+  .block{padding:2px 18px 2px 16px; margin:0 -18px 0 -16px}
+  .block.tbl{padding:2px 0; margin:0}
+  .block .margin-btn,.block .kill-btn{width:19px; height:19px; font-size:11px}
+  .block .margin-btn{left:0}
+  .block .kill-btn{right:0}
+  .doc th,.doc td{padding:5px 6px; font-size:12px}
+  .doc .rowno{width:26px; font-size:10.5px}
+  .tbl-scroll.many{--rowno-w:26px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1 id="docTitle">__DOC_TITLE__</h1>
+  <span class="badge" id="cntBadge">0 条批注</span>
+  <span class="save-tip" id="saveTip">已自动保存</span>
+  <button class="btn ghost" id="btnFind" title="查询全文与批注内容（Ctrl+F）">查询</button>
+  <button class="btn ghost" id="btnLegend" title="颜色图例" aria-expanded="false">图例 ▾</button>
+  <button class="btn ghost" id="btnGlobal" title="对全文提整体修改要求">整篇意见</button>
+  <button class="btn ghost" id="btnGuide" title="怎么用">?</button>
+  <button class="btn ghost" id="btnImport">导入</button>
+  <button class="btn" id="btnClear">清空</button>
+  <button class="btn primary" id="btnExport">导出批注</button>
+  <input type="file" id="fileInput" accept=".json" style="display:none">
+
+  <div class="findbar" id="findBar">
+    <input id="findInput" type="text" placeholder="查询全文与批注…" autocomplete="off" spellcheck="false">
+    <span class="find-cnt" id="findCnt">0/0</span>
+    <button class="fs-btn" id="findPrev" title="上一个（Shift+Enter）">↑</button>
+    <button class="fs-btn" id="findNext" title="下一个（Enter）">↓</button>
+    <button class="fs-btn" id="findClose" title="关闭（Esc）">×</button>
+    <span class="find-hint">Enter 下一个</span>
+  </div>
+  <div class="legend" id="legend">
+    <div class="row"><b>标记说明</b>
+      <span class="it"><span class="sw issue"></span>问题</span>
+      <span class="it"><span class="sw revise"></span>修改</span>
+      <span class="it"><span class="sw add"></span>补充</span>
+      <span class="it"><span class="sw question"></span>提问</span>
+      <span class="it"><span class="sw-txt inline-del">Aa</span>删除（红字划线）</span>
+      <span class="it rchg-note" hidden><span class="sw-txt now">Aa</span>上轮修订（紫字）</span>
+    </div>
+    <div class="row tip">块左侧色条与浅底的颜色 = 该块的批注类型，与右侧批注卡片一一对应；一个块挂多种类型时按「修改 &gt; 问题 &gt; 补充 &gt; 提问」取最强的一条</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="doc-pane">
+    <div class="doc" id="doc"></div>
+  </div>
+  <aside class="side">
+    <div class="side-head"><span>批注清单</span><span id="sideCnt">0</span></div>
+    <div id="noteList"></div>
+  </aside>
+</div>
+
+<!-- 大纲：左侧书签 + 抽屉 -->
+<button class="toc-tab" id="tocTab" title="打开大纲">大纲</button>
+<aside class="toc-drawer" id="tocDrawer">
+  <div class="toc-head">
+    <span>大纲 <span class="cnt" id="tocCnt"></span></span>
+    <button class="toc-x" id="tocClose" title="关闭">×</button>
+  </div>
+  <nav class="toc-list" id="tocList"></nav>
+</aside>
+
+<!-- 选中浮动条 -->
+<div class="floater" id="floater">
+  <button data-t="issue">标记问题</button>
+  <button data-t="revise">要求修改</button>
+  <button data-t="add">建议补充</button>
+  <button data-t="question">提问</button>
+  <button class="del" data-t="del" title="直接删掉选中的字/词/句，不用写要求">删除选中</button>
+</div>
+
+<!-- 批注编辑弹层 -->
+<div class="mask" id="mask">
+  <div class="modal">
+    <h3 id="modalTitle">添加批注</h3>
+    <div class="hint" id="modalAnchor"></div>
+    <div class="types">
+      <label data-t="issue"><input type="radio" name="atype" value="issue"><span><i class="dot"></i>标记问题</span></label>
+      <label data-t="revise"><input type="radio" name="atype" value="revise"><span><i class="dot"></i>要求修改</span></label>
+      <label data-t="add"><input type="radio" name="atype" value="add"><span><i class="dot"></i>建议补充</span></label>
+      <label data-t="question"><input type="radio" name="atype" value="question"><span><i class="dot"></i>提问</span></label>
+    </div>
+    <textarea id="reqInput" placeholder="写清你的要求，例如：这一段结论太笼统，请改成可量化的指标，并补充数据来源。"></textarea>
+    <div class="foot">
+      <button class="btn ghost" id="btnCancel">取消</button>
+      <button class="btn primary" id="btnSave">保存批注</button>
+    </div>
+  </div>
+</div>
+
+<!-- 导出弹层 -->
+<div class="mask" id="exportMask">
+  <div class="modal">
+    <h3>导出批注</h3>
+    <div class="hint">把下面任一形式交给 WorkBuddy：优先用「中文清单」，直接粘贴到对话框即可。</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <button class="btn primary" id="btnCopyHuman">复制中文清单</button>
+      <button class="btn" id="btnCopyJson">复制 JSON</button>
+      <button class="btn" id="btnDownload">下载 annotations.json</button>
+    </div>
+    <textarea class="code" id="exportArea" readonly></textarea>
+    <div class="foot"><button class="btn" id="btnCloseExport">关闭</button></div>
+  </div>
+</div>
+
+<!-- 使用说明 -->
+<div class="mask" id="guideMask">
+  <div class="modal">
+    <h3>怎么用</h3>
+    <div style="font-size:13.5px;line-height:2">
+      0. 顶部 <b>图例</b> 按钮点开看颜色含义（不占正文）；长文档点左侧竖排 <b>大纲</b> 跳章节，再点一次收起（展开时正文自动右移让位）。<br>
+      1. 鼠标<b>选中文字</b>，浮出按钮后选批注类型（标记问题/要求修改/建议补充/提问），弹层在右侧、不挡你选的正文，写下你的要求。<br>
+      2. 想批整段：把鼠标移到段落上，点左侧 <b>+</b>。<br>
+      3. <b>删整段</b>：点段落右侧 <b>✕</b>；<b>只删几个字/词/句</b>：选中后点浮动条 <b>删除选中</b>。都不用写要求，右侧可撤销。<br>
+      4. 表格：<b>点某一行</b>写批注；点行号旁的 <b>✕</b> 直接删行。表格按页宽折行显示，不用横向滚动。<br>
+      5. 对全文提整体要求：点顶部 <b>整篇意见</b>。<br>
+      6. 批注写错：右侧卡片悬停点 <b>编辑</b> 改要求或改类型，点 <b>删除</b> 去掉。<br>
+      7. 被批注的字/词/句会带<b>同色下划线</b>，一眼看出批过哪里。多轮时：<b>紫色文字</b>的块是上轮修订动过的内容（相对你手里的上一版）。<br>
+      8. 全部写完，点 <b>导出批注</b>，复制「中文清单」粘回对话。<br>
+    </div>
+    <div class="tip">批注<b>自动存在本机浏览器</b>（同一文件再打开会自动恢复），关页面不会丢。换浏览器或清缓存会丢，写完仍建议导出。</div>
+    <div class="foot"><button class="btn primary" id="btnCloseGuide">知道了</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DOC = /*__DOC_DATA__*/;
+
+const TYPES = {
+  issue:"标记问题", revise:"要求修改", add:"建议补充", question:"提问"
+};
+/* 旧版本导出里可能残留 type=delete（现在删除只走 ✕ / 选中删除，不再作为批注类型） */
+const TYPE_LABEL = Object.assign({delete:"删除"}, TYPES);
+const state = { notes: [], dels: [], seq: 0, editing: null, pending: null, sel: null, labels: {} };
+const $ = s => document.querySelector(s);
+
+/* ================= 自动暂存（关了页面再打开还在） ================= */
+/* key 绑定「文档路径 + 块数」：换文件、换版本互不覆盖 */
+const SAVE_KEY = 'doc-review:' + (DOC.source || DOC.title) + ':' + ((DOC.blocks || []).length);
+let saveTimer = null, tipTimer = null;
+function flashSaveTip(){
+  const t = $('#saveTip'); if(!t) return;
+  t.classList.add('on');
+  clearTimeout(tipTimer);
+  tipTimer = setTimeout(()=> t.classList.remove('on'), 1400);
+}
+let saveWarned = false;
+function saveNow(){
+  try{
+    if(!state.notes.length && !state.dels.length){ localStorage.removeItem(SAVE_KEY); return; }
+    localStorage.setItem(SAVE_KEY, buildJson());
+    flashSaveTip();
+  }catch(e){
+    /* 隐私模式 / 配额满 / file:// 限制 → 降级提示，仍可导出 */
+    if(!saveWarned){ saveWarned = true; toast('这个环境不允许自动暂存，请及时导出批注'); }
+  }
+}
+function scheduleSave(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, 240);
+}
+function restoreSaved(){
+  let raw = null;
+  try{ raw = localStorage.getItem(SAVE_KEY); }catch(e){ return; }
+  if(!raw) return;
+  try{
+    if(!applyAnnotations(JSON.parse(raw) || {})) return;
+    renderNotes(); paintDels(); markTargets();
+    toast('已恢复上次未导出的批注 ' + state.notes.length + ' 条');
+  }catch(e){ /* 缓存损坏就当没有 */ }
+}
+/* ================= 渲染 ================= */
+function roundKind(b){
+  const rounds = DOC.rounds || 0;
+  if(!b.rchg || rounds < 2) return null;
+  return b.rchg === rounds - 1 ? 'now' : null;
+}
+function makeKill(bid, el, rowId){
+  const btn = document.createElement('button');
+  btn.className = 'kill-btn';
+  btn.textContent = '✕';
+  btn.title = '直接删除，无需写批注';
+  btn.addEventListener('click', e=>{ e.stopPropagation(); toggleKill(bid, rowId || null, el, btn); });
+  return btn;
+}
+
+function renderDoc(){
+  const host = $('#doc');
+  host.innerHTML = '';
+  state.labels['__ALL__'] = '整篇文档';
+  let nPara = 0, nHead = 0, nItem = 0;
+  DOC.blocks.forEach(b=>{
+    if(b.type === 'table'){ host.appendChild(renderTable(b)); return; }
+    const el = document.createElement('div');
+    el.className = 'block';
+    el.dataset.bid = b.id;
+    const rk = roundKind(b);
+    if(rk) el.classList.add('rchg-' + rk);
+    if(b.type === 'heading'){
+      nHead += 1;
+      state.labels[b.id] = '标题' + (b.level||1) + '「' + (b.text||'').slice(0,16) + '」';
+    } else if(b.type === 'listitem'){
+      nItem += 1;
+      state.labels[b.id] = '列表项' + nItem;
+    } else {
+      nPara += 1;
+      state.labels[b.id] = '第' + nPara + '段';
+    }
+    const tag = b.type === 'heading' ? 'h'+Math.min(b.level||1,4)
+              : b.type === 'listitem' ? 'li' : 'p';
+    const node = document.createElement(tag);
+    if(b.type === 'listitem'){
+      const ul = document.createElement('ul'); ul.appendChild(node); el.appendChild(ul);
+    } else {
+      el.appendChild(node);
+    }
+    // 句子级 span
+    (b.sentences && b.sentences.length ? b.sentences : [b.text||'']).forEach((s, i)=>{
+      const sp = document.createElement('span');
+      sp.className = 'sent'; sp.dataset.bid = b.id; sp.dataset.sid = i;
+      sp.textContent = s;
+      node.appendChild(sp);
+      if(i < (b.sentences||[]).length - 1) node.appendChild(document.createTextNode(' '));
+    });
+    // 段级 + 按钮
+    const plus = document.createElement('button');
+    plus.className = 'margin-btn'; plus.textContent = '+'; plus.title = '批注整段';
+    plus.addEventListener('click', e=>{ e.stopPropagation(); openModal({bid:b.id, sid:null, quote:b.text}); });
+    el.appendChild(plus);
+    // 段级直接删除
+    el.appendChild(makeKill(b.id, el, null));
+    host.appendChild(el);
+  });
+}
+
+function renderTable(b){
+  const wrap = document.createElement('div');
+  wrap.className = 'block tbl'; wrap.dataset.bid = b.id;
+  const rk0 = roundKind(b);
+  /* 上轮改过这张表：能定位到单元格就只标格子（必要时整行），定位不到才整块紫 */
+  const cc = (rk0 && b.cellchg && (b.cellchg.rows || b.cellchg.header)) ? b.cellchg : null;
+  if(rk0 && !cc) wrap.classList.add('rchg-' + rk0);
+  const ccRows = cc ? (cc.rows || {}) : null;
+  const ccHead = cc ? (cc.header || []) : [];
+  const sheetName = b.sheet || (b.sheet === undefined ? '' : b.sheet);
+  state.labels[b.id] = sheetName ? ('Sheet「' + sheetName + '」') : '表格';
+  if(sheetName){
+    const cap = document.createElement('div');
+    cap.style.cssText = 'font-size:12px;color:var(--sub);margin:14px 0 4px;font-weight:600';
+    cap.textContent = '工作表：' + sheetName;
+    wrap.appendChild(cap);
+  }
+  const t = document.createElement('table');
+  const thead = document.createElement('thead');
+  const htr = document.createElement('tr');
+  htr.appendChild(th('', 'rowno'));
+  (b.header||[]).forEach((h, ci)=>{
+    const e = th(h||'');
+    if(ccHead.indexOf(ci) >= 0) e.classList.add('rchg-cell');
+    htr.appendChild(e);
+  });
+  thead.appendChild(htr); t.appendChild(thead);
+  const tbody = document.createElement('tbody');
+  (b.rows||[]).forEach((r, i)=>{
+    const tr = document.createElement('tr');
+    tr.dataset.bid = b.id; tr.dataset.rid = r.id;
+    const cellSpec = ccRows ? ccRows[r.id] : null;
+    if(cellSpec === '*') tr.classList.add('rchg-row');
+    const c0 = document.createElement('td');
+    c0.className = 'rowno';
+    const no = document.createElement('span'); no.textContent = String(i+1);
+    c0.appendChild(no);
+    const rkill = document.createElement('button');
+    rkill.className = 'row-kill'; rkill.textContent = '✕'; rkill.title = '删除该行，无需写批注';
+    rkill.addEventListener('click', e=>{ e.stopPropagation(); toggleKill(b.id, r.id, tr, rkill, i + 1); });
+    c0.appendChild(rkill);
+    tr.appendChild(c0);
+    (r.cells||[]).forEach((c, ci)=>{
+      const td = document.createElement('td'); td.textContent = c;
+      if(Array.isArray(cellSpec) && cellSpec.indexOf(ci) >= 0) td.classList.add('rchg-cell');
+      tr.appendChild(td);
+    });
+    tr.addEventListener('click', ()=>{
+      /* 在单元格里选字/词时浏览器会顺带派发 click，此时不能弹批注窗，否则选不中删不了 */
+      const s = window.getSelection();
+      if(s && !s.isCollapsed && s.toString().trim()) return;
+      openModal({
+        bid: b.id, rid: r.id, rowNo: i + 1, sid: null,
+        quote: '第'+(i+1)+'行：' + (r.cells||[]).filter(x=>x!=='' ).join(' | ').slice(0,160)
+      });
+    });
+    tbody.appendChild(tr);
+  });
+  t.appendChild(tbody);
+  const scroller = document.createElement('div');
+  // 数据列数（不含行号列）：≤4 列铺满页宽；>4 列撑开表格、外层横向滚动
+  const cols = Math.max((b.header||[]).length,
+    ...(b.rows||[]).map(r=> (r.cells||[]).length), 0);
+  scroller.className = 'tbl-scroll' + (cols > 4 ? ' many' : '');
+  if(cols > 4){
+    scroller.style.setProperty('--cols', cols);
+    scroller.title = '共 ' + cols + ' 列，一屏显示 4 列，左右滚动看全';
+  }
+  scroller.appendChild(t);
+  wrap.appendChild(scroller);
+  return wrap;
+}
+function th(text, cls){
+  const e = document.createElement('th'); e.textContent = text;
+  if(cls) e.className = cls; return e;
+}
+
+/* ================= 选区与浮动条 ================= */
+document.addEventListener('mouseup', ()=>{
+  setTimeout(()=>{
+    const sel = window.getSelection();
+    const txt = (sel ? sel.toString() : '').trim();
+    if(!txt || txt.length < 1){ hideFloater(); state.sel = null; return; }
+    const range = sel.getRangeAt(0);
+    const startEl = closestBlock(range.startContainer);
+    if(!startEl){ hideFloater(); return; }
+    const bid = startEl.dataset.bid || startEl.closest('[data-bid]')?.dataset.bid;
+    const sidEl = range.startContainer.parentElement?.closest('.sent');
+    const sid = sidEl ? Number(sidEl.dataset.sid) : null;
+    const inDel = !!(range.commonAncestorContainer.nodeType === 1
+      ? range.commonAncestorContainer.closest('.del-inline')
+      : range.commonAncestorContainer.parentElement?.closest('.del-inline'));
+    const rowEl = range.startContainer.parentElement?.closest('tr');
+    const rid = rowEl ? (rowEl.dataset.rid || null) : null;
+    /* 表格行里选字批注也算该行的批注（rid/rowNo 供新建批注写位置，rowId 供片段删除定位） */
+    const rowNo = rid ? ([].indexOf.call(rowEl.parentElement.children, rowEl) + 1) : null;
+    state.sel = { bid, sid, rowId: rid, rid, rowNo, quote: txt.slice(0,300), range: range.cloneRange(), inDel };
+    const rect = range.getBoundingClientRect();
+    const f = $('#floater');
+    $('#floater .del').textContent = inDel ? '撤销删除' : '删除选中';
+    $('#floater .del').dataset.t = inDel ? 'undel' : 'del';
+    f.style.display = 'flex';
+    const fw = f.offsetWidth || 320;
+    f.style.top = Math.max(8, rect.top - 46) + 'px';
+    f.style.left = Math.min(window.innerWidth - fw - 8, Math.max(8, rect.left)) + 'px';
+  }, 10);
+});
+document.addEventListener('mousedown', e=>{
+  if(!e.target.closest('#floater')) hideFloater();
+});
+function closestBlock(node){
+  let n = node.nodeType === 3 ? node.parentElement : node;
+  while(n && !(n.dataset && n.dataset.bid)) n = n.parentElement;
+  return n;
+}
+function hideFloater(){ $('#floater').style.display = 'none'; }
+
+$('#floater').addEventListener('click', e=>{
+  const btn = e.target.closest('button'); if(!btn) return;
+  if(!state.sel) return;
+  const type = btn.dataset.t;
+  if(type === 'del'){ hideFloater(); addInlineDel(state.sel); return; }
+  if(type === 'undel'){ hideFloater(); undoInlineBySel(state.sel); return; }
+  hideFloater();
+  openModal({ ...state.sel, type });
+});
+
+/* ================= 批注弹层 ================= */
+function closeModal(){
+  $('#mask').classList.remove('on', 'side-note');
+  state.pending = null; state.editing = null;
+}
+function openModal(ctx){
+  state.pending = ctx;
+  const ed = ctx.edit || null;                 // 编辑已有批注：回填类型与要求
+  state.editing = ed ? ed.id : null;
+  const isGlobal = !!ctx.global || ctx.bid === '__ALL__';
+  $('#modalTitle').textContent = ed ? '编辑批注' : (isGlobal ? '整篇修改意见' : '添加批注');
+  const anchor = $('#modalAnchor');
+  if(isGlobal){
+    anchor.textContent = '作用范围：全文。写整体性的要求，例如「全文统一改为第三人称」「每节末尾补一句结论」。';
+  } else {
+    const where = ed
+      ? (state.labels[ed.block] || ed.block) + (ed.rowNo ? (' 第' + ed.rowNo + '行') : ' 整段')
+      : (ctx.rowNo ? ('第' + ctx.rowNo + '行') : '整段');
+    anchor.innerHTML = '作用范围：' + esc(where)
+      + (ctx.quote ? '<span class="anchor-quote">' + esc(ctx.quote.slice(0, 260)) + '</span>' : '');
+  }
+  const t = ed ? ed.type : (ctx.type || (isGlobal ? 'revise' : 'issue'));
+  document.querySelectorAll('input[name=atype]').forEach(r=> r.checked = (r.value === t));
+  $('#reqInput').value = ed ? ed.requirement : '';
+  $('#reqInput').placeholder = isGlobal
+    ? '例如：全文统一术语；每章开头补一句导语；删除所有口语化表述。'
+    : '写清你的要求，例如：这一段结论太笼统，请改成可量化的指标，并补充数据来源。';
+  /* 批注弹层靠右（不挡刚选中的正文）；整篇意见居中 */
+  $('#mask').classList.toggle('side-note', !isGlobal);
+  $('#mask').classList.add('on');
+  setTimeout(()=>{
+    const ta = $('#reqInput'); ta.focus();
+    try{ ta.setSelectionRange(ta.value.length, ta.value.length); }catch(e){}
+  }, 50);
+}
+$('#btnCancel').onclick = closeModal;
+$('#btnSave').onclick = ()=>{
+  const req = $('#reqInput').value.trim();
+  if(!req){ toast('要求不能为空'); return; }
+  const type = document.querySelector('input[name=atype]:checked')?.value || 'issue';
+  const ctx = state.pending || {};
+  if(state.editing){
+    const n = state.notes.find(x=> x.id === state.editing);
+    if(!n){ closeModal(); return; }
+    n.type = type; n.requirement = req;
+    closeModal();
+    renderNotes(); markTargets(); toast('批注已更新');
+    return;
+  }
+  state.seq += 1;
+  const note = {
+    id: state.seq,
+    block: ctx.global ? '__ALL__' : ctx.bid,
+    sentence: null,          // 批注是整段级：不区分针对哪一句
+    rowId: ctx.rid || null,
+    rowNo: ctx.rowNo || null,
+    quote: ctx.global ? '整篇文档' : (ctx.quote || ''),
+    type,
+    requirement: req
+  };
+  state.notes.push(note);
+  closeModal();
+  renderNotes(); markTargets(); toast('已添加');
+};
+$('#reqInput').addEventListener('keydown', e=>{
+  if((e.ctrlKey||e.metaKey) && e.key === 'Enter') $('#btnSave').click();
+});
+
+/* ================= 批注列表 ================= */
+function updateBadge(){
+  const a = state.notes.length, d = state.dels.length;
+  $('#cntBadge').textContent = a + ' 条批注' + (d ? ' · 删除 ' + d : '');
+  $('#sideCnt').textContent = a + (d ? ' 批注 · 删除 ' + d : ' 条批注');
+}
+/* 右侧卡片统一按正文出现顺序排列（整篇意见置顶）：
+   块位置 → 表格行位置 → 块/行内的句/格位置（整段/整行级在前）→ 创建先后。
+   批注与删除共用同一把尺子，两类卡片在列表里按正文位置混排。 */
+function cardSortKey(c, isDel){
+  if(c.block === '__ALL__') return [-2, -1, -1];
+  const bi = DOC.blocks.findIndex(x=> x.id === c.block);
+  const bIdx = bi < 0 ? 1e9 : bi;
+  let rIdx = -1;
+  if(c.rowId || (c.rowNo !== null && c.rowNo !== undefined)){
+    if(c.rowId && bi >= 0){
+      const rows = DOC.blocks[bi].rows || [];
+      rIdx = rows.findIndex(r=> r.id === c.rowId);
+    }
+    if(rIdx < 0) rIdx = c.rowNo ? (c.rowNo - 1) : 0;
+  }
+  let sub = -1;                                 // -1 = 整段/整行级，排在句级/格级片段删除之前
+  if(isDel && c.inline){
+    if(typeof c.cellIndex === 'number' && c.cellIndex >= 0) sub = c.cellIndex;
+    else if(typeof c.sentence === 'number') sub = c.sentence;
+    else sub = 0;                               // 跨句片段：紧随整段批注之后
+  }
+  return [bIdx, rIdx, sub];
+}
+function compareCardItems(a, isDelA, b, isDelB){
+  const ka = cardSortKey(a, isDelA), kb = cardSortKey(b, isDelB);
+  return ka[0] - kb[0] || ka[1] - kb[1] || ka[2] - kb[2] || ((a.id || 0) - (b.id || 0));
+}
+function compareNoteOrder(a, b){ return compareCardItems(a, false, b, false); }
+function compareDelOrder(a, b){ return compareCardItems(a, true, b, true); }
+function renderNotes(){
+  const host = $('#noteList');
+  host.innerHTML = '';
+  state.notes.sort(compareNoteOrder);          // 原地排序：导出清单沿用它
+  state.dels.sort(compareDelOrder);
+  updateBadge();
+  scheduleSave();
+  if(!state.notes.length && !state.dels.length){
+    const d = document.createElement('div');
+    d.className = 'empty';
+    d.innerHTML = '还没有批注。<br>选中文字、点段落左侧的 +、点表格行，<br>或点顶部「整篇意见」。';
+    host.appendChild(d);
+    return;
+  }
+  /* 两条已排序的队列按正文位置归并成一张列表：批注与删除卡片混排 */
+  const cards = [];
+  let i = 0, j = 0;
+  while(i < state.notes.length || j < state.dels.length){
+    const takeNote = j >= state.dels.length ||
+      (i < state.notes.length && compareCardItems(state.notes[i], false, state.dels[j], true) <= 0);
+    cards.push(takeNote ? { note: state.notes[i++] } : { del: state.dels[j++] });
+  }
+  cards.forEach(card=>{
+    if(card.note){
+      const n = card.note;
+      const el = document.createElement('div');
+      el.className = 'note ' + n.type;
+      el.dataset.nid = n.id;
+      const pos = n.block === '__ALL__' ? '全文'
+        : (n.rowNo ? ('第' + n.rowNo + '行') : '整段');
+      el.innerHTML =
+        '<div class="q"><span class="anchor">' + (TYPE_LABEL[n.type] || n.type) + '</span>' +
+        '<span>' + esc(state.labels[n.block] || n.block) + ' · ' + pos + '</span></div>' +
+        '<div class="req">' + esc(n.requirement) + '</div>' +
+        '<div class="acts">' +
+          '<button class="mini" data-act="go">定位</button>' +
+          '<button class="mini" data-act="edit">编辑</button>' +
+          '<button class="mini" data-act="del">删除</button>' +
+        '</div>';
+      el.querySelector('[data-act=go]').onclick = ()=> locate(n);
+      el.querySelector('[data-act=edit]').onclick = ()=> openModal({
+        edit: n, bid: n.block, sid: null, quote: n.quote || '',
+        global: n.block === '__ALL__'
+      });
+      el.querySelector('[data-act=del]').onclick = ()=> {
+        state.notes = state.notes.filter(x=> x.id !== n.id);
+        renderNotes(); markTargets();
+      };
+      host.appendChild(el);
+      return;
+    }
+    const d = card.del;
+    const el = document.createElement('div');
+    el.className = 'note kill';
+    el.dataset.did = d.id;
+    const pos = d.inline
+      ? (state.labels[d.block] || d.block)
+        + (d.rowId ? (' · 第' + d.rowNo + '行'
+            + (d.cellIndex !== null && d.cellIndex !== undefined && d.cellIndex >= 0
+                ? ' 第' + (d.cellIndex + 1) + '列' : ''))
+          : (d.sentence !== null && d.sentence !== undefined ? ' · 第' + (d.sentence+1) + '句' : ' · 片段'))
+      : (state.labels[d.block] || d.block) + (d.rowNo ? (' · 第' + d.rowNo + '行') : ' · 整段');
+    el.innerHTML =
+      '<div class="q"><span class="anchor kill">' + (d.inline ? '删片段' : '删除') + '</span>' +
+      '<span>' + esc(pos) + '</span></div>' +
+      '<div class="req">' + esc((d.quote || '').slice(0, 90)) + '</div>' +
+      '<div class="acts"><button class="mini" data-act="undo">撤销</button></div>';
+    el.querySelector('[data-act=undo]').onclick = ()=> d.inline ? undoInline(d) : undoKill(d.block, d.rowId);
+    host.appendChild(el);
+  });
+  queueFindRefresh();
+}
+
+function locate(n){
+  if(n.block === '__ALL__'){ $('.doc-pane').scrollTo({top:0, behavior:'smooth'}); return; }
+  const sel = n.rowId
+    ? document.querySelector('tr[data-bid="'+n.block+'"][data-rid="'+n.rowId+'"]')
+    : document.querySelector('.block[data-bid="'+n.block+'"]');
+  if(!sel) return;
+  // 只闪烁定位，不清掉其它块的标记（否则整页颜色标记会全部消失）
+  sel.scrollIntoView({behavior:'smooth', block:'center'});
+  sel.classList.add('loc-flash');
+  setTimeout(()=> sel.classList.remove('loc-flash'), 1500);
+}
+
+/* ---------- 反向：点正文里已批注的内容 → 右侧对应批注卡片滚动并闪一下 ---------- */
+const noteHitIdx = new WeakMap();
+const typeRank = t=>{ const i = MK_RANK.indexOf(t); return i < 0 ? 9 : i; };
+function notesOfTarget(el){
+  if(!el || !el.closest) return [];
+  const tr = el.closest('tr[data-bid]');
+  if(tr){
+    return state.notes.filter(n=> n.block === tr.dataset.bid && (n.rowId || null) === (tr.dataset.rid || null))
+      .sort((a,b)=> typeRank(a.type) - typeRank(b.type));
+  }
+  const blk = el.closest('.block[data-bid]');
+  if(!blk || blk.classList.contains('tbl')) return [];
+  return state.notes.filter(n=> n.block === blk.dataset.bid && !n.rowId && n.block !== '__ALL__')
+    .sort((a,b)=> typeRank(a.type) - typeRank(b.type));
+}
+function flashNoteCard(card){
+  card.scrollIntoView({block:'nearest', behavior:'smooth'});
+  card.classList.remove('loc-flash');
+  void card.offsetWidth;              // 重启动画
+  card.classList.add('loc-flash');
+  clearTimeout(card._flashT);
+  card._flashT = setTimeout(()=> card.classList.remove('loc-flash'), 1800);
+}
+function locateNoteCard(n){
+  if(!n) return false;
+  const card = document.querySelector('.note[data-nid="'+n.id+'"]');
+  if(!card) return false;
+  flashNoteCard(card);
+  return true;
+}
+/* 同一块/行挂多条批注时，连续点击依次轮换命中，每条都能点到 */
+function punchNoteTarget(el){
+  const list = notesOfTarget(el);
+  if(!list.length) return false;
+  const i = (noteHitIdx.get(el) || 0) % list.length;
+  noteHitIdx.set(el, (i + 1) % list.length);
+  return locateNoteCard(list[i]);
+}
+document.querySelector('.doc').addEventListener('click', e=>{
+  const t = e.target;
+  if(t.closest('button, a, input, textarea, select')) return;
+  if(t.closest('.del-inline')) return;
+  const sel = window.getSelection();
+  if(sel && !sel.isCollapsed && String(sel).trim()) return;   // 正在选文字做批注/删除，不抢
+  const u = t.closest('.note-u');
+  if(u && u.dataset.nid){
+    e.stopPropagation();
+    const n = state.notes.find(x=> String(x.id) === String(u.dataset.nid));
+    if(locateNoteCard(n)) return;
+  }
+  const row = t.closest('tr[data-bid]');
+  if(row){
+    if(notesOfTarget(row).length){ e.stopPropagation(); punchNoteTarget(row); }
+    return;                                                     // 无批注的行照旧点开批注窗
+  }
+  const blk = t.closest('.block[data-bid]');
+  if(blk && notesOfTarget(blk).length) punchNoteTarget(blk);
+}, true);
+
+/* ================= 直接删除 ================= */
+function toggleKill(bid, rowId, el, btn, rowNo){
+  const exist = state.dels.findIndex(d=> !d.inline &&
+    d.block === bid && (d.rowId || null) === (rowId || null));
+  if(exist >= 0){ undoKill(bid, rowId); return; }
+  state.seq += 1;
+  const b = DOC.blocks.find(x=>x.id === bid) || {};
+  let quote;
+  if(rowId){
+    const r = (b.rows || []).find(x=>x.id === rowId) || {};
+    quote = (r.cells || []).join(' | ').slice(0, 140);
+  } else {
+    quote = (b.text || '').slice(0, 140);
+  }
+  state.dels.push({ id: state.seq, block: bid, rowId: rowId || null,
+    rowNo: rowNo || null, quote });
+  el.classList.add('deleted');
+  if(btn){ btn.textContent = '⟲'; btn.title = '撤销删除'; }
+  renderNotes();
+}
+function undoKill(bid, rowId){
+  const i = state.dels.findIndex(d=> !d.inline &&
+    d.block === bid && (d.rowId || null) === (rowId || null));
+  if(i < 0) return;
+  state.dels.splice(i, 1);
+  const el = rowId
+    ? document.querySelector('tr[data-bid="'+bid+'"][data-rid="'+rowId+'"]')
+    : document.querySelector('.block[data-bid="'+bid+'"]');
+  if(el){
+    el.classList.remove('deleted');
+    const btn = el.querySelector(rowId ? '.row-kill' : '.kill-btn');
+    if(btn){ btn.textContent = '✕';
+      btn.title = rowId ? '删除该行，无需写批注' : '直接删除，无需写批注'; }
+  }
+  renderNotes();
+}
+/* ================= 片段删除（字 / 词 / 句） ================= */
+function sentTextOf(bid, sid){
+  const b = DOC.blocks.find(x=>x.id === bid) || {};
+  const arr = b.sentences && b.sentences.length ? b.sentences : [b.text || ''];
+  return (sid !== null && sid !== undefined && arr[sid] !== undefined) ? arr[sid] : (b.text || '');
+}
+/* 用 Range 包一层 .del-inline（可跨 span，不破坏句子切分） */
+function wrapRangeSpan(range, cls){
+  const frag = range.extractContents();
+  const s = document.createElement('span');
+  s.className = cls || 'del-inline';
+  s.appendChild(frag);
+  range.insertNode(s);
+  return s;
+}
+/* 按「块 + 句/行 + 引文」在正文里定位并重新加删除线（用于导入或刷新后重绘） */
+function wrapByQuote(bid, sid, quote, rowId, cls){
+  let root = null;
+  if(rowId){
+    root = document.querySelector('tr[data-bid="'+bid+'"][data-rid="'+rowId+'"]');
+  } else {
+    const host = (sid !== null && sid !== undefined)
+      ? document.querySelector('.sent[data-bid="'+bid+'"][data-sid="'+sid+'"]')
+      : null;
+    root = host || document.querySelector('.block[data-bid="'+bid+'"]');
+  }
+  if(!root || !quote) return null;
+  const total = root.textContent;
+  const idx = total.indexOf(quote);
+  if(idx < 0) return null;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let pos = 0, sn = null, so = 0, en = null, eo = 0, node;
+  while((node = walker.nextNode())){
+    const len = node.nodeValue.length;
+    if(!sn && pos + len > idx){ sn = node; so = idx - pos; }
+    if(sn && pos + len >= idx + quote.length){ en = node; eo = idx + quote.length - pos; break; }
+    pos += len;
+  }
+  if(!sn || !en) return null;
+  const r = document.createRange();
+  r.setStart(sn, so); r.setEnd(en, eo);
+  return wrapRangeSpan(r, cls);
+}
+function addInlineDel(sel){
+  const quote = (sel.quote || '').trim();
+  if(!quote){ toast('没有选中文字'); return; }
+  const range = sel.range;
+  if(!range || !range.startContainer.isConnected){
+    toast('选区已失效，请重新选中再删');
+    return;
+  }
+  /* 选区跨了不同段落/表格 → 让用户用整段删除 */
+  const b1 = closestBlock(range.startContainer);
+  const b2 = closestBlock(range.endContainer);
+  if(!b1 || !b2 || b1 !== b2){ toast('跨段请用整段 ✕ 删除'); return; }
+  /* 表格：只允许在一个单元格内删片段，跨单元格会拆坏表格结构 */
+  const cA = range.startContainer.parentElement?.closest('td,th');
+  const cB = range.endContainer.parentElement?.closest('td,th');
+  if(cA && cB && cA !== cB){ toast('请在同一单元格内选择；删整行请点行号旁 ✕'); return; }
+  /* 选区已经整段被标记删除 → 提示 */
+  if(b1.classList.contains('deleted')){ toast('该段已整段删除'); return; }
+  let span = null;
+  try{ span = wrapRangeSpan(range); }catch(e){ span = null; }
+  if(!span){ toast('无法删除这段选区，请重新选中'); return; }
+  state.seq += 1;
+  const rowEl = cA ? cA.closest('tr') : null;
+  const rowId = rowEl ? (rowEl.dataset.rid || null) : null;
+  const rowNo = rowEl ? ([].indexOf.call(rowEl.parentElement.children, rowEl) + 1) : null;
+  const cellIndex = cA ? [].indexOf.call(cA.parentElement.children, cA) - 1 : null;  // 减掉行号格
+  let scopeSid = null, st = '';
+  if(cA){
+    st = (cA.textContent || '').trim();         // 单元格片段：用单元格全文定位，不走句索引
+  } else {
+    st = sentTextOf(sel.bid, sel.sid);
+    /* 选区跨句时，本句里找不到原文 → 记到整段，定位改用整段搜索 */
+    scopeSid = (st.indexOf(quote) >= 0) ? (sel.sid ?? null) : null;
+    if(scopeSid === null){
+      st = ((DOC.blocks.find(x=>x.id === sel.bid) || {}).text) || st;
+    }
+  }
+  const d = {
+    id: state.seq, block: sel.bid, sentence: scopeSid,
+    rowId: rowId, rowNo: rowNo, cellIndex: cellIndex,
+    quote, inline: true, sentenceText: st, _el: span
+  };
+  state.dels.push(d);
+  span.dataset.did = String(d.id);
+  renderNotes();
+  toast('已标记删除该片段，可在右侧撤销');
+}
+function unwrapSpan(span){
+  if(!span || !span.isConnected) return;
+  const p = span.parentNode;
+  while(span.firstChild) p.insertBefore(span.firstChild, span);
+  p.removeChild(span);
+  try{ p.normalize(); }catch(e){}
+}
+function findInlineSpan(d){
+  if(d._el && d._el.isConnected) return d._el;
+  const byId = document.querySelector('.del-inline[data-did="'+d.id+'"]');
+  if(byId) return byId;
+  let host;
+  if(d.rowId) host = document.querySelector('tr[data-bid="'+d.block+'"][data-rid="'+d.rowId+'"]');
+  else if(d.sentence !== null && d.sentence !== undefined)
+    host = document.querySelector('.sent[data-bid="'+d.block+'"][data-sid="'+d.sentence+'"]');
+  if(!host) host = document.querySelector('.block[data-bid="'+d.block+'"]');
+  if(!host) return null;
+  const spans = Array.from(host.querySelectorAll('.del-inline'));
+  return spans.find(s=> s.textContent === d.quote) || null;
+}
+function undoInline(d){
+  const span = findInlineSpan(d);
+  if(span) unwrapSpan(span);
+  state.dels = state.dels.filter(x=> x !== d);
+  renderNotes();
+  toast('已撤销删除');
+}
+function undoInlineBySel(sel){
+  let host;
+  if(sel.rowId) host = document.querySelector('tr[data-bid="'+sel.bid+'"][data-rid="'+sel.rowId+'"]');
+  else if(sel.sid !== null && sel.sid !== undefined)
+    host = document.querySelector('.sent[data-bid="'+sel.bid+'"][data-sid="'+sel.sid+'"]');
+  if(!host) host = document.querySelector('.block[data-bid="'+sel.bid+'"]');
+  const spans = host ? Array.from(host.querySelectorAll('.del-inline')) : [];
+  const hit = spans.find(s=> s.textContent.includes((sel.quote||'').trim())) || spans[0];
+  const d = hit ? state.dels.find(x=> x.inline && (x._el === hit || String(x.id) === hit.dataset.did)) : null;
+  if(!d){ toast('没找到对应的片段删除'); return; }
+  undoInline(d);
+}
+function paintInlineDel(d){
+  if(findInlineSpan(d)) return;
+  const span = wrapByQuote(d.block, d.sentence, d.quote, d.rowId);
+  if(span){ d._el = span; span.dataset.did = String(d.id); }
+}
+
+function paintDels(){
+  state.dels.forEach(d=>{
+    if(d.inline){ paintInlineDel(d); return; }
+    const el = d.rowId
+      ? document.querySelector('tr[data-bid="'+d.block+'"][data-rid="'+d.rowId+'"]')
+      : document.querySelector('.block[data-bid="'+d.block+'"]');
+    if(!el) return;
+    el.classList.add('deleted');
+    const btn = el.querySelector(d.rowId ? '.row-kill' : '.kill-btn');
+    if(btn){ btn.textContent = '⟲'; btn.title = '撤销删除'; }
+  });
+}
+
+/* 一个块/一行可能挂多条不同类型批注，左侧色条只能显示一种颜色：
+   按「要求修改 > 标记问题 > 建议补充 > 提问」取最强的一条 */
+const MK_RANK = ['revise','issue','add','question'];
+const MK_CLASS = ['mk-issue','mk-revise','mk-add','mk-question'];
+
+function markTargets(){
+  document.querySelectorAll('.marked,.sel-hl').forEach(e=>{
+    e.classList.remove('marked','sel-hl', ...MK_CLASS);
+  });
+  const picked = {};
+  state.notes.forEach(n=>{
+    if(n.block === '__ALL__') return;
+    const key = n.block + '|' + (n.rowId || '');
+    const r = MK_RANK.indexOf(n.type);
+    const rank = r < 0 ? 99 : r;              // 未知类型（旧 delete）排最后，不抢色
+    if(!(key in picked) || rank < picked[key].rank){
+      picked[key] = { block: n.block, rowId: n.rowId || null, type: n.type, rank };
+    }
+  });
+  Object.values(picked).forEach(p=>{
+    const el = p.rowId
+      ? document.querySelector('tr[data-bid="'+p.block+'"][data-rid="'+p.rowId+'"]')
+      : document.querySelector('.block[data-bid="'+p.block+'"]');
+    if(!el) return;
+    el.classList.add('marked');
+    const cls = 'mk-' + (TYPES[p.type] ? p.type : 'revise');
+    el.classList.add(cls);
+  });
+  paintNoteUnderline();
+  queueFindRefresh();
+}
+
+/* 已批注的文字（字/词/句/段）加同色下划线：按 quote 在块内定位，批到哪划到哪 */
+function unwrapNoteU(){
+  document.querySelectorAll('.note-u').forEach(s=>{
+    const p = s.parentNode; if(!p) return;
+    while(s.firstChild) p.insertBefore(s.firstChild, s);
+    p.removeChild(s);
+    try{ p.normalize(); }catch(e){}
+  });
+}
+function paintNoteUnderline(){
+  unwrapNoteU();
+  const seen = new Set();
+  state.notes.forEach(n=>{
+    if(n.block === '__ALL__' || n.rowId || !n.quote) return;
+    const key = n.block + '|' + n.quote;
+    if(seen.has(key)) return;
+    seen.add(key);
+    let span = null;
+    const tries = [n.quote, n.quote.slice(0, 60), n.quote.slice(0, 30)];
+    for(const q of tries){
+      if(!q) continue;
+      span = wrapByQuote(n.block, null, q, null, 'note-u');
+      if(span) break;
+    }
+    if(!span) return;
+    span.classList.add('note-u', 'mk-' + (TYPES[n.type] ? n.type : 'revise'));
+    span.dataset.nid = String(n.id);
+  });
+}
+
+/* ================= 导出 ================= */
+function buildHuman(){
+  const blkDels = state.dels.filter(d=> !d.inline);
+  const inlDels = state.dels.filter(d=> d.inline);
+  const lines = ['== 文档批注清单 ==', '文件：' + DOC.title,
+    '批注数：' + state.notes.length + '；整段/整行删除：' + blkDels.length + ' 处；片段删除：' + inlDels.length + ' 处', ''];
+  const ordered = state.notes.filter(n=>n.block === '__ALL__')
+    .concat(state.notes.filter(n=>n.block !== '__ALL__'));
+  ordered.forEach((n, i)=>{
+    const where = n.block === '__ALL__' ? '整篇文档（全文）'
+      : (state.labels[n.block] || n.block) + (n.rowNo ? (' 第' + n.rowNo + '行') : ' 整段');
+    lines.push(`【${i+1}】位置：${where}`);
+    if(n.quote && n.block !== '__ALL__')
+      lines.push(`    原文：「${n.quote.replace(/\s+/g,' ').slice(0,120)}」`);
+    lines.push(`    类型：${TYPE_LABEL[n.type] || n.type}`);
+    lines.push(`    要求：${n.requirement.replace(/\n/g,' ')}`);
+    lines.push('');
+  });
+  if(blkDels.length){
+    lines.push('== 直接删除清单（整段/整行删掉，无需改写）==', '');
+    blkDels.forEach((d, i)=>{
+      const where = (state.labels[d.block] || d.block) + (d.rowNo ? (' 第' + d.rowNo + '行') : ' 整段');
+      lines.push(`【删${i+1}】位置：${where}`);
+      if(d.quote) lines.push(`    原文：「${d.quote.replace(/\s+/g,' ').slice(0,120)}」`);
+      lines.push('');
+    });
+  }
+  if(inlDels.length){
+    lines.push('== 片段删除清单（只删这几个字/词/句，该句其余部分保留）==', '');
+    inlDels.forEach((d, i)=>{
+      const where = (state.labels[d.block] || d.block)
+        + (d.rowId ? (' 第' + d.rowNo + '行'
+            + (d.cellIndex !== null && d.cellIndex !== undefined && d.cellIndex >= 0
+                ? ' 第' + (d.cellIndex + 1) + '列' : ''))
+          : (d.sentence !== null && d.sentence !== undefined ? (' 第' + (d.sentence+1) + '句') : ''));
+      lines.push(`【删片段${i+1}】位置：${where}`);
+      lines.push(`    删除：「${(d.quote||'').replace(/\s+/g,' ').slice(0,120)}」`);
+      if(d.sentenceText) lines.push(`    该句全文：「${d.sentenceText.replace(/\s+/g,' ').slice(0,180)}」`);
+      lines.push('');
+    });
+  }
+  return lines.join('\n');
+}
+function buildJson(){
+  const dels = state.dels.map(d=>({
+    id: d.id, block: d.block, sentence: d.inline ? (d.sentence ?? null) : null,
+    rowId: d.rowId || null, rowNo: d.rowNo || null,
+    cellIndex: (d.cellIndex === undefined ? null : d.cellIndex),
+    quote: d.quote || '', type: 'delete', scope: d.inline ? 'inline' : 'block',
+    sentence_text: d.inline ? (d.sentenceText || '') : undefined,
+    requirement: d.inline ? '直接删除该片段，句内其余内容保留' : '直接删除，无需改写'
+  }));
+  const inlineDels = dels.filter(d=> d.scope === 'inline').map(d=>({
+    block: d.block, sentence: d.sentence, rowId: d.rowId, rowNo: d.rowNo,
+    cellIndex: d.cellIndex, quote: d.quote, sentence_text: d.sentence_text
+  }));
+  return JSON.stringify({
+    document: DOC.title,
+    source: DOC.source,
+    kind: DOC.kind,
+    exported_at: new Date().toISOString(),
+    rounds: DOC.rounds || 1,
+    annotations: state.notes.concat(dels),
+    deletions: dels.filter(d=> d.scope === 'block'),
+    inline_deletions: inlineDels
+  }, null, 2);
+}
+$('#btnExport').onclick = ()=>{
+  if(!state.notes.length && !state.dels.length){ toast('还没有批注'); return; }
+  $('#exportArea').value = buildHuman();
+  $('#exportMask').classList.add('on');
+};
+$('#btnCloseExport').onclick = ()=> $('#exportMask').classList.remove('on');
+$('#btnCopyHuman').onclick = ()=> copyText(buildHuman(), '中文清单');
+$('#btnCopyJson').onclick = ()=> copyText(buildJson(), 'JSON');
+$('#btnDownload').onclick = ()=>{
+  const blob = new Blob([buildJson()], {type:'application/json;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'annotations.json';
+  a.click();
+  setTimeout(()=> URL.revokeObjectURL(a.href), 2000);
+};
+function copyText(text, label){
+  const done = ()=> toast(label + '已复制');
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(done).catch(()=> fallbackCopy(text, done));
+  } else fallbackCopy(text, done);
+}
+function fallbackCopy(text, done){
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position='fixed'; ta.style.left='-9999px';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); done(); }catch(e){ toast('复制失败，请手动全选复制'); }
+  document.body.removeChild(ta);
+}
+
+/* ================= 杂项 ================= */
+$('#btnClear').onclick = ()=>{
+  if(!state.notes.length && !state.dels.length) return;
+  if(confirm('清空全部 ' + state.notes.length + ' 条批注、' + state.dels.length + ' 处删除（含片段）？')){
+    state.notes = []; state.dels = []; state.seq = 0;
+    document.querySelectorAll('.deleted').forEach(e=>e.classList.remove('deleted'));
+    document.querySelectorAll('.del-inline').forEach(s=>unwrapSpan(s));
+    document.querySelectorAll('.kill-btn,.row-kill').forEach(b=>{
+      b.textContent = '✕'; b.title = '直接删除，无需写批注';
+    });
+    renderNotes(); markTargets();
+  }
+};
+$('#btnGlobal').onclick = ()=> openModal({ bid:'__ALL__', sid:null, quote:'整篇文档', global:true });
+$('#btnGuide').onclick = ()=> $('#guideMask').classList.add('on');
+$('#btnCloseGuide').onclick = ()=> $('#guideMask').classList.remove('on');
+
+/* 导入已导出的批注，继续编辑 */
+$('#btnImport').onclick = ()=> $('#fileInput').click();
+$('#fileInput').onchange = e=>{
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      if(!applyAnnotations(JSON.parse(reader.result) || {})){ toast('文件里没有批注'); return; }
+      renderNotes(); paintDels(); markTargets();
+      toast('已导入 ' + state.notes.length + ' 条批注、' + state.dels.length + ' 处删除');
+    }catch(err){ toast('解析失败：不是有效的 annotations.json'); }
+  };
+  reader.readAsText(file, 'utf-8');
+  e.target.value = '';
+};
+
+/* 把导出/暂存的 JSON 写回内存：导入、恢复暂存共用 */
+function applyAnnotations(obj){
+  const rows = Array.isArray(obj.annotations) ? obj.annotations : [];
+  const notes = [], dels = [];
+  rows.forEach(r=>{
+    const isKill = r.type === 'delete';
+    if(isKill){
+      const isInline = r.scope === 'inline'
+        || (r.sentence !== null && r.sentence !== undefined && /片段/.test(r.requirement || ''));
+      dels.push({
+        id: r.id, block: r.block, sentence: r.sentence ?? null,
+        rowId: r.rowId || null, rowNo: r.rowNo || null,
+        cellIndex: (r.cellIndex === undefined ? null : r.cellIndex),
+        quote: r.quote || '', inline: isInline, sentenceText: r.sentence_text || ''
+      });
+      return;
+    }
+    notes.push({
+      id: r.id, block: r.block, sentence: r.sentence ?? null,
+      rowId: r.rowId || null, rowNo: r.rowNo || null,
+      quote: r.quote || '', type: r.type || 'issue',
+      requirement: r.requirement || ''
+    });
+  });
+  let maxId = Math.max(0, ...notes.map(n=>n.id||0), ...dels.map(d=>d.id||0));
+  if(Array.isArray(obj.deletions) && obj.deletions.length){
+    obj.deletions.forEach(d=>{
+      if(dels.some(x=> !x.inline && x.block === d.block && (x.rowId||null) === (d.rowId||null))) return;
+      dels.push({ id: ++maxId, block: d.block, rowId: d.rowId || null, rowNo: d.rowNo || null,
+        quote: d.quote || '', inline: false });
+    });
+  }
+  if(Array.isArray(obj.inline_deletions) && obj.inline_deletions.length){
+    obj.inline_deletions.forEach(d=>{
+      if(dels.some(x=> x.inline && x.block === d.block
+          && (x.sentence ?? null) === (d.sentence ?? null) && x.quote === (d.quote || ''))) return;
+      dels.push({ id: ++maxId, block: d.block, sentence: d.sentence ?? null,
+        rowId: d.rowId || null, rowNo: d.rowNo || null,
+        cellIndex: (d.cellIndex === undefined ? null : d.cellIndex),
+        quote: d.quote || '', inline: true,
+        sentenceText: d.sentence_text || '' });
+    });
+  }
+  if(!notes.length && !dels.length) return false;
+  state.notes = notes; state.dels = dels; state.seq = maxId;
+  return true;
+}
+document.querySelectorAll('.mask').forEach(m=>{
+  m.addEventListener('click', e=>{
+    if(e.target !== m) return;
+    if(m.id === 'mask') closeModal();
+    else m.classList.remove('on');
+  });
+});
+function esc(s){ return String(s||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+let toastTimer;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> t.classList.remove('on'), 1800);
+}
+
+/* ================= 大纲 ================= */
+const toc = { items: [], active: null, tab: null };
+
+function buildOutline(){
+  const list = $('#tocList');
+  const items = [];
+  DOC.blocks.forEach(b=>{
+    if(b.type === 'heading'){
+      items.push({ bid: b.id, level: Math.min(b.level || 1, 4), text: (b.text || '').trim() });
+    } else if(b.type === 'table' && b.sheet){
+      items.push({ bid: b.id, level: 2, text: '工作表：' + b.sheet, sheet: true });
+    }
+  });
+  list.innerHTML = '';
+  if(!items.length){
+    $('#tocTab').style.display = 'none';
+    list.innerHTML = '<div class="toc-empty">本文档没有标题层级，也没有工作表，无法生成大纲。<br>文档直接把内容作为段落给出。</div>';
+    return;
+  }
+  items.forEach(it=>{
+    const btn = document.createElement('button');
+    btn.className = 'toc-item lv' + it.level + (it.sheet ? ' sheet' : '');
+    btn.dataset.bid = it.bid;
+    btn.textContent = it.text || '(无标题文字)';
+    btn.title = it.text || it.bid;
+    btn.onclick = ()=>{ jumpTo(it.bid); };
+    list.appendChild(btn);
+  });
+  toc.items = items;
+  $('#tocCnt').textContent = '· ' + items.length + ' 项';
+}
+
+function jumpTo(bid){
+  const el = document.querySelector('.block[data-bid="' + bid + '"]');
+  if(!el) return;
+  el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  toc.active = bid;
+  paintActive(bid);
+}
+
+function paintActive(bid){
+  document.querySelectorAll('.toc-item').forEach(b=>{
+    b.classList.toggle('on', b.dataset.bid === bid);
+  });
+  const on = document.querySelector('.toc-item.on');
+  if(on && $('#tocDrawer').classList.contains('on')) on.scrollIntoView({ block: 'nearest' });
+}
+
+/* 滚动高亮：视口顶部往下 140px 作为基准线，取最后一个越线的标题 */
+function spy(){
+  if(!toc.items.length) return;
+  const line = 140;
+  let cur = null;
+  for(const it of toc.items){
+    const el = document.querySelector('.block[data-bid="' + it.bid + '"]');
+    if(el && el.getBoundingClientRect().top <= line) cur = it.bid; else break;
+  }
+  if(cur && cur !== toc.active){ toc.active = cur; paintActive(cur); }
+}
+
+let spyTick = null;
+function onScrollSpy(){
+  if(spyTick) return;
+  spyTick = requestAnimationFrame(()=>{ spyTick = null; spy(); });
+}
+$('.doc-pane').addEventListener('scroll', onScrollSpy, { passive: true });
+window.addEventListener('scroll', onScrollSpy, { passive: true });
+
+function openToc(){
+  if($('#tocDrawer').classList.contains('on')) return;
+  const w = $('#tocDrawer').offsetWidth;
+  $('#tocDrawer').classList.add('on');
+  document.body.classList.add('toc-on');   // 正文右移让位，不被抽屉压住
+  const tab = $('#tocTab');
+  tab.style.left = w + 'px';
+  tab.classList.add('on');
+  tab.title = '收起大纲';
+  spy();
+}
+function closeToc(){
+  $('#tocDrawer').classList.remove('on');
+  document.body.classList.remove('toc-on');
+  const tab = $('#tocTab');
+  tab.style.left = '0px';
+  tab.classList.remove('on');
+  tab.title = '打开大纲';
+}
+function toggleToc(){
+  if($('#tocDrawer').classList.contains('on')) closeToc(); else openToc();
+}
+$('#tocTab').onclick = toggleToc;
+$('#tocClose').onclick = closeToc;
+document.addEventListener('keydown', e=>{
+  if(e.key !== 'Escape') return;
+  if($('#mask').classList.contains('on')){ closeModal(); }
+});
+/* 大纲只由「大纲」书签（或抽屉内的 ×）收起：点正文、提批注、按 Esc 都不自动收起 */
+
+/* ================= 图例浮层（挂在顶栏，不占正文） ================= */
+(function(){
+  const btn = $('#btnLegend'), lg = $('#legend');
+  if(!btn || !lg) return;
+  const set = on=>{
+    lg.classList.toggle('on', on);
+    btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+    btn.textContent = on ? '图例 ▴' : '图例 ▾';
+  };
+  btn.addEventListener('click', e=>{
+    e.stopPropagation();
+    set(!lg.classList.contains('on'));
+  });
+  document.addEventListener('click', e=>{
+    if(!lg.classList.contains('on')) return;
+    if(lg.contains(e.target) || e.target.closest('#btnLegend')) return;
+    set(false);
+  });
+  document.addEventListener('keydown', e=>{
+    if(e.key === 'Escape') set(false);
+  });
+})();
+
+/* ================= 查询（顶栏浮层：查全文 + 表格 + 批注内容，类似 Word 查找） ================= */
+const find = { on:false, q:'', hits:[], cur:-1, timer:null, reTimer:null };
+
+/* 清掉上一次查询留下的高亮，把文本节点还原 */
+function clearFindMarks(){
+  document.querySelectorAll('mark.find-hit').forEach(m=>{
+    const p = m.parentNode; if(!p) return;
+    while(m.firstChild) p.insertBefore(m.firstChild, m);
+    p.removeChild(m);
+    try{ p.normalize(); }catch(e){}
+  });
+  find.hits = []; find.cur = -1;
+}
+
+/* 在 rootEl 内把所有匹配片段包成 <mark class="find-hit">，按文档顺序返回 */
+function markTextMatches(rootEl, q){
+  if(!rootEl || !q) return [];
+  const ql = q.toLowerCase();
+  const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, {
+    acceptNode(node){
+      if(!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+      const p = node.parentElement;
+      if(!p) return NodeFilter.FILTER_REJECT;
+      if(p.closest('button, input, textarea, select, script, style, .acts, .anchor')) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  const nodes = [];
+  let n;
+  while((n = walker.nextNode())) nodes.push(n);
+  const out = [];
+  nodes.forEach(node=>{
+    const text = node.nodeValue;
+    const low = text.toLowerCase();
+    let from = 0, i;
+    const parts = [];
+    while((i = low.indexOf(ql, from)) >= 0){
+      if(i > from) parts.push([text.slice(from, i), false]);
+      parts.push([text.slice(i, i + q.length), true]);
+      from = i + q.length;
+    }
+    if(!parts.length) return;
+    if(from < text.length) parts.push([text.slice(from), false]);
+    const frag = document.createDocumentFragment();
+    parts.forEach(([str, hit])=>{
+      if(hit){
+        const m = document.createElement('mark');
+        m.className = 'find-hit';
+        m.textContent = str;
+        frag.appendChild(m); out.push(m);
+      } else frag.appendChild(document.createTextNode(str));
+    });
+    node.parentNode.replaceChild(frag, node);
+  });
+  return out;
+}
+
+function focusHit(idx, scroll){
+  const total = find.hits.length;
+  if(!total) return;
+  find.cur = ((idx % total) + total) % total;
+  document.querySelectorAll('mark.find-hit.find-cur').forEach(m=> m.classList.remove('find-cur'));
+  const m = find.hits[find.cur];
+  if(!m || !m.isConnected) return;
+  m.classList.add('find-cur');
+  if(scroll !== false) m.scrollIntoView({block:'center', behavior:'smooth'});
+  $('#findCnt').textContent = (find.cur + 1) + '/' + total;
+}
+
+function runFind(q, keepCur){
+  const prevCur = keepCur ? find.cur : 0;
+  clearFindMarks();
+  find.q = q || '';
+  const cnt = $('#findCnt');
+  if(!find.q){
+    cnt.textContent = '0/0'; cnt.classList.remove('none');
+    return;
+  }
+  // 顺序：先正文（段落/标题/列表/表格，文档顺序），再批注卡片里的批注内容
+  let hits = markTextMatches($('#doc'), find.q);
+  document.querySelectorAll('#noteList .note .req').forEach(el=>{
+    hits = hits.concat(markTextMatches(el, find.q));
+  });
+  find.hits = hits;
+  if(!hits.length){
+    find.cur = -1;
+    cnt.textContent = '无匹配'; cnt.classList.add('none');
+    return;
+  }
+  cnt.classList.remove('none');
+  find.cur = Math.min(Math.max(prevCur, 0), hits.length - 1);
+  focusHit(find.cur, !keepCur);   // 新查询自动滚到第一条；批注变动后的刷新不打断阅读位置
+}
+
+function openFind(){
+  find.on = true;
+  $('#findBar').classList.add('on');
+  const inp = $('#findInput');
+  inp.focus(); inp.select();
+  if(inp.value.trim()) runFind(inp.value.trim(), true);
+}
+function closeFind(){
+  clearTimeout(find.timer); clearTimeout(find.reTimer);
+  find.on = false; find.q = '';
+  $('#findBar').classList.remove('on');
+  clearFindMarks();
+  const cnt = $('#findCnt');
+  cnt.textContent = '0/0'; cnt.classList.remove('none');
+}
+/* 批注增删改后侧栏/下划线会重绘，查询高亮跟着重算，不丢命中 */
+function queueFindRefresh(){
+  if(typeof find === 'undefined' || !find.on || !find.q) return;
+  clearTimeout(find.reTimer);
+  find.reTimer = setTimeout(()=>{
+    if(!find.on || !find.q) return;
+    runFind(find.q, true);
+  }, 60);
+}
+
+$('#btnFind').onclick = e=>{
+  e.stopPropagation();
+  if(find.on) closeFind(); else openFind();
+};
+$('#findClose').onclick = closeFind;
+$('#findPrev').onclick = ()=>{ if(find.hits.length) focusHit(find.cur - 1); };
+$('#findNext').onclick = ()=>{ if(find.hits.length) focusHit(find.cur + 1); };
+$('#findInput').addEventListener('input', ()=>{
+  clearTimeout(find.timer);
+  const q = $('#findInput').value.trim();
+  if(!q){
+    clearFindMarks(); find.q = '';
+    const cnt = $('#findCnt'); cnt.textContent = '0/0'; cnt.classList.remove('none');
+    return;
+  }
+  find.timer = setTimeout(()=>{ find.timer = null; runFind(q, false); }, 150);
+});
+$('#findInput').addEventListener('keydown', e=>{
+  if(e.key === 'Enter'){
+    e.preventDefault();
+    if(find.timer){ clearTimeout(find.timer); find.timer = null; runFind($('#findInput').value.trim(), true); return; }
+    if(find.hits.length) focusHit(find.cur + (e.shiftKey ? -1 : 1));
+  } else if(e.key === 'Escape'){
+    e.preventDefault(); e.stopPropagation(); closeFind();
+  }
+});
+document.addEventListener('keydown', e=>{
+  if((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'f' || e.key === 'F')){
+    e.preventDefault(); openFind(); return;
+  }
+  if(e.key === 'Escape' && find.on && !$('#mask').classList.contains('on')) closeFind();
+});
+
+/* ================= 启动 ================= */
+$('#docTitle').textContent = DOC.title;
+if(DOC.blocks.some(b=> b.rchg)){
+  document.querySelectorAll('.rchg-note').forEach(e=> e.hidden = false);
+}
+renderDoc();
+renderNotes();
+restoreSaved();          // 上次没导出的批注自动接回来
+buildOutline();
+spy();
+</script>
+</body>
+</html>

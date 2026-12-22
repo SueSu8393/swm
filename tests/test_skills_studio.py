@@ -325,7 +325,11 @@ class SkillsStudioTest(unittest.TestCase):
         self.assertEqual(exported_json["skill"]["definition"]["stages"][1]["title"], "提纲生成")
 
         # 内置 Skill 受保护：不可停用、不可删除，但可复制
-        builtin_id = next(item["id"] for item in self.client.get("/api/skills").json()["items"] if item["is_builtin"])
+        builtin_id = next(
+            item["id"]
+            for item in self.client.get("/api/skills").json()["items"]
+            if item["is_builtin"] and item["code"] == "product-design"
+        )
         self.assertEqual(self.client.patch(f"/api/skills/{builtin_id}", json={"enabled": False}).status_code, 409)
         self.assertEqual(self.client.delete(f"/api/skills/{builtin_id}").status_code, 409)
         builtin_copy = self.client.post(f"/api/skills/{builtin_id}/duplicate")

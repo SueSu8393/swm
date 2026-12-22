@@ -1,0 +1,1553 @@
+{
+  "id": "or-fd7a7ba7b824",
+  "ontology_id": "pizza",
+  "ontology_name": "pizza",
+  "revision_no": 1,
+  "status": "delivered",
+  "blocks": [
+    {
+      "id": "b1",
+      "kind": "cover",
+      "kicker": "审阅稿",
+      "title": "《pizza》本体建模审阅稿",
+      "text": "doc-review-loop · 第 1 轮 · 由当前本体库已保存的快照渲染。本稿只用于审阅与修订定位，原件不会被覆盖；只有批注点到的地方才进入修订范围。",
+      "anchor": "",
+      "scope": []
+    },
+    {
+      "id": "b2",
+      "kind": "overview",
+      "kicker": "模型总览",
+      "title": "一、模型总览",
+      "text": "本模型登记 31 个概念类、6 个对象属性、0 个数据属性、0 个个体、0 条自定义公理。模型说明：（未填写模型说明）",
+      "anchor": "",
+      "scope": []
+    },
+    {
+      "id": "b3",
+      "kind": "pillar",
+      "kicker": "顶层分支",
+      "title": "分支 · Pizza",
+      "text": "「Pizza」（Pizza）是本模型的顶层分支。（未填写定义） 该分支共覆盖 4 个概念类，直属下位概念 1 个：NamedPizza。",
+      "anchor": "Pizza",
+      "scope": [
+        "Pizza",
+        "NamedPizza",
+        "AmericanHotPizza",
+        "MargheritaPizza",
+        "SohoPizza"
+      ]
+    },
+    {
+      "id": "b4",
+      "kind": "pillar",
+      "kicker": "顶层分支",
+      "title": "分支 · PizzaBase",
+      "text": "「PizzaBase」（PizzaBase）是本模型的顶层分支。（未填写定义） 该分支共覆盖 2 个概念类，直属下位概念 2 个：DeepPanBase、ThinAndCrispyBase。",
+      "anchor": "PizzaBase",
+      "scope": [
+        "PizzaBase",
+        "DeepPanBase",
+        "ThinAndCrispyBase"
+      ]
+    },
+    {
+      "id": "b5",
+      "kind": "pillar",
+      "kicker": "顶层分支",
+      "title": "分支 · PIzzaTopping",
+      "text": "「PIzzaTopping」（PIzzaTopping）是本模型的顶层分支。（未填写定义） 该分支共覆盖 22 个概念类，直属下位概念 4 个：CheeseTopping、MeatTopping、SeafoodTopping、VegetableTopping。",
+      "anchor": "PIzzaTopping",
+      "scope": [
+        "PIzzaTopping",
+        "CheeseTopping",
+        "MeatTopping",
+        "SeafoodTopping",
+        "VegetableTopping",
+        "MozzarellaTopping",
+        "ParmezanTopping",
+        "HamTopping",
+        "PepperoniTopping",
+        "SalamiTopping",
+        "SpicyBeefTopping",
+        "AnchovyTopping",
+        "PrawnTopping",
+        "TunaTopping",
+        "CaperTopping",
+        "MushroomTopping",
+        "OliveTopping",
+        "OnionTopping",
+        "PapperTopping",
+        "TomatoTopping",
+        "GreenPepperTopping",
+        "JalapenoPepperTopping",
+        "RedPepperTopping"
+      ]
+    },
+    {
+      "id": "b6",
+      "kind": "relation",
+      "kicker": "对象关系",
+      "title": "关系 1 · hasBase",
+      "text": "对象属性「hasBase」（hasBase）表达 （未声明） → （未声明） 的关系。（未填写定义） 逆属性为「isBaseOf」（isBaseOf）。",
+      "anchor": "hasBase",
+      "scope": [
+        "hasBase"
+      ]
+    },
+    {
+      "id": "b7",
+      "kind": "relation",
+      "kicker": "对象关系",
+      "title": "关系 2 · hasIngredient",
+      "text": "对象属性「hasIngredient」（hasIngredient）表达 （未声明） → （未声明） 的关系。（未填写定义） 尚未声明逆属性。",
+      "anchor": "hasIngredient",
+      "scope": [
+        "hasIngredient"
+      ]
+    },
+    {
+      "id": "b8",
+      "kind": "relation",
+      "kicker": "对象关系",
+      "title": "关系 3 · hasTopping",
+      "text": "对象属性「hasTopping」（hasTopping）表达 （未声明） → （未声明） 的关系。（未填写定义） 逆属性为「isToppingOf」（isToppingOf）。",
+      "anchor": "hasTopping",
+      "scope": [
+        "hasTopping"
+      ]
+    },
+    {
+      "id": "b9",
+      "kind": "relation",
+      "kicker": "对象关系",
+      "title": "关系 4 · isBaseOf",
+      "text": "对象属性「isBaseOf」（isBaseOf）表达 （未声明） → （未声明） 的关系。（未填写定义） 逆属性为「hasBase」（hasBase）。",
+      "anchor": "isBaseOf",
+      "scope": [
+        "isBaseOf"
+      ]
+    },
+    {
+      "id": "b10",
+      "kind": "relation",
+      "kicker": "对象关系",
+      "title": "关系 5 · isIngredientOf",
+      "text": "对象属性「isIngredientOf」（isIngredientOf）表达 （未声明） → （未声明） 的关系。（未填写定义） 尚未声明逆属性。",
+      "anchor": "isIngredientOf",
+      "scope": [
+        "isIngredientOf"
+      ]
+    },
+    {
+      "id": "b11",
+      "kind": "relation",
+      "kicker": "对象关系",
+      "title": "关系 6 · isToppingOf",
+      "text": "对象属性「isToppingOf」（isToppingOf）表达 （未声明） → （未声明） 的关系。（未填写定义） 逆属性为「hasTopping」（hasTopping）。",
+      "anchor": "isToppingOf",
+      "scope": [
+        "isToppingOf"
+      ]
+    },
+    {
+      "id": "b12",
+      "kind": "axioms",
+      "kicker": "公理约束",
+      "title": "公理与约束",
+      "text": "本库可推导 47 条公理，其中自定义公理 0 条。 目前没有自定义公理；约束与业务规则尚未显式化。",
+      "anchor": "",
+      "scope": []
+    }
+  ],
+  "annotations": [
+    {
+      "id": 1,
+      "type": "revise",
+      "block": "b3",
+      "quote": "",
+      "requirement": "请为下列缺少中文标签的概念类逐一补充简洁、准确的中文 rdfs:label。只补标签，不改变标识、层级、定义或已有标签；不要翻译错原意，也不要合并概念。",
+      "origin": "skill",
+      "rule": "missing_class_label",
+      "affected": [
+        "AmericanHotPizza",
+        "AnchovyTopping",
+        "CaperTopping",
+        "CheeseTopping",
+        "DeepPanBase",
+        "GreenPepperTopping",
+        "HamTopping",
+        "JalapenoPepperTopping",
+        "MargheritaPizza",
+        "MeatTopping",
+        "MozzarellaTopping",
+        "MushroomTopping",
+        "NamedPizza",
+        "OliveTopping",
+        "OnionTopping",
+        "PapperTopping",
+        "ParmezanTopping",
+        "PepperoniTopping",
+        "Pizza",
+        "PizzaBase",
+        "PIzzaTopping",
+        "PrawnTopping",
+        "RedPepperTopping",
+        "SalamiTopping",
+        "SeafoodTopping",
+        "SohoPizza",
+        "SpicyBeefTopping",
+        "ThinAndCrispyBase",
+        "TomatoTopping",
+        "TunaTopping",
+        "VegetableTopping"
+      ],
+      "allowed_fields": [
+        "label"
+      ],
+      "where": "第 3 段 · 分支 · Pizza",
+      "created_at": "2026-12-21 21:10:44"
+    },
+    {
+      "id": 2,
+      "type": "add",
+      "block": "b3",
+      "quote": "",
+      "requirement": "请为下列缺少定义的概念类补充一句中文 rdfs:comment：说明它代表什么、与上下位概念的区别。仅补定义，不改变标识、标签、层级或其他字段；不得编造来源、数字或标准号。",
+      "origin": "skill",
+      "rule": "missing_class_comment",
+      "affected": [
+        "AmericanHotPizza",
+        "AnchovyTopping",
+        "CaperTopping",
+        "CheeseTopping",
+        "DeepPanBase",
+        "GreenPepperTopping",
+        "HamTopping",
+        "JalapenoPepperTopping",
+        "MargheritaPizza",
+        "MeatTopping",
+        "MozzarellaTopping",
+        "MushroomTopping",
+        "NamedPizza",
+        "OliveTopping",
+        "OnionTopping",
+        "PapperTopping",
+        "ParmezanTopping",
+        "PepperoniTopping",
+        "Pizza",
+        "PizzaBase",
+        "PIzzaTopping",
+        "PrawnTopping",
+        "RedPepperTopping",
+        "SalamiTopping",
+        "SeafoodTopping",
+        "SohoPizza",
+        "SpicyBeefTopping",
+        "ThinAndCrispyBase",
+        "TomatoTopping",
+        "TunaTopping",
+        "VegetableTopping"
+      ],
+      "allowed_fields": [
+        "comment"
+      ],
+      "where": "第 3 段 · 分支 · Pizza",
+      "created_at": "2026-12-21 21:10:44"
+    },
+    {
+      "id": 3,
+      "type": "revise",
+      "block": "b6",
+      "quote": "",
+      "requirement": "请为下列缺少中文标签的对象属性逐一补充准确的中文 rdfs:label（通常用简洁动词或动宾短语）。只补标签，不改标识、定义域、值域或定义。",
+      "origin": "skill",
+      "rule": "missing_relation_label",
+      "affected": [
+        "hasBase",
+        "hasIngredient",
+        "hasTopping",
+        "isBaseOf",
+        "isIngredientOf",
+        "isToppingOf"
+      ],
+      "allowed_fields": [
+        "label"
+      ],
+      "where": "第 6 段 · 关系 1 · hasBase",
+      "created_at": "2026-12-21 21:10:44"
+    },
+    {
+      "id": 4,
+      "type": "add",
+      "block": "b6",
+      "quote": "",
+      "requirement": "请为下列缺少定义的对象属性补充一句中文 rdfs:comment，基于其标识、标签、定义域与值域说明关系的语义。只补定义，不改其他字段；证据不足就不要臆造。",
+      "origin": "skill",
+      "rule": "missing_relation_comment",
+      "affected": [
+        "hasBase",
+        "hasIngredient",
+        "hasTopping",
+        "isBaseOf",
+        "isIngredientOf",
+        "isToppingOf"
+      ],
+      "allowed_fields": [
+        "comment"
+      ],
+      "where": "第 6 段 · 关系 1 · hasBase",
+      "created_at": "2026-12-21 21:10:44"
+    },
+    {
+      "id": 5,
+      "type": "revise",
+      "block": "b6",
+      "quote": "",
+      "requirement": "请根据对象属性的标识、标签、定义与值域，为下列缺少定义域的对象属性补充其定义域（概念类 id 数组）。定义域必须引用已有或本次新增的合法概念类；无法从现有模型推断时把该条标 blocked 并说明，不要猜测。",
+      "origin": "skill",
+      "rule": "missing_relation_domain",
+      "affected": [
+        "hasBase",
+        "hasIngredient",
+        "hasTopping",
+        "isBaseOf",
+        "isIngredientOf",
+        "isToppingOf"
+      ],
+      "allowed_fields": [
+        "domain"
+      ],
+      "where": "第 6 段 · 关系 1 · hasBase",
+      "created_at": "2026-12-21 21:10:44"
+    },
+    {
+      "id": 6,
+      "type": "revise",
+      "block": "b6",
+      "quote": "",
+      "requirement": "请根据对象属性的标识、标签、定义与定义域，为下列缺少值域的对象属性补充其值域（概念类 id 数组）。值域必须引用已有或本次新增的合法概念类；无法从现有模型推断时把该条标 blocked 并说明，不要猜测。",
+      "origin": "skill",
+      "rule": "missing_relation_range",
+      "affected": [
+        "hasBase",
+        "hasIngredient",
+        "hasTopping",
+        "isBaseOf",
+        "isIngredientOf",
+        "isToppingOf"
+      ],
+      "allowed_fields": [
+        "range"
+      ],
+      "where": "第 6 段 · 关系 1 · hasBase",
+      "created_at": "2026-12-21 21:10:44"
+    },
+    {
+      "id": 7,
+      "type": "add",
+      "block": "b7",
+      "quote": "",
+      "requirement": "以下对象属性尚未声明逆属性。请逐一判断并补充语义准确、命名规范、双向互指的逆属性：可以为原关系新增一个逆属性（新属性的定义域=原关系的值域、值域=原关系的定义域、inverse=原属性 id，并把原属性的 inverse 指向新属性），也可以在已有对象属性确实互为逆关系时把两者双向关联。新增属性必须有中文标签与中文定义。确实不需要逆属性的关系，请把该条标 rejected 并说明理由。",
+      "origin": "skill",
+      "rule": "missing_inverse",
+      "affected": [
+        "hasIngredient",
+        "isIngredientOf"
+      ],
+      "allowed_fields": [
+        "inverse"
+      ],
+      "where": "第 7 段 · 关系 2 · hasIngredient",
+      "created_at": "2026-12-21 21:10:44"
+    }
+  ],
+  "ledger": [
+    {
+      "annotation_id": 1,
+      "status": "done",
+      "where": "第 3 段 · 分支 · Pizza",
+      "before": "（空）；（空）；（空）；（空）；（空）",
+      "after": "美式辣味披萨；凤尾鱼配料；酸豆配料；奶酪配料；厚底饼底",
+      "note": "为 31 个概念类逐一补充中文标签，仅修改 label 字段。",
+      "rule": "missing_class_label",
+      "operations_summary": [
+        "AmericanHotPizza.label：（空） → 美式辣味披萨",
+        "AnchovyTopping.label：（空） → 凤尾鱼配料",
+        "CaperTopping.label：（空） → 酸豆配料",
+        "CheeseTopping.label：（空） → 奶酪配料",
+        "DeepPanBase.label：（空） → 厚底饼底",
+        "GreenPepperTopping.label：（空） → 青椒配料",
+        "HamTopping.label：（空） → 火腿配料",
+        "JalapenoPepperTopping.label：（空） → 墨西哥辣椒配料",
+        "MargheritaPizza.label：（空） → 玛格丽特披萨",
+        "MeatTopping.label：（空） → 肉类配料",
+        "MozzarellaTopping.label：（空） → 莫扎里拉奶酪配料",
+        "MushroomTopping.label：（空） → 蘑菇配料",
+        "NamedPizza.label：（空） → 具名披萨",
+        "OliveTopping.label：（空） → 橄榄配料",
+        "OnionTopping.label：（空） → 洋葱配料",
+        "PapperTopping.label：（空） → 椒类配料",
+        "ParmezanTopping.label：（空） → 帕尔玛奶酪配料",
+        "PepperoniTopping.label：（空） → 意式辣香肠配料",
+        "Pizza.label：（空） → 披萨",
+        "PizzaBase.label：（空） → 披萨饼底",
+        "PIzzaTopping.label：（空） → 披萨配料",
+        "PrawnTopping.label：（空） → 虾仁配料",
+        "RedPepperTopping.label：（空） → 红椒配料",
+        "SalamiTopping.label：（空） → 萨拉米香肠配料",
+        "SeafoodTopping.label：（空） → 海鲜配料",
+        "SohoPizza.label：（空） → 苏豪披萨",
+        "SpicyBeefTopping.label：（空） → 香辣牛肉配料",
+        "ThinAndCrispyBase.label：（空） → 薄脆饼底",
+        "TomatoTopping.label：（空） → 番茄配料",
+        "TunaTopping.label：（空） → 金枪鱼配料"
+      ],
+      "changed_fields": [
+        "modified:classes:AmericanHotPizza:label",
+        "modified:classes:AnchovyTopping:label",
+        "modified:classes:CaperTopping:label",
+        "modified:classes:CheeseTopping:label",
+        "modified:classes:DeepPanBase:label",
+        "modified:classes:GreenPepperTopping:label",
+        "modified:classes:HamTopping:label",
+        "modified:classes:JalapenoPepperTopping:label",
+        "modified:classes:MargheritaPizza:label",
+        "modified:classes:MeatTopping:label",
+        "modified:classes:MozzarellaTopping:label",
+        "modified:classes:MushroomTopping:label",
+        "modified:classes:NamedPizza:label",
+        "modified:classes:OliveTopping:label",
+        "modified:classes:OnionTopping:label",
+        "modified:classes:PapperTopping:label",
+        "modified:classes:ParmezanTopping:label",
+        "modified:classes:PepperoniTopping:label",
+        "modified:classes:Pizza:label",
+        "modified:classes:PizzaBase:label",
+        "modified:classes:PIzzaTopping:label",
+        "modified:classes:PrawnTopping:label",
+        "modified:classes:RedPepperTopping:label",
+        "modified:classes:SalamiTopping:label",
+        "modified:classes:SeafoodTopping:label",
+        "modified:classes:SohoPizza:label",
+        "modified:classes:SpicyBeefTopping:label",
+        "modified:classes:ThinAndCrispyBase:label",
+        "modified:classes:TomatoTopping:label",
+        "modified:classes:TunaTopping:label",
+        "modified:classes:VegetableTopping:label"
+      ]
+    },
+    {
+      "annotation_id": 2,
+      "status": "done",
+      "where": "第 3 段 · 分支 · Pizza",
+      "before": "（空）；（空）；（空）；（空）；（空）",
+      "after": "一种具名披萨，属于具名披萨的下位概念；在模型中要求至少包含墨西哥辣椒、莫扎里拉奶酪和番茄三种配料。；一种海鲜类披萨配料，属于海鲜配料的下位概念，指用凤尾鱼制成的配料。；一种蔬菜类披萨配料，属于蔬菜配料的下位概念，指用酸豆制成的配料。；一种披萨配料，属于披萨配料的下位概念，指奶酪类配料，与肉类、蔬菜、海鲜等配料并列。；一种披萨饼底，属于披萨饼底的下位概念，指厚底类型的饼底。",
+      "note": "为 31 个概念类逐一补充一句中文定义，说明其代表的对象及其与上位概念的区别，仅修改 comment 字段，未引入外部来源或数字。",
+      "rule": "missing_class_comment",
+      "operations_summary": [
+        "AmericanHotPizza.comment：（空） → 一种具名披萨，属于具名披萨的下位概念；在模型中要求至少包含墨西哥辣椒、莫扎里拉奶酪和番茄三种配料。",
+        "AnchovyTopping.comment：（空） → 一种海鲜类披萨配料，属于海鲜配料的下位概念，指用凤尾鱼制成的配料。",
+        "CaperTopping.comment：（空） → 一种蔬菜类披萨配料，属于蔬菜配料的下位概念，指用酸豆制成的配料。",
+        "CheeseTopping.comment：（空） → 一种披萨配料，属于披萨配料的下位概念，指奶酪类配料，与肉类、蔬菜、海鲜等配料并列。",
+        "DeepPanBase.comment：（空） → 一种披萨饼底，属于披萨饼底的下位概念，指厚底类型的饼底。",
+        "GreenPepperTopping.comment：（空） → 一种椒类披萨配料，属于椒类配料的下位概念，指用青椒制成的配料。",
+        "HamTopping.comment：（空） → 一种肉类披萨配料，属于肉类配料的下位概念，指用火腿制成的配料。",
+        "JalapenoPepperTopping.comment：（空） → 一种椒类披萨配料，属于椒类配料的下位概念，指用墨西哥辣椒制成的配料。",
+        "MargheritaPizza.comment：（空） → 一种具名披萨，属于具名披萨的下位概念；在模型中要求使用披萨饼底，并至少包含莫扎里拉奶酪和番茄两种配料。",
+        "MeatTopping.comment：（空） → 一种披萨配料，属于披萨配料的下位概念，指肉类配料，是火腿、培根类肉类配料的下位概念之上的上位分类。",
+        "MozzarellaTopping.comment：（空） → 一种奶酪类披萨配料，属于奶酪配料的下位概念，指用莫扎里拉奶酪制成的配料。",
+        "MushroomTopping.comment：（空） → 一种蔬菜类披萨配料，属于蔬菜配料的下位概念，指用蘑菇制成的配料。",
+        "NamedPizza.comment：（空） → 具有特定名称的披萨，是披萨的下位概念，也是各具体品种披萨的上位概念。",
+        "OliveTopping.comment：（空） → 一种蔬菜类披萨配料，属于蔬菜配料的下位概念，指用橄榄制成的配料。",
+        "OnionTopping.comment：（空） → 一种蔬菜类披萨配料，属于蔬菜配料的下位概念，指用洋葱制成的配料。",
+        "PapperTopping.comment：（空） → 一种蔬菜类披萨配料，属于蔬菜配料的下位概念，指椒类配料，是青椒、红椒和墨西哥辣椒配料的上位概念。",
+        "ParmezanTopping.comment：（空） → 一种奶酪类披萨配料，属于奶酪配料的下位概念，指用帕尔玛奶酪制成的配料。",
+        "PepperoniTopping.comment：（空） → 一种肉类披萨配料，属于肉类配料的下位概念，指用意式辣香肠制成的配料。",
+        "Pizza.comment：（空） → 本模型的顶层分支，代表披萨这一概念，与披萨配料互斥；其下位概念为具名披萨。",
+        "PizzaBase.comment：（空） → 披萨的饼底，是披萨中与披萨本身并列的独立概念，是厚底饼底和薄脆饼底的上位概念。",
+        "PIzzaTopping.comment：（空） → 本模型的顶层分支，代表披萨配料这一概念，与披萨互斥；其下位概念包括奶酪、肉类、蔬菜和海鲜配料。",
+        "PrawnTopping.comment：（空） → 一种海鲜类披萨配料，属于海鲜配料的下位概念，指用虾仁制成的配料。",
+        "RedPepperTopping.comment：（空） → 一种椒类披萨配料，属于椒类配料的下位概念，指用红椒制成的配料。",
+        "SalamiTopping.comment：（空） → 一种肉类披萨配料，属于肉类配料的下位概念，指用萨拉米香肠制成的配料。",
+        "SeafoodTopping.comment：（空） → 一种披萨配料，属于披萨配料的下位概念，指海鲜类配料，是凤尾鱼、虾仁和金枪鱼配料的上位概念。",
+        "SohoPizza.comment：（空） → 一种具名披萨，属于具名披萨的下位概念；在模型中要求至少包含莫扎里拉奶酪、橄榄和番茄三种配料。",
+        "SpicyBeefTopping.comment：（空） → 一种肉类披萨配料，属于肉类配料的下位概念，指用香辣牛肉制成的配料。",
+        "ThinAndCrispyBase.comment：（空） → 一种披萨饼底，属于披萨饼底的下位概念，指薄脆类型的饼底。",
+        "TomatoTopping.comment：（空） → 一种蔬菜类披萨配料，属于蔬菜配料的下位概念，指用番茄制成的配料。",
+        "TunaTopping.comment：（空） → 一种海鲜类披萨配料，属于海鲜配料的下位概念，指用金枪鱼制成的配料。"
+      ],
+      "changed_fields": [
+        "modified:classes:AmericanHotPizza:comment",
+        "modified:classes:AnchovyTopping:comment",
+        "modified:classes:CaperTopping:comment",
+        "modified:classes:CheeseTopping:comment",
+        "modified:classes:DeepPanBase:comment",
+        "modified:classes:GreenPepperTopping:comment",
+        "modified:classes:HamTopping:comment",
+        "modified:classes:JalapenoPepperTopping:comment",
+        "modified:classes:MargheritaPizza:comment",
+        "modified:classes:MeatTopping:comment",
+        "modified:classes:MozzarellaTopping:comment",
+        "modified:classes:MushroomTopping:comment",
+        "modified:classes:NamedPizza:comment",
+        "modified:classes:OliveTopping:comment",
+        "modified:classes:OnionTopping:comment",
+        "modified:classes:PapperTopping:comment",
+        "modified:classes:ParmezanTopping:comment",
+        "modified:classes:PepperoniTopping:comment",
+        "modified:classes:Pizza:comment",
+        "modified:classes:PizzaBase:comment",
+        "modified:classes:PIzzaTopping:comment",
+        "modified:classes:PrawnTopping:comment",
+        "modified:classes:RedPepperTopping:comment",
+        "modified:classes:SalamiTopping:comment",
+        "modified:classes:SeafoodTopping:comment",
+        "modified:classes:SohoPizza:comment",
+        "modified:classes:SpicyBeefTopping:comment",
+        "modified:classes:ThinAndCrispyBase:comment",
+        "modified:classes:TomatoTopping:comment",
+        "modified:classes:TunaTopping:comment",
+        "modified:classes:VegetableTopping:comment"
+      ]
+    },
+    {
+      "annotation_id": 3,
+      "status": "done",
+      "where": "第 6 段 · 关系 1 · hasBase",
+      "before": "（空）；（空）；（空）；（空）；（空）",
+      "after": "有饼底；有配料；有顶料；是……的饼底；是……的配料",
+      "note": "为 6 个对象属性补充中文标签，仅修改 label 字段。",
+      "rule": "missing_relation_label",
+      "operations_summary": [
+        "hasBase.label：（空） → 有饼底",
+        "hasIngredient.label：（空） → 有配料",
+        "hasTopping.label：（空） → 有顶料",
+        "isBaseOf.label：（空） → 是……的饼底",
+        "isIngredientOf.label：（空） → 是……的配料",
+        "isToppingOf.label：（空） → 是……的顶料"
+      ],
+      "changed_fields": [
+        "modified:object_properties:hasBase:label",
+        "modified:object_properties:hasIngredient:label",
+        "modified:object_properties:hasTopping:label",
+        "modified:object_properties:isBaseOf:label",
+        "modified:object_properties:isIngredientOf:label",
+        "modified:object_properties:isToppingOf:label"
+      ]
+    },
+    {
+      "annotation_id": 4,
+      "status": "done",
+      "where": "第 6 段 · 关系 1 · hasBase",
+      "before": "（空）；（空）；（空）；（空）；（空）",
+      "after": "披萨与其饼底之间的关系，表示该披萨使用某个披萨饼底；它是 hasIngredient 的子属性，逆属性为 isBaseOf。；实体与其所用配料之间的通用关系，表示该实体包含某个披萨配料；是 hasBase 与 hasTopping 的上位属性，逆属性为 isIngredientOf。；披萨与其顶料之间的关系，表示该披萨包含某个披萨配料作为顶料；它是 hasIngredient 的子属性，逆属性为 isToppingOf。；饼底与披萨之间的关系，表示某披萨饼底被某个披萨使用；它是 isIngredientOf 的子属性，逆属性为 hasBase。；配料与其所用实体之间的通用关系，表示某披萨配料被某个实体使用；是 isBaseOf 与 isToppingOf 的上位属性，逆属性为 hasIngredient。",
+      "note": "基于标识、标签及已补的定义域/值域，为 6 个对象属性各补充一句中文定义，仅修改 comment 字段。",
+      "rule": "missing_relation_comment",
+      "operations_summary": [
+        "hasBase.comment：（空） → 披萨与其饼底之间的关系，表示该披萨使用某个披萨饼底；它是 hasIngredient 的子属性，逆属性为 isBaseOf。",
+        "hasIngredient.comment：（空） → 实体与其所用配料之间的通用关系，表示该实体包含某个披萨配料；是 hasBase 与 hasTopping 的上位属性，逆属性为 isIng…",
+        "hasTopping.comment：（空） → 披萨与其顶料之间的关系，表示该披萨包含某个披萨配料作为顶料；它是 hasIngredient 的子属性，逆属性为 isToppingOf。",
+        "isBaseOf.comment：（空） → 饼底与披萨之间的关系，表示某披萨饼底被某个披萨使用；它是 isIngredientOf 的子属性，逆属性为 hasBase。",
+        "isIngredientOf.comment：（空） → 配料与其所用实体之间的通用关系，表示某披萨配料被某个实体使用；是 isBaseOf 与 isToppingOf 的上位属性，逆属性为 ha…",
+        "isToppingOf.comment：（空） → 顶料与披萨之间的关系，表示某披萨配料作为顶料被某个披萨使用；它是 isIngredientOf 的子属性，逆属性为 hasTopping。"
+      ],
+      "changed_fields": [
+        "modified:object_properties:hasBase:comment",
+        "modified:object_properties:hasIngredient:comment",
+        "modified:object_properties:hasTopping:comment",
+        "modified:object_properties:isBaseOf:comment",
+        "modified:object_properties:isIngredientOf:comment",
+        "modified:object_properties:isToppingOf:comment"
+      ]
+    },
+    {
+      "annotation_id": 5,
+      "status": "done",
+      "where": "第 6 段 · 关系 1 · hasBase",
+      "before": "（空）；（空）；（空）；（空）；（空）",
+      "after": "Pizza；Pizza；Pizza；PizzaBase；PIzzaTopping",
+      "note": "依据属性语义与模型层级，为 6 个对象属性补充定义域，仅修改 domain 字段。",
+      "rule": "missing_relation_domain",
+      "operations_summary": [
+        "hasBase.domain：（空） → Pizza",
+        "hasIngredient.domain：（空） → Pizza",
+        "hasTopping.domain：（空） → Pizza",
+        "isBaseOf.domain：（空） → PizzaBase",
+        "isIngredientOf.domain：（空） → PIzzaTopping",
+        "isToppingOf.domain：（空） → PIzzaTopping"
+      ],
+      "changed_fields": [
+        "modified:object_properties:hasBase:domain",
+        "modified:object_properties:hasIngredient:domain",
+        "modified:object_properties:hasTopping:domain",
+        "modified:object_properties:isBaseOf:domain",
+        "modified:object_properties:isIngredientOf:domain",
+        "modified:object_properties:isToppingOf:domain"
+      ]
+    },
+    {
+      "annotation_id": 6,
+      "status": "done",
+      "where": "第 6 段 · 关系 1 · hasBase",
+      "before": "（空）；（空）；（空）；（空）；（空）",
+      "after": "PizzaBase；PIzzaTopping；PIzzaTopping；Pizza；Pizza",
+      "note": "依据属性语义与模型层级，为 6 个对象属性补充值域，仅修改 range 字段。",
+      "rule": "missing_relation_range",
+      "operations_summary": [
+        "hasBase.range：（空） → PizzaBase",
+        "hasIngredient.range：（空） → PIzzaTopping",
+        "hasTopping.range：（空） → PIzzaTopping",
+        "isBaseOf.range：（空） → Pizza",
+        "isIngredientOf.range：（空） → Pizza",
+        "isToppingOf.range：（空） → Pizza"
+      ],
+      "changed_fields": [
+        "modified:object_properties:hasBase:range",
+        "modified:object_properties:hasIngredient:range",
+        "modified:object_properties:hasTopping:range",
+        "modified:object_properties:isBaseOf:range",
+        "modified:object_properties:isIngredientOf:range",
+        "modified:object_properties:isToppingOf:range"
+      ]
+    },
+    {
+      "annotation_id": 7,
+      "status": "done",
+      "where": "第 7 段 · 关系 2 · hasIngredient",
+      "before": "（空）；（空）",
+      "after": "isIngredientOf；hasIngredient",
+      "note": "hasIngredient 与 isIngredientOf 命名与语义互为反向关系，二者定义域/值域已分别在批注 5、6 中补齐并正好可对接；故直接在已有对象属性之间建立双向 inverse，不新增实体。",
+      "rule": "missing_inverse",
+      "operations_summary": [
+        "hasIngredient.inverse：（空） → isIngredientOf",
+        "isIngredientOf.inverse：（空） → hasIngredient"
+      ],
+      "changed_fields": [
+        "modified:object_properties:hasIngredient:inverse",
+        "modified:object_properties:isIngredientOf:inverse"
+      ]
+    }
+  ],
+  "checks": {
+    "mechanical": {
+      "label": "机械核 · 逐条覆盖",
+      "status": "pass",
+      "detail": "7 / 7 条批注逐条覆盖：完成 7 条、未采纳或受阻 0 条（均有理由）；完成项均有 before → after 真实证据"
+    },
+    "facts": {
+      "label": "内容核 · 事实一致",
+      "status": "pass",
+      "detail": "逐条核对：既有标识、未授权字段与层级引用均未被改写；新增标签 / 定义仅落在批注授权字段，逆属性端点由原关系定义域与值域互换得到；提问仅作回答不改模型。"
+    },
+    "format": {
+      "label": "内容核 · 格式完好",
+      "status": "pass",
+      "detail": "修订候选通过 normalize_model 规范化：标识唯一、字段与数据类型合法，可序列化回写为干净本体。"
+    },
+    "consistency": {
+      "label": "内容核 · 上下文自洽",
+      "status": "pass",
+      "detail": "自动校验无新增提示（修订前 37 条，修订后 0 条）；新增或改动的逆关系均双向互指；同名标签组未增加（0 → 0）。"
+    },
+    "scope": {
+      "label": "内容核 · 范围受控",
+      "status": "pass",
+      "detail": "共 88 处实际改动点，全部可归属到 7 条已完成批注的台账操作；未授权字段改动 0 处，无删除或越权重写。"
+    },
+    "native_gate": {
+      "label": "原技能门禁 · check_coverage.py",
+      "status": "pass",
+      "detail": "原版 check_coverage.py 退出码 0：批注总数: 7 已处理: 7 未处理: 0 未采纳/受阻: 0 结论: PASS 可交付"
+    }
+  },
+  "health_before": {
+    "score": 26,
+    "grade": "待完善",
+    "basis": "百分制启发式建模就绪度：定义清晰度 25 + 关系完备度 25 + 属性规范度 15 + 层次连通度 20 + 公理与一致性 15；用于定位短板与对比修订前后，不等同于描述逻辑推理或形式化正确性证明。",
+    "dimensions": [
+      {
+        "key": "clarity",
+        "label": "定义清晰度",
+        "score": 0,
+        "max": 25,
+        "ratio": 0,
+        "detail": "概念类中文标签 0%（0/31）· 定义 0%（0/31）· 唯一标签 0% · 无同名标签",
+        "advice": "优先补齐概念类中文标签、定义，并消歧同名概念"
+      },
+      {
+        "key": "relation",
+        "label": "关系完备度",
+        "score": 4,
+        "max": 25,
+        "ratio": 0.16,
+        "detail": "对象属性 6 个 · 中文标签 0% · 定义域 0% · 值域 0% · 定义 0% · 逆属性 67%（4/6）",
+        "advice": "建议补充语义准确且双向互指的逆属性"
+      },
+      {
+        "key": "attribute",
+        "label": "属性规范度",
+        "score": 0,
+        "max": 15,
+        "ratio": 0,
+        "detail": "数据属性 0 个 · 中文标签 0% · 定义域 0% · 定义 0% · 值域 0%",
+        "advice": ""
+      },
+      {
+        "key": "hierarchy",
+        "label": "层次连通度",
+        "score": 14,
+        "max": 20,
+        "ratio": 0.7,
+        "detail": "已接入层次的概念类 31/31（100%）· 参与关系的概念类 0/31（0%）· 层级环 无",
+        "advice": "建议为孤立概念类找到合适的父类或关系端点"
+      },
+      {
+        "key": "formal",
+        "label": "公理与一致性",
+        "score": 8,
+        "max": 15,
+        "ratio": 0.5333,
+        "detail": "自动校验提示 37 条 · 可推导公理 47 条 · 自定义公理 0 条",
+        "advice": "建议先处理基础校验提示，再补充约束公理"
+      }
+    ],
+    "metrics": {
+      "classes": 31,
+      "object_properties": 6,
+      "data_properties": 0,
+      "individuals": 0,
+      "axioms": 47,
+      "custom_axioms": 0,
+      "warnings": 37,
+      "duplicate_labels": 0,
+      "missing_labels": 37,
+      "missing_comments": 37,
+      "missing_inverses": 2
+    }
+  },
+  "health_after": {
+    "score": 80,
+    "grade": "良好",
+    "basis": "百分制启发式建模就绪度：定义清晰度 25 + 关系完备度 25 + 属性规范度 15 + 层次连通度 20 + 公理与一致性 15；用于定位短板与对比修订前后，不等同于描述逻辑推理或形式化正确性证明。",
+    "dimensions": [
+      {
+        "key": "clarity",
+        "label": "定义清晰度",
+        "score": 25,
+        "max": 25,
+        "ratio": 1,
+        "detail": "概念类中文标签 100%（31/31）· 定义 100%（31/31）· 唯一标签 100% · 无同名标签",
+        "advice": "概念命名与定义覆盖良好，可继续消歧同名标签"
+      },
+      {
+        "key": "relation",
+        "label": "关系完备度",
+        "score": 25,
+        "max": 25,
+        "ratio": 1,
+        "detail": "对象属性 6 个 · 中文标签 100% · 定义域 100% · 值域 100% · 定义 100% · 逆属性 100%（6/6）",
+        "advice": "关系端点完整、可逆关系清晰，可继续补全定义"
+      },
+      {
+        "key": "attribute",
+        "label": "属性规范度",
+        "score": 0,
+        "max": 15,
+        "ratio": 0,
+        "detail": "数据属性 0 个 · 中文标签 0% · 定义域 0% · 定义 0% · 值域 0%",
+        "advice": ""
+      },
+      {
+        "key": "hierarchy",
+        "label": "层次连通度",
+        "score": 14.6,
+        "max": 20,
+        "ratio": 0.73,
+        "detail": "已接入层次的概念类 31/31（100%）· 参与关系的概念类 3/31（10%）· 层级环 无",
+        "advice": "建议为孤立概念类找到合适的父类或关系端点"
+      },
+      {
+        "key": "formal",
+        "label": "公理与一致性",
+        "score": 15,
+        "max": 15,
+        "ratio": 1,
+        "detail": "自动校验提示 0 条 · 可推导公理 61 条 · 自定义公理 0 条",
+        "advice": ""
+      }
+    ],
+    "metrics": {
+      "classes": 31,
+      "object_properties": 6,
+      "data_properties": 0,
+      "individuals": 0,
+      "axioms": 61,
+      "custom_axioms": 0,
+      "warnings": 0,
+      "duplicate_labels": 0,
+      "missing_labels": 0,
+      "missing_comments": 0,
+      "missing_inverses": 0
+    }
+  },
+  "comparison": {
+    "added": [],
+    "modified": [
+      {
+        "kind": "classes",
+        "id": "AmericanHotPizza",
+        "label": "美式辣味披萨",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "一种具名披萨，属于具名披萨的下位概念；在模型中要求至少包含墨西哥辣椒、莫扎里拉奶酪和番茄三种配料。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "美式辣味披萨"
+          }
+        ]
+      },
+      {
+        "kind": "classes",
+        "id": "AnchovyTopping",
+        "label": "凤尾鱼配料",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "一种海鲜类披萨配料，属于海鲜配料的下位概念，指用凤尾鱼制成的配料。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "凤尾鱼配料"
+          }
+        ]
+      },
+      {
+        "kind": "classes",
+        "id": "CaperTopping",
+        "label": "酸豆配料",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "一种蔬菜类披萨配料，属于蔬菜配料的下位概念，指用酸豆制成的配料。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "酸豆配料"
+          }
+        ]
+      },
+      {
+        "kind": "classes",
+        "id": "CheeseTopping",
+        "label": "奶酪配料",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "一种披萨配料，属于披萨配料的下位概念，指奶酪类配料，与肉类、蔬菜、海鲜等配料并列。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "奶酪配料"
+          }
+        ]
+      },
+      {
+        "kind": "classes",
+        "id": "DeepPanBase",
+        "label": "厚底饼底",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "一种披萨饼底，属于披萨饼底的下位概念，指厚底类型的饼底。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "厚底饼底"
+          }
+        ]
+      },
+      {
+        "kind": "classes",
+        "id": "GreenPepperTopping",
+        "label": "青椒配料",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "一种椒类披萨配料，属于椒类配料的下位概念，指用青椒制成的配料。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "青椒配料"
+          }
+        ]
+      },
+      {
+        "kind": "classes",
+        "id": "HamTopping",
+        "label": "火腿配料",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "一种肉类披萨配料，属于肉类配料的下位概念，指用火腿制成的配料。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "火腿配料"
+          }
+        ]
+      },
+      {
+        "kind": "classes",
+        "id": "JalapenoPepperTopping",
+        "label": "墨西哥辣椒配料",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "一种椒类披萨配料，属于椒类配料的下位概念，指用墨西哥辣椒制成的配料。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "墨西哥辣椒配料"
+          }
+        ]
+      },
+      {
+        "kind": "classes",
+        "id": "MargheritaPizza",
+        "label": "玛格丽特披萨",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "一种具名披萨，属于具名披萨的下位概念；在模型中要求使用披萨饼底，并至少包含莫扎里拉奶酪和番茄两种配料。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "玛格丽特披萨"
+          }
+        ]
+      },
+      {
+        "kind": "classes",
+        "id": "MeatTopping",
+        "label": "肉类配料",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "一种披萨配料，属于披萨配料的下位概念，指肉类配料，是火腿、培根类肉类配料的下位概念之上的上位分类。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "肉类配料"
+          }
+        ]
+      },
+      {
+        "kind": "classes",
+        "id": "MozzarellaTopping",
+        "label": "莫扎里拉奶酪配料",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "一种奶酪类披萨配料，属于奶酪配料的下位概念，指用莫扎里拉奶酪制成的配料。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "莫扎里拉奶酪配料"
+          }
+        ]
+      },
+      {
+        "kind": "classes",
+        "id": "MushroomTopping",
+        "label": "蘑菇配料",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "一种蔬菜类披萨配料，属于蔬菜配料的下位概念，指用蘑菇制成的配料。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "蘑菇配料"
+          }
+        ]
+      },
+      {
+        "kind": "classes",
+        "id": "NamedPizza",
+        "label": "具名披萨",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "具有特定名称的披萨，是披萨的下位概念，也是各具体品种披萨的上位概念。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "具名披萨"
+          }
+        ]
+      },
+      {
+        "kind": "classes",
+        "id": "OliveTopping",
+        "label": "橄榄配料",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "一种蔬菜类披萨配料，属于蔬菜配料的下位概念，指用橄榄制成的配料。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "橄榄配料"
+          }
+        ]
+      },
+      {
+        "kind": "classes",
+        "id": "OnionTopping",
+        "label": "洋葱配料",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "一种蔬菜类披萨配料，属于蔬菜配料的下位概念，指用洋葱制成的配料。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "洋葱配料"
+          }
+        ]
+      },
+      {
+        "kind": "classes",
+        "id": "PapperTopping",
+        "label": "椒类配料",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "一种蔬菜类披萨配料，属于蔬菜配料的下位概念，指椒类配料，是青椒、红椒和墨西哥辣椒配料的上位概念。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "椒类配料"
+          }
+        ]
+      },
+      {
+        "kind": "classes",
+        "id": "ParmezanTopping",
+        "label": "帕尔玛奶酪配料",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "一种奶酪类披萨配料，属于奶酪配料的下位概念，指用帕尔玛奶酪制成的配料。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "帕尔玛奶酪配料"
+          }
+        ]
+      },
+      {
+        "kind": "classes",
+        "id": "PepperoniTopping",
+        "label": "意式辣香肠配料",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "一种肉类披萨配料，属于肉类配料的下位概念，指用意式辣香肠制成的配料。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "意式辣香肠配料"
+          }
+        ]
+      },
+      {
+        "kind": "classes",
+        "id": "Pizza",
+        "label": "披萨",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "本模型的顶层分支，代表披萨这一概念，与披萨配料互斥；其下位概念为具名披萨。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "披萨"
+          }
+        ]
+      },
+      {
+        "kind": "classes",
+        "id": "PizzaBase",
+        "label": "披萨饼底",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "披萨的饼底，是披萨中与披萨本身并列的独立概念，是厚底饼底和薄脆饼底的上位概念。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "披萨饼底"
+          }
+        ]
+      },
+      {
+        "kind": "classes",
+        "id": "PIzzaTopping",
+        "label": "披萨配料",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "本模型的顶层分支，代表披萨配料这一概念，与披萨互斥；其下位概念包括奶酪、肉类、蔬菜和海鲜配料。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "披萨配料"
+          }
+        ]
+      },
+      {
+        "kind": "classes",
+        "id": "PrawnTopping",
+        "label": "虾仁配料",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "一种海鲜类披萨配料，属于海鲜配料的下位概念，指用虾仁制成的配料。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "虾仁配料"
+          }
+        ]
+      },
+      {
+        "kind": "classes",
+        "id": "RedPepperTopping",
+        "label": "红椒配料",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "一种椒类披萨配料，属于椒类配料的下位概念，指用红椒制成的配料。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "红椒配料"
+          }
+        ]
+      },
+      {
+        "kind": "classes",
+        "id": "SalamiTopping",
+        "label": "萨拉米香肠配料",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "一种肉类披萨配料，属于肉类配料的下位概念，指用萨拉米香肠制成的配料。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "萨拉米香肠配料"
+          }
+        ]
+      },
+      {
+        "kind": "classes",
+        "id": "SeafoodTopping",
+        "label": "海鲜配料",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "一种披萨配料，属于披萨配料的下位概念，指海鲜类配料，是凤尾鱼、虾仁和金枪鱼配料的上位概念。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "海鲜配料"
+          }
+        ]
+      },
+      {
+        "kind": "classes",
+        "id": "SohoPizza",
+        "label": "苏豪披萨",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "一种具名披萨，属于具名披萨的下位概念；在模型中要求至少包含莫扎里拉奶酪、橄榄和番茄三种配料。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "苏豪披萨"
+          }
+        ]
+      },
+      {
+        "kind": "classes",
+        "id": "SpicyBeefTopping",
+        "label": "香辣牛肉配料",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "一种肉类披萨配料，属于肉类配料的下位概念，指用香辣牛肉制成的配料。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "香辣牛肉配料"
+          }
+        ]
+      },
+      {
+        "kind": "classes",
+        "id": "ThinAndCrispyBase",
+        "label": "薄脆饼底",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "一种披萨饼底，属于披萨饼底的下位概念，指薄脆类型的饼底。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "薄脆饼底"
+          }
+        ]
+      },
+      {
+        "kind": "classes",
+        "id": "TomatoTopping",
+        "label": "番茄配料",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "一种蔬菜类披萨配料，属于蔬菜配料的下位概念，指用番茄制成的配料。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "番茄配料"
+          }
+        ]
+      },
+      {
+        "kind": "classes",
+        "id": "TunaTopping",
+        "label": "金枪鱼配料",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "一种海鲜类披萨配料，属于海鲜配料的下位概念，指用金枪鱼制成的配料。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "金枪鱼配料"
+          }
+        ]
+      },
+      {
+        "kind": "classes",
+        "id": "VegetableTopping",
+        "label": "蔬菜配料",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "一种披萨配料，属于披萨配料的下位概念，指蔬菜类配料，是酸豆、蘑菇、橄榄、洋葱、椒类和番茄配料的上位概念。"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "蔬菜配料"
+          }
+        ]
+      },
+      {
+        "kind": "object_properties",
+        "id": "hasBase",
+        "label": "有饼底",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "披萨与其饼底之间的关系，表示该披萨使用某个披萨饼底；它是 hasIngredient 的子属性，逆属性为 isBaseOf。"
+          },
+          {
+            "field": "domain",
+            "before": "（空）",
+            "after": "Pizza"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "有饼底"
+          },
+          {
+            "field": "range",
+            "before": "（空）",
+            "after": "PizzaBase"
+          }
+        ]
+      },
+      {
+        "kind": "object_properties",
+        "id": "hasIngredient",
+        "label": "有配料",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "实体与其所用配料之间的通用关系，表示该实体包含某个披萨配料；是 hasBase 与 hasTopping 的上位属性，逆属性为 isIngredientOf。"
+          },
+          {
+            "field": "domain",
+            "before": "（空）",
+            "after": "Pizza"
+          },
+          {
+            "field": "inverse",
+            "before": "（空）",
+            "after": "isIngredientOf"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "有配料"
+          },
+          {
+            "field": "range",
+            "before": "（空）",
+            "after": "PIzzaTopping"
+          }
+        ]
+      },
+      {
+        "kind": "object_properties",
+        "id": "hasTopping",
+        "label": "有顶料",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "披萨与其顶料之间的关系，表示该披萨包含某个披萨配料作为顶料；它是 hasIngredient 的子属性，逆属性为 isToppingOf。"
+          },
+          {
+            "field": "domain",
+            "before": "（空）",
+            "after": "Pizza"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "有顶料"
+          },
+          {
+            "field": "range",
+            "before": "（空）",
+            "after": "PIzzaTopping"
+          }
+        ]
+      },
+      {
+        "kind": "object_properties",
+        "id": "isBaseOf",
+        "label": "是……的饼底",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "饼底与披萨之间的关系，表示某披萨饼底被某个披萨使用；它是 isIngredientOf 的子属性，逆属性为 hasBase。"
+          },
+          {
+            "field": "domain",
+            "before": "（空）",
+            "after": "PizzaBase"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "是……的饼底"
+          },
+          {
+            "field": "range",
+            "before": "（空）",
+            "after": "Pizza"
+          }
+        ]
+      },
+      {
+        "kind": "object_properties",
+        "id": "isIngredientOf",
+        "label": "是……的配料",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "配料与其所用实体之间的通用关系，表示某披萨配料被某个实体使用；是 isBaseOf 与 isToppingOf 的上位属性，逆属性为 hasIngredient。"
+          },
+          {
+            "field": "domain",
+            "before": "（空）",
+            "after": "PIzzaTopping"
+          },
+          {
+            "field": "inverse",
+            "before": "（空）",
+            "after": "hasIngredient"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "是……的配料"
+          },
+          {
+            "field": "range",
+            "before": "（空）",
+            "after": "Pizza"
+          }
+        ]
+      },
+      {
+        "kind": "object_properties",
+        "id": "isToppingOf",
+        "label": "是……的顶料",
+        "changes": [
+          {
+            "field": "comment",
+            "before": "（空）",
+            "after": "顶料与披萨之间的关系，表示某披萨配料作为顶料被某个披萨使用；它是 isIngredientOf 的子属性，逆属性为 hasTopping。"
+          },
+          {
+            "field": "domain",
+            "before": "（空）",
+            "after": "PIzzaTopping"
+          },
+          {
+            "field": "label",
+            "before": "（空）",
+            "after": "是……的顶料"
+          },
+          {
+            "field": "range",
+            "before": "（空）",
+            "after": "Pizza"
+          }
+        ]
+      }
+    ],
+    "removed": [],
+    "counts": {
+      "added": 0,
+      "modified": 37,
+      "removed": 0,
+      "field_changes": 88,
+      "total": 37
+    },
+    "metrics_before": {
+      "classes": 31,
+      "object_properties": 6,
+      "data_properties": 0,
+      "individuals": 0,
+      "axioms": 0
+    },
+    "metrics_after": {
+      "classes": 31,
+      "object_properties": 6,
+      "data_properties": 0,
+      "individuals": 0,
+      "axioms": 0
+    }
+  },
+  "attempts": [
+    {
+      "round": 1,
+      "status": "pass",
+      "detail": "为全部 31 个概念类和 6 个对象属性补充中文标签与中文定义，为 6 个对象属性补齐定义域/值域，并仅在 hasIngredient 与 isIngredientOf 之间建立双向逆属性（未改动其他字段）。"
+    }
+  ],
+  "rework_count": 0,
+  "engine": "model",
+  "error": "",
+  "result_ontology_id": "pizza-v1",
+  "created_at": "2026-12-21 21:10:44",
+  "updated_at": "2026-12-21 21:11:17",
+  "status_label": "双检通过 · 已交付",
+  "annotation_types": {
+    "issue": {
+      "label": "问题",
+      "color": "amber"
+    },
+    "revise": {
+      "label": "修改",
+      "color": "blue"
+    },
+    "add": {
+      "label": "补充",
+      "color": "green"
+    },
+    "question": {
+      "label": "提问",
+      "color": "orange"
+    }
+  },
+  "delta": 54
+}

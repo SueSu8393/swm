@@ -22,6 +22,13 @@ BUILTIN_SKILL_ID = "builtin-product-design"
 BUILTIN_SKILL_CODE = "product-design"
 BUILTIN_MANIFEST = SKILLS_DIR / BUILTIN_SKILL_CODE / "skill.json"
 
+# 平台内置 Skill。新增内置项只追加，不改变产品设计 Skill 的 ID，
+# 已有数据库启动时会幂等补种缺失项，不会覆盖管理员改过的定义。
+BUILTIN_SKILLS: tuple[tuple[str, str], ...] = (
+    (BUILTIN_SKILL_ID, BUILTIN_SKILL_CODE),
+    ("builtin-doc-review-loop", "doc-review-loop"),
+)
+
 _CODE_RE = re.compile(r"^[a-z][a-z0-9-]{1,47}$")
 _KEY_RE = re.compile(r"^[a-z][a-z0-9_]{0,47}$")
 _ACCENTS = {"cyan", "teal", "violet", "amber", "blue", "green"}
@@ -223,41 +230,67 @@ def _decode(row: sqlite3.Row) -> dict[str, Any]:
 
 
 def seed_builtin() -> int:
-    """把 skills/product-design/skill.json 作为内置 Skill 幂等写入。
+    """把 ``skills/<code>/skill.json`` 作为内置 Skill 幂等写入。
 
-    已存在的行不覆盖，避免升级时吞掉管理员在管理页做的调整。
+    已存在的行不覆盖，避免升级时吞掉管理员在管理页做的调整。返回本次新增条数。
     """
 
-    if not BUILTIN_MANIFEST.is_file():
-        return 0
-    manifest = json.loads(BUILTIN_MANIFEST.read_text(encoding="utf-8"))
-    code = str(manifest.get("slug") or BUILTIN_SKILL_CODE)
-    name = str(manifest.get("name") or "应用智能体产品设计").strip()
-    description = str(manifest.get("description") or "").strip()
-    version = str(manifest.get("version") or "1.0.0").strip()
-    definition = normalize_definition(manifest, code=code, name=name, description=description, version=version)
+    inserted = 0
     now = _now()
-    with db.get_conn() as conn:
-        existing = conn.execute("SELECT id FROM skills WHERE code = ?", (code,)).fetchone()
-        if existing:
-            return 0
-        conn.execute(
-            """
-            INSERT INTO skills (id, code, name, description, version, enabled, is_builtin, icon, accent, definition_json, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, 1, 1, 'compass', 'cyan', ?, ?, ?)
-            """,
-            (
-                BUILTIN_SKILL_ID,
-                code,
-                name,
-                description,
-                version,
-                json.dumps(definition, ensure_ascii=False),
-                now,
-                now,
-            ),
+    for skill_id, code in BUILTIN_SKILLS:
+        manifest_path = SKILLS_DIR / code / "skill.json"
+        if not manifest_path.is_file():
+            continue
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest_code = str(manifest.get("slug") or code)
+        name = str(manifest.get("name") or code).strip()
+        description = str(manifest.get("description") or "").strip()
+        version = str(manifest.get("version") or "1.0.0").strip()
+        definition = normalize_definition(
+            manifest, code=manifest_code, name=name, description=description, version=version
         )
-    return 1
+        icon = str(manifest.get("icon") or ("compass" if code == BUILTIN_SKILL_CODE else "spark"))
+        if icon not in _ICONS:
+            icon = "spark"
+        accent = str(manifest.get("accent") or ("cyan" if code == BUILTIN_SKILL_CODE else "violet"))
+        if accent not in _ACCENTS:
+            accent = "cyan"
+        with db.get_conn() as conn:
+            existing = conn.execute("SELECT id FROM skills WHERE code = ?", (manifest_code,)).fetchone()
+            if existing:
+                continue
+            conn.execute(
+                """
+                INSERT INTO skills (id, code, name, description, version, enabled, is_builtin, icon, accent, definition_json, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, 1, 1, ?, ?, ?, ?, ?)
+                """,
+                (
+                    skill_id,
+                    manifest_code,
+                    name,
+                    description,
+                    version,
+                    icon,
+                    accent,
+                    json.dumps(definition, ensure_ascii=False),
+                    now,
+                    now,
+                ),
+            )
+            inserted += 1
+    return inserted
+
+
+def get_skill_by_code(code: str) -> dict[str, Any] | None:
+    """按稳定 code 取 Skill；内置 Skill 缺失时先幂等补种一次。"""
+
+    with db.get_conn() as conn:
+        row = conn.execute("SELECT * FROM skills WHERE code = ?", (code,)).fetchone()
+    if row is None and code in {item[1] for item in BUILTIN_SKILLS}:
+        seed_builtin()
+        with db.get_conn() as conn:
+            row = conn.execute("SELECT * FROM skills WHERE code = ?", (code,)).fetchone()
+    return _decode(row) if row else None
 
 
 def list_skills(*, include_disabled: bool = True) -> list[dict[str, Any]]:

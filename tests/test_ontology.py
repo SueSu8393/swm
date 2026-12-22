@@ -598,6 +598,123 @@ class OntologyApiTest(unittest.TestCase):
         finally:
             self.client.delete(f"/api/ontology/{ontology_id}")
 
+    def test_individual_assertions_roundtrip_without_duplicate_axioms(self) -> None:
+        created = self.client.post(
+            "/api/ontology/create",
+            json={"name": "个体断言往返测试", "prefix": "assertionrt", "template": "blank"},
+        )
+        self.assertEqual(created.status_code, 200)
+        ontology_id = created.json()["id"]
+        imported_ids: list[str] = []
+        try:
+            model = created.json()["ontology"]
+            model["classes"] = [
+                {"id": "Pizza", "label": "披萨", "parents": []},
+                {"id": "Topping", "label": "顶料", "parents": []},
+            ]
+            model["object_properties"] = [
+                {
+                    "id": "hasTopping",
+                    "label": "含顶料",
+                    "domain": ["Pizza"],
+                    "range": ["Topping"],
+                    "inverse": "isToppingOf",
+                    "characteristics": [],
+                },
+                {
+                    "id": "isToppingOf",
+                    "label": "是……的顶料",
+                    "domain": ["Topping"],
+                    "range": ["Pizza"],
+                    "inverse": "hasTopping",
+                    "characteristics": [],
+                },
+            ]
+            model["data_properties"] = [
+                {
+                    "id": "hasName",
+                    "label": "名称",
+                    "domain": ["Pizza"],
+                    "range": "xsd:string",
+                    "functional": True,
+                }
+            ]
+            model["individuals"] = [
+                {
+                    "id": "demoPizza",
+                    "label": "示例披萨",
+                    "types": ["Pizza"],
+                    "assertions": [
+                        {
+                            "property": "hasTopping",
+                            "value": "demoCheese",
+                            "value_type": "iri",
+                            "datatype": "",
+                            "lang": "",
+                        },
+                        {
+                            "property": "hasName",
+                            "value": "示例名称",
+                            "value_type": "literal",
+                            "datatype": "xsd:string",
+                            "lang": "",
+                        },
+                    ],
+                },
+                {
+                    "id": "demoCheese",
+                    "label": "示例奶酪顶料",
+                    "types": ["Topping"],
+                    "assertions": [
+                        {
+                            "property": "isToppingOf",
+                            "value": "demoPizza",
+                            "value_type": "iri",
+                            "datatype": "",
+                            "lang": "",
+                        }
+                    ],
+                },
+            ]
+            saved = self.client.put(f"/api/ontology/{ontology_id}", json={"ontology": model})
+            self.assertEqual(saved.status_code, 200, saved.text)
+            self.assertEqual(saved.json()["stats"]["custom_axioms"], 0)
+
+            for fmt in ("rdfxml", "turtle"):
+                exported = self.client.get(f"/api/ontology/{ontology_id}/export", params={"format": fmt})
+                self.assertEqual(exported.status_code, 200, exported.text)
+                imported = self.client.post(
+                    "/api/ontology/import",
+                    json={"content": exported.text, "filename": f"assertionrt.{fmt}", "format": fmt},
+                )
+                self.assertEqual(imported.status_code, 200, imported.text)
+                payload = imported.json()
+                imported_ids.append(payload["id"])
+                # 对象 / 字面量断言只保存在 individuals[].assertions，不能在重导入时
+                # 又被复制成自定义公理，否则统计和界面会出现重复公理。
+                self.assertEqual(payload["stats"]["custom_axioms"], 0, fmt)
+                back = {item["id"]: item for item in payload["ontology"]["individuals"]}
+                self.assertEqual(set(back), {"demoPizza", "demoCheese"})
+                self.assertEqual(back["demoPizza"]["types"], ["Pizza"])
+                self.assertEqual(back["demoCheese"]["types"], ["Topping"])
+                object_assertions = [a for a in back["demoPizza"]["assertions"] if a["value_type"] == "iri"]
+                literal_assertions = [a for a in back["demoPizza"]["assertions"] if a["value_type"] == "literal"]
+                self.assertEqual(
+                    [(a["property"], a["value"]) for a in object_assertions],
+                    [("hasTopping", "demoCheese")],
+                )
+                self.assertEqual(
+                    [(a["property"], a["value"], a["datatype"]) for a in literal_assertions],
+                    [("hasName", "示例名称", "xsd:string")],
+                )
+                self.assertEqual(
+                    [(a["property"], a["value"]) for a in back["demoCheese"]["assertions"]],
+                    [("isToppingOf", "demoPizza")],
+                )
+        finally:
+            for target in [ontology_id, *imported_ids]:
+                self.client.delete(f"/api/ontology/{target}")
+
     def test_zz_builtin_can_be_deleted_without_reseed(self) -> None:
         from app import db
         from app.services import ontology as ontology_service

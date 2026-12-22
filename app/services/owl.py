@@ -2084,6 +2084,11 @@ def model_from_triples(
     known_subjects = set(classes) | set(object_properties) | set(data_properties) | set(individuals)
     for subject in sorted(known_subjects, key=lambda item: str(item)):
         for predicate, obj in by_subject.get(subject, []):
+            # 个体的对象 / 数据属性断言已经结构化保存在 individuals[].assertions，
+            # 导出时仍是普通的 RDF 三元组。重导入时不能把它们再次收进自定义公理，
+            # 否则同一断言会有两份真相，统计和编辑界面出现重复。
+            if subject in individuals and predicate in (object_properties | data_properties):
+                continue
             if predicate in (OWL_SAME_AS, OWL_DIFFERENT_FROM) and isinstance(obj, str):
                 axiom_type = "SameIndividual" if predicate == OWL_SAME_AS else "DifferentIndividuals"
             elif predicate in STRUCTURAL_PREDICATES or predicate in annotation_uris:

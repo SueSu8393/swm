@@ -1,0 +1,1056 @@
+{
+  "meta": {
+    "name": "Pizza 披萨本体",
+    "iri": "https://ontology.kingsware.cn/pizza",
+    "prefix": "pizza",
+    "description": "披萨领域的示例本体：以披萨、披萨饼底、披萨顶料及其细分类组成分类层次，并补充了对象属性、数据属性、命名个体样例、属性限制与不相交公理。用于验证 SWM 本体工作台的建模、保存、导出与 Skill 审阅闭环。",
+    "version": "1.1.0",
+    "annotations": []
+  },
+  "classes": [
+    {
+      "id": "AmericanHotPizza",
+      "label": "美式辣味披萨",
+      "comment": "具名披萨中的辣味品种，模型要求其使用披萨饼底，并至少包含墨西哥辣椒、莫扎里拉奶酪、意式辣香肠和番茄四种顶料；原文件缺少饼底与意式辣香肠约束，本次已补充。",
+      "parents": [
+        "NamedPizza"
+      ],
+      "equivalents": [],
+      "disjoints": [],
+      "restrictions": [
+        {
+          "on_property": "hasBase",
+          "kind": "some",
+          "filler": "PizzaBase",
+          "cardinality": null
+        },
+        {
+          "on_property": "hasTopping",
+          "kind": "some",
+          "filler": "JalapenoPepperTopping",
+          "cardinality": null
+        },
+        {
+          "on_property": "hasTopping",
+          "kind": "some",
+          "filler": "MozzarellaTopping",
+          "cardinality": null
+        },
+        {
+          "on_property": "hasTopping",
+          "kind": "some",
+          "filler": "PepperoniTopping",
+          "cardinality": null
+        },
+        {
+          "on_property": "hasTopping",
+          "kind": "some",
+          "filler": "TomatoTopping",
+          "cardinality": null
+        }
+      ],
+      "annotations": []
+    },
+    {
+      "id": "AnchovyTopping",
+      "label": "凤尾鱼配料",
+      "comment": "一种海鲜类披萨配料，属于海鲜配料的下位概念，指用凤尾鱼制成的配料。",
+      "parents": [
+        "SeafoodTopping"
+      ],
+      "equivalents": [],
+      "disjoints": [],
+      "restrictions": [],
+      "annotations": []
+    },
+    {
+      "id": "CaperTopping",
+      "label": "酸豆配料",
+      "comment": "一种蔬菜类披萨配料，属于蔬菜配料的下位概念，指用酸豆制成的配料。",
+      "parents": [
+        "VegetableTopping"
+      ],
+      "equivalents": [],
+      "disjoints": [],
+      "restrictions": [],
+      "annotations": []
+    },
+    {
+      "id": "CheeseTopping",
+      "label": "奶酪配料",
+      "comment": "一种披萨配料，属于披萨配料的下位概念，指奶酪类配料，与肉类、蔬菜、海鲜等配料并列。",
+      "parents": [
+        "PizzaTopping"
+      ],
+      "equivalents": [],
+      "disjoints": [
+        "MeatTopping",
+        "SeafoodTopping",
+        "VegetableTopping"
+      ],
+      "restrictions": [],
+      "annotations": []
+    },
+    {
+      "id": "DeepPanBase",
+      "label": "厚底饼底",
+      "comment": "一种厚实、松软的披萨饼底，与薄脆饼底并列，同属披萨饼底的直接子类。",
+      "parents": [
+        "PizzaBase"
+      ],
+      "equivalents": [],
+      "disjoints": [],
+      "restrictions": [],
+      "annotations": []
+    },
+    {
+      "id": "GreenPepperTopping",
+      "label": "青椒配料",
+      "comment": "一种椒类披萨配料，属于椒类配料的下位概念，指用青椒制成的配料。",
+      "parents": [
+        "PepperTopping"
+      ],
+      "equivalents": [],
+      "disjoints": [],
+      "restrictions": [],
+      "annotations": []
+    },
+    {
+      "id": "HamTopping",
+      "label": "火腿配料",
+      "comment": "一种肉类披萨配料，属于肉类配料的下位概念，指用火腿制成的配料。",
+      "parents": [
+        "MeatTopping"
+      ],
+      "equivalents": [],
+      "disjoints": [],
+      "restrictions": [],
+      "annotations": []
+    },
+    {
+      "id": "JalapenoPepperTopping",
+      "label": "墨西哥辣椒配料",
+      "comment": "一种椒类披萨配料，属于椒类配料的下位概念，指用墨西哥辣椒制成的配料。",
+      "parents": [
+        "PepperTopping"
+      ],
+      "equivalents": [],
+      "disjoints": [],
+      "restrictions": [],
+      "annotations": []
+    },
+    {
+      "id": "MargheritaPizza",
+      "label": "玛格丽特披萨",
+      "comment": "具名披萨的一种经典品种，模型要求其使用披萨饼底，并至少包含莫扎里拉奶酪和番茄两种顶料。",
+      "parents": [
+        "NamedPizza"
+      ],
+      "equivalents": [],
+      "disjoints": [],
+      "restrictions": [
+        {
+          "on_property": "hasBase",
+          "kind": "some",
+          "filler": "PizzaBase",
+          "cardinality": null
+        },
+        {
+          "on_property": "hasTopping",
+          "kind": "some",
+          "filler": "MozzarellaTopping",
+          "cardinality": null
+        },
+        {
+          "on_property": "hasTopping",
+          "kind": "some",
+          "filler": "TomatoTopping",
+          "cardinality": null
+        }
+      ],
+      "annotations": []
+    },
+    {
+      "id": "MeatTopping",
+      "label": "肉类配料",
+      "comment": "披萨顶料中肉类配料的上位概念，下位概念包括火腿、意式辣香肠、萨拉米香肠和香辣牛肉等肉类配料。",
+      "parents": [
+        "PizzaTopping"
+      ],
+      "equivalents": [],
+      "disjoints": [
+        "CheeseTopping",
+        "SeafoodTopping",
+        "VegetableTopping"
+      ],
+      "restrictions": [],
+      "annotations": []
+    },
+    {
+      "id": "MozzarellaTopping",
+      "label": "莫扎里拉奶酪配料",
+      "comment": "一种奶酪类披萨配料，属于奶酪配料的下位概念，指用莫扎里拉奶酪制成的配料。",
+      "parents": [
+        "CheeseTopping"
+      ],
+      "equivalents": [],
+      "disjoints": [],
+      "restrictions": [],
+      "annotations": []
+    },
+    {
+      "id": "MushroomTopping",
+      "label": "蘑菇配料",
+      "comment": "一种蔬菜类披萨配料，属于蔬菜配料的下位概念，指用蘑菇制成的配料。",
+      "parents": [
+        "VegetableTopping"
+      ],
+      "equivalents": [],
+      "disjoints": [],
+      "restrictions": [],
+      "annotations": []
+    },
+    {
+      "id": "NamedPizza",
+      "label": "具名披萨",
+      "comment": "具有明确品种名称的披萨，是披萨的直接子类，也是美式辣味披萨、玛格丽特披萨、苏豪披萨等具体品种的上位概念。",
+      "parents": [
+        "Pizza"
+      ],
+      "equivalents": [],
+      "disjoints": [],
+      "restrictions": [],
+      "annotations": []
+    },
+    {
+      "id": "OliveTopping",
+      "label": "橄榄配料",
+      "comment": "一种蔬菜类披萨配料，属于蔬菜配料的下位概念，指用橄榄制成的配料。",
+      "parents": [
+        "VegetableTopping"
+      ],
+      "equivalents": [],
+      "disjoints": [],
+      "restrictions": [],
+      "annotations": []
+    },
+    {
+      "id": "OnionTopping",
+      "label": "洋葱配料",
+      "comment": "一种蔬菜类披萨配料，属于蔬菜配料的下位概念，指用洋葱制成的配料。",
+      "parents": [
+        "VegetableTopping"
+      ],
+      "equivalents": [],
+      "disjoints": [],
+      "restrictions": [],
+      "annotations": []
+    },
+    {
+      "id": "PepperTopping",
+      "label": "椒类配料",
+      "comment": "蔬菜类披萨配料中椒类配料的上位概念，下位概念包括青椒、红椒和墨西哥辣椒配料。",
+      "parents": [
+        "VegetableTopping"
+      ],
+      "equivalents": [],
+      "disjoints": [],
+      "restrictions": [],
+      "annotations": []
+    },
+    {
+      "id": "ParmesanTopping",
+      "label": "帕尔玛奶酪配料",
+      "comment": "一种奶酪类披萨配料，属于奶酪配料的下位概念，指用帕尔玛奶酪制成的配料。",
+      "parents": [
+        "CheeseTopping"
+      ],
+      "equivalents": [],
+      "disjoints": [],
+      "restrictions": [],
+      "annotations": []
+    },
+    {
+      "id": "PepperoniTopping",
+      "label": "意式辣香肠配料",
+      "comment": "一种肉类披萨配料，属于肉类配料的下位概念，指用意式辣香肠制成的配料。",
+      "parents": [
+        "MeatTopping"
+      ],
+      "equivalents": [],
+      "disjoints": [],
+      "restrictions": [],
+      "annotations": []
+    },
+    {
+      "id": "Pizza",
+      "label": "披萨",
+      "comment": "本体的核心领域概念，指以饼底和顶料组成的餐品。它是具名披萨的上位概念，与披萨组成要素互斥；模型要求每个披萨恰有一个饼底并至少有一种顶料。",
+      "parents": [],
+      "equivalents": [],
+      "disjoints": [
+        "PizzaComponent"
+      ],
+      "restrictions": [
+        {
+          "on_property": "hasBase",
+          "kind": "exactly",
+          "filler": "PizzaBase",
+          "cardinality": 1
+        },
+        {
+          "on_property": "hasTopping",
+          "kind": "some",
+          "filler": "PizzaTopping",
+          "cardinality": null
+        }
+      ],
+      "annotations": []
+    },
+    {
+      "id": "PizzaBase",
+      "label": "披萨饼底",
+      "comment": "披萨所用的饼底，属于披萨组成要素，是厚底饼底与薄脆饼底的直接父类。",
+      "parents": [
+        "PizzaComponent"
+      ],
+      "equivalents": [],
+      "disjoints": [
+        "PizzaTopping"
+      ],
+      "restrictions": [],
+      "annotations": []
+    },
+    {
+      "id": "PizzaTopping",
+      "label": "披萨顶料",
+      "comment": "铺在披萨上的顶料（广义配料）的总类，属于披萨组成要素，与披萨饼底并列；下位概念包括奶酪、肉类、海鲜和蔬菜四类顶料。",
+      "parents": [
+        "PizzaComponent"
+      ],
+      "equivalents": [],
+      "disjoints": [
+        "PizzaBase"
+      ],
+      "restrictions": [],
+      "annotations": []
+    },
+    {
+      "id": "PrawnTopping",
+      "label": "虾仁配料",
+      "comment": "一种海鲜类披萨配料，属于海鲜配料的下位概念，指用虾仁制成的配料。",
+      "parents": [
+        "SeafoodTopping"
+      ],
+      "equivalents": [],
+      "disjoints": [],
+      "restrictions": [],
+      "annotations": []
+    },
+    {
+      "id": "RedPepperTopping",
+      "label": "红椒配料",
+      "comment": "一种椒类披萨配料，属于椒类配料的下位概念，指用红椒制成的配料。",
+      "parents": [
+        "PepperTopping"
+      ],
+      "equivalents": [],
+      "disjoints": [],
+      "restrictions": [],
+      "annotations": []
+    },
+    {
+      "id": "SalamiTopping",
+      "label": "萨拉米香肠配料",
+      "comment": "一种肉类披萨配料，属于肉类配料的下位概念，指用萨拉米香肠制成的配料。",
+      "parents": [
+        "MeatTopping"
+      ],
+      "equivalents": [],
+      "disjoints": [],
+      "restrictions": [],
+      "annotations": []
+    },
+    {
+      "id": "SeafoodTopping",
+      "label": "海鲜配料",
+      "comment": "一种披萨配料，属于披萨配料的下位概念，指海鲜类配料，是凤尾鱼、虾仁和金枪鱼配料的上位概念。",
+      "parents": [
+        "PizzaTopping"
+      ],
+      "equivalents": [],
+      "disjoints": [
+        "CheeseTopping",
+        "MeatTopping",
+        "VegetableTopping"
+      ],
+      "restrictions": [],
+      "annotations": []
+    },
+    {
+      "id": "SohoPizza",
+      "label": "苏豪披萨",
+      "comment": "具名披萨的一种特色品种，模型要求其使用披萨饼底，并至少包含莫扎里拉奶酪、橄榄和番茄三种顶料；原文件缺少饼底约束，本次已补充。",
+      "parents": [
+        "NamedPizza"
+      ],
+      "equivalents": [],
+      "disjoints": [],
+      "restrictions": [
+        {
+          "on_property": "hasBase",
+          "kind": "some",
+          "filler": "PizzaBase",
+          "cardinality": null
+        },
+        {
+          "on_property": "hasTopping",
+          "kind": "some",
+          "filler": "MozzarellaTopping",
+          "cardinality": null
+        },
+        {
+          "on_property": "hasTopping",
+          "kind": "some",
+          "filler": "OliveTopping",
+          "cardinality": null
+        },
+        {
+          "on_property": "hasTopping",
+          "kind": "some",
+          "filler": "TomatoTopping",
+          "cardinality": null
+        }
+      ],
+      "annotations": []
+    },
+    {
+      "id": "SpicyBeefTopping",
+      "label": "香辣牛肉配料",
+      "comment": "一种肉类披萨配料，属于肉类配料的下位概念，指用香辣牛肉制成的配料。",
+      "parents": [
+        "MeatTopping"
+      ],
+      "equivalents": [],
+      "disjoints": [],
+      "restrictions": [],
+      "annotations": []
+    },
+    {
+      "id": "ThinAndCrispyBase",
+      "label": "薄脆饼底",
+      "comment": "一种薄而酥脆的披萨饼底，与厚底饼底并列，同属披萨饼底的直接子类。",
+      "parents": [
+        "PizzaBase"
+      ],
+      "equivalents": [],
+      "disjoints": [],
+      "restrictions": [],
+      "annotations": []
+    },
+    {
+      "id": "TomatoTopping",
+      "label": "番茄配料",
+      "comment": "一种蔬菜类披萨配料，属于蔬菜配料的下位概念，指用番茄制成的配料。",
+      "parents": [
+        "VegetableTopping"
+      ],
+      "equivalents": [],
+      "disjoints": [],
+      "restrictions": [],
+      "annotations": []
+    },
+    {
+      "id": "TunaTopping",
+      "label": "金枪鱼配料",
+      "comment": "一种海鲜类披萨配料，属于海鲜配料的下位概念，指用金枪鱼制成的配料。",
+      "parents": [
+        "SeafoodTopping"
+      ],
+      "equivalents": [],
+      "disjoints": [],
+      "restrictions": [],
+      "annotations": []
+    },
+    {
+      "id": "VegetableTopping",
+      "label": "蔬菜配料",
+      "comment": "一种披萨配料，属于披萨配料的下位概念，指蔬菜类配料，是酸豆、蘑菇、橄榄、洋葱、椒类和番茄配料的上位概念。",
+      "parents": [
+        "PizzaTopping"
+      ],
+      "equivalents": [],
+      "disjoints": [
+        "CheeseTopping",
+        "MeatTopping",
+        "SeafoodTopping"
+      ],
+      "restrictions": [],
+      "annotations": []
+    },
+    {
+      "id": "PizzaComponent",
+      "label": "披萨组成要素",
+      "comment": "可组成披萨的实体总类，是披萨饼底与披萨顶料的共同父类；它使通用关系 hasIngredient 的值域同时覆盖饼底与顶料，并与披萨本身互斥。",
+      "parents": [],
+      "equivalents": [],
+      "disjoints": [
+        "Pizza"
+      ],
+      "restrictions": [],
+      "annotations": []
+    }
+  ],
+  "object_properties": [
+    {
+      "id": "hasBase",
+      "label": "使用饼底",
+      "comment": "披萨与其饼底之间的关系，表示某披萨使用某个披萨饼底；它是 hasIngredient 的子属性，逆属性为 isBaseOf。每个披萨在该模型中恰有一个饼底。",
+      "parents": [
+        "hasIngredient"
+      ],
+      "domain": [
+        "Pizza"
+      ],
+      "range": [
+        "PizzaBase"
+      ],
+      "inverse": "isBaseOf",
+      "characteristics": [
+        "Functional"
+      ],
+      "annotations": []
+    },
+    {
+      "id": "hasIngredient",
+      "label": "含食材",
+      "comment": "披萨与其所用食材之间的通用关系，表示某披萨含有某个披萨组成要素（饼底或顶料）。它是 hasBase 与 hasTopping 的上位属性，逆属性为 isIngredientOf。",
+      "parents": [],
+      "domain": [
+        "Pizza"
+      ],
+      "range": [
+        "PizzaComponent"
+      ],
+      "inverse": "isIngredientOf",
+      "characteristics": [],
+      "annotations": []
+    },
+    {
+      "id": "hasTopping",
+      "label": "含顶料",
+      "comment": "披萨与其顶料之间的关系，表示某披萨使用某种披萨顶料作为配料；它是 hasIngredient 的子属性，逆属性为 isToppingOf。",
+      "parents": [
+        "hasIngredient"
+      ],
+      "domain": [
+        "Pizza"
+      ],
+      "range": [
+        "PizzaTopping"
+      ],
+      "inverse": "isToppingOf",
+      "characteristics": [],
+      "annotations": []
+    },
+    {
+      "id": "isBaseOf",
+      "label": "是……的饼底",
+      "comment": "披萨饼底与使用它的披萨之间的关系，表示某披萨饼底被某披萨使用；它是 isIngredientOf 的子属性，逆属性为 hasBase。",
+      "parents": [
+        "isIngredientOf"
+      ],
+      "domain": [
+        "PizzaBase"
+      ],
+      "range": [
+        "Pizza"
+      ],
+      "inverse": "hasBase",
+      "characteristics": [
+        "InverseFunctional"
+      ],
+      "annotations": []
+    },
+    {
+      "id": "isIngredientOf",
+      "label": "是……的食材",
+      "comment": "披萨组成要素与使用它的披萨之间的通用关系，表示某披萨饼底或顶料被某披萨使用。它是 isBaseOf 与 isToppingOf 的上位属性，逆属性为 hasIngredient。",
+      "parents": [],
+      "domain": [
+        "PizzaComponent"
+      ],
+      "range": [
+        "Pizza"
+      ],
+      "inverse": "hasIngredient",
+      "characteristics": [],
+      "annotations": []
+    },
+    {
+      "id": "isToppingOf",
+      "label": "是……的顶料",
+      "comment": "披萨顶料与使用它的披萨之间的关系，表示某披萨顶料被某披萨使用；它是 isIngredientOf 的子属性，逆属性为 hasTopping。",
+      "parents": [
+        "isIngredientOf"
+      ],
+      "domain": [
+        "PizzaTopping"
+      ],
+      "range": [
+        "Pizza"
+      ],
+      "inverse": "hasTopping",
+      "characteristics": [],
+      "annotations": []
+    }
+  ],
+  "data_properties": [
+    {
+      "id": "hasName",
+      "label": "名称",
+      "comment": "披萨在菜单或配方中展示的名称，取值为字符串。",
+      "parents": [],
+      "domain": [
+        "Pizza"
+      ],
+      "range": "xsd:string",
+      "functional": true,
+      "annotations": []
+    },
+    {
+      "id": "hasMenuPrice",
+      "label": "菜单价格",
+      "comment": "一份披萨的菜单标价，取值为十进制数值。本模型只记录数值，不绑定币种，也不预设任何具体价格。",
+      "parents": [],
+      "domain": [
+        "Pizza"
+      ],
+      "range": "xsd:decimal",
+      "functional": true,
+      "annotations": []
+    },
+    {
+      "id": "hasCalorieValue",
+      "label": "热量值",
+      "comment": "一份披萨所含能量的整数数值字段，约定单位为千卡。本模型只声明计量字段，不对具体披萨作营养事实断言。",
+      "parents": [],
+      "domain": [
+        "Pizza"
+      ],
+      "range": "xsd:integer",
+      "functional": true,
+      "annotations": []
+    },
+    {
+      "id": "isVegetarian",
+      "label": "是否素食",
+      "comment": "表示披萨配方是否符合素食要求的布尔值字段；true 表示建模者认定为素食，false 表示非素食。",
+      "parents": [],
+      "domain": [
+        "Pizza"
+      ],
+      "range": "xsd:boolean",
+      "functional": true,
+      "annotations": []
+    },
+    {
+      "id": "hasSpicinessLevel",
+      "label": "辣度等级",
+      "comment": "表示披萨辣度等级的整数建模字段，数值越大表示越辣，具体等级尺度由使用方约定。",
+      "parents": [],
+      "domain": [
+        "Pizza"
+      ],
+      "range": "xsd:integer",
+      "functional": true,
+      "annotations": []
+    }
+  ],
+  "individuals": [
+    {
+      "id": "margheritaPizzaSample",
+      "label": "玛格丽特披萨样例",
+      "comment": "演示与往返测试用的合成样例个体，不是真实门店数据；数值仅用于验证字面量与数据类型，不代表真实价格、热量或配方。",
+      "types": [
+        "MargheritaPizza"
+      ],
+      "assertions": [
+        {
+          "property": "hasName",
+          "value": "玛格丽特披萨（样例）",
+          "value_type": "literal",
+          "datatype": "xsd:string",
+          "lang": ""
+        },
+        {
+          "property": "hasMenuPrice",
+          "value": "68.00",
+          "value_type": "literal",
+          "datatype": "xsd:decimal",
+          "lang": ""
+        },
+        {
+          "property": "hasCalorieValue",
+          "value": "780",
+          "value_type": "literal",
+          "datatype": "xsd:integer",
+          "lang": ""
+        },
+        {
+          "property": "isVegetarian",
+          "value": "true",
+          "value_type": "literal",
+          "datatype": "xsd:boolean",
+          "lang": ""
+        },
+        {
+          "property": "hasSpicinessLevel",
+          "value": "0",
+          "value_type": "literal",
+          "datatype": "xsd:integer",
+          "lang": ""
+        },
+        {
+          "property": "hasBase",
+          "value": "thinAndCrispyBaseSample",
+          "value_type": "iri",
+          "datatype": "",
+          "lang": ""
+        },
+        {
+          "property": "hasTopping",
+          "value": "mozzarellaSample",
+          "value_type": "iri",
+          "datatype": "",
+          "lang": ""
+        },
+        {
+          "property": "hasTopping",
+          "value": "tomatoSample",
+          "value_type": "iri",
+          "datatype": "",
+          "lang": ""
+        }
+      ],
+      "annotations": []
+    },
+    {
+      "id": "americanHotPizzaSample",
+      "label": "美式辣味披萨样例",
+      "comment": "演示与往返测试用的合成样例个体，不是真实门店数据；数值仅用于验证字面量与数据类型，不代表真实价格、热量或配方。",
+      "types": [
+        "AmericanHotPizza"
+      ],
+      "assertions": [
+        {
+          "property": "hasName",
+          "value": "美式辣味披萨（样例）",
+          "value_type": "literal",
+          "datatype": "xsd:string",
+          "lang": ""
+        },
+        {
+          "property": "hasMenuPrice",
+          "value": "78.00",
+          "value_type": "literal",
+          "datatype": "xsd:decimal",
+          "lang": ""
+        },
+        {
+          "property": "hasCalorieValue",
+          "value": "980",
+          "value_type": "literal",
+          "datatype": "xsd:integer",
+          "lang": ""
+        },
+        {
+          "property": "isVegetarian",
+          "value": "false",
+          "value_type": "literal",
+          "datatype": "xsd:boolean",
+          "lang": ""
+        },
+        {
+          "property": "hasSpicinessLevel",
+          "value": "3",
+          "value_type": "literal",
+          "datatype": "xsd:integer",
+          "lang": ""
+        },
+        {
+          "property": "hasBase",
+          "value": "deepPanBaseSample",
+          "value_type": "iri",
+          "datatype": "",
+          "lang": ""
+        },
+        {
+          "property": "hasTopping",
+          "value": "jalapenoSample",
+          "value_type": "iri",
+          "datatype": "",
+          "lang": ""
+        },
+        {
+          "property": "hasTopping",
+          "value": "mozzarellaSample",
+          "value_type": "iri",
+          "datatype": "",
+          "lang": ""
+        },
+        {
+          "property": "hasTopping",
+          "value": "pepperoniSample",
+          "value_type": "iri",
+          "datatype": "",
+          "lang": ""
+        },
+        {
+          "property": "hasTopping",
+          "value": "tomatoSample",
+          "value_type": "iri",
+          "datatype": "",
+          "lang": ""
+        }
+      ],
+      "annotations": []
+    },
+    {
+      "id": "sohoPizzaSample",
+      "label": "苏豪披萨样例",
+      "comment": "演示与往返测试用的合成样例个体，不是真实门店数据；数值仅用于验证字面量与数据类型，不代表真实价格、热量或配方。",
+      "types": [
+        "SohoPizza"
+      ],
+      "assertions": [
+        {
+          "property": "hasName",
+          "value": "苏豪披萨（样例）",
+          "value_type": "literal",
+          "datatype": "xsd:string",
+          "lang": ""
+        },
+        {
+          "property": "hasMenuPrice",
+          "value": "82.00",
+          "value_type": "literal",
+          "datatype": "xsd:decimal",
+          "lang": ""
+        },
+        {
+          "property": "hasCalorieValue",
+          "value": "890",
+          "value_type": "literal",
+          "datatype": "xsd:integer",
+          "lang": ""
+        },
+        {
+          "property": "isVegetarian",
+          "value": "true",
+          "value_type": "literal",
+          "datatype": "xsd:boolean",
+          "lang": ""
+        },
+        {
+          "property": "hasSpicinessLevel",
+          "value": "0",
+          "value_type": "literal",
+          "datatype": "xsd:integer",
+          "lang": ""
+        },
+        {
+          "property": "hasBase",
+          "value": "thinAndCrispyBaseSample",
+          "value_type": "iri",
+          "datatype": "",
+          "lang": ""
+        },
+        {
+          "property": "hasTopping",
+          "value": "mozzarellaSample",
+          "value_type": "iri",
+          "datatype": "",
+          "lang": ""
+        },
+        {
+          "property": "hasTopping",
+          "value": "oliveSample",
+          "value_type": "iri",
+          "datatype": "",
+          "lang": ""
+        },
+        {
+          "property": "hasTopping",
+          "value": "tomatoSample",
+          "value_type": "iri",
+          "datatype": "",
+          "lang": ""
+        }
+      ],
+      "annotations": []
+    },
+    {
+      "id": "thinAndCrispyBaseSample",
+      "label": "薄脆饼底样例",
+      "comment": "演示与往返测试用的合成样例个体，不是真实门店数据；数值仅用于验证字面量与数据类型，不代表真实价格、热量或配方。",
+      "types": [
+        "ThinAndCrispyBase"
+      ],
+      "assertions": [
+        {
+          "property": "isBaseOf",
+          "value": "margheritaPizzaSample",
+          "value_type": "iri",
+          "datatype": "",
+          "lang": ""
+        },
+        {
+          "property": "isBaseOf",
+          "value": "sohoPizzaSample",
+          "value_type": "iri",
+          "datatype": "",
+          "lang": ""
+        }
+      ],
+      "annotations": []
+    },
+    {
+      "id": "deepPanBaseSample",
+      "label": "厚底饼底样例",
+      "comment": "演示与往返测试用的合成样例个体，不是真实门店数据；数值仅用于验证字面量与数据类型，不代表真实价格、热量或配方。",
+      "types": [
+        "DeepPanBase"
+      ],
+      "assertions": [
+        {
+          "property": "isBaseOf",
+          "value": "americanHotPizzaSample",
+          "value_type": "iri",
+          "datatype": "",
+          "lang": ""
+        }
+      ],
+      "annotations": []
+    },
+    {
+      "id": "mozzarellaSample",
+      "label": "莫扎里拉奶酪样例",
+      "comment": "演示与往返测试用的合成样例个体，不是真实门店数据；数值仅用于验证字面量与数据类型，不代表真实价格、热量或配方。",
+      "types": [
+        "MozzarellaTopping"
+      ],
+      "assertions": [
+        {
+          "property": "isToppingOf",
+          "value": "margheritaPizzaSample",
+          "value_type": "iri",
+          "datatype": "",
+          "lang": ""
+        },
+        {
+          "property": "isToppingOf",
+          "value": "americanHotPizzaSample",
+          "value_type": "iri",
+          "datatype": "",
+          "lang": ""
+        },
+        {
+          "property": "isToppingOf",
+          "value": "sohoPizzaSample",
+          "value_type": "iri",
+          "datatype": "",
+          "lang": ""
+        }
+      ],
+      "annotations": []
+    },
+    {
+      "id": "tomatoSample",
+      "label": "番茄样例",
+      "comment": "演示与往返测试用的合成样例个体，不是真实门店数据；数值仅用于验证字面量与数据类型，不代表真实价格、热量或配方。",
+      "types": [
+        "TomatoTopping"
+      ],
+      "assertions": [
+        {
+          "property": "isToppingOf",
+          "value": "margheritaPizzaSample",
+          "value_type": "iri",
+          "datatype": "",
+          "lang": ""
+        },
+        {
+          "property": "isToppingOf",
+          "value": "americanHotPizzaSample",
+          "value_type": "iri",
+          "datatype": "",
+          "lang": ""
+        },
+        {
+          "property": "isToppingOf",
+          "value": "sohoPizzaSample",
+          "value_type": "iri",
+          "datatype": "",
+          "lang": ""
+        }
+      ],
+      "annotations": []
+    },
+    {
+      "id": "jalapenoSample",
+      "label": "墨西哥辣椒样例",
+      "comment": "演示与往返测试用的合成样例个体，不是真实门店数据；数值仅用于验证字面量与数据类型，不代表真实价格、热量或配方。",
+      "types": [
+        "JalapenoPepperTopping"
+      ],
+      "assertions": [
+        {
+          "property": "isToppingOf",
+          "value": "americanHotPizzaSample",
+          "value_type": "iri",
+          "datatype": "",
+          "lang": ""
+        }
+      ],
+      "annotations": []
+    },
+    {
+      "id": "pepperoniSample",
+      "label": "意式辣香肠样例",
+      "comment": "演示与往返测试用的合成样例个体，不是真实门店数据；数值仅用于验证字面量与数据类型，不代表真实价格、热量或配方。",
+      "types": [
+        "PepperoniTopping"
+      ],
+      "assertions": [
+        {
+          "property": "isToppingOf",
+          "value": "americanHotPizzaSample",
+          "value_type": "iri",
+          "datatype": "",
+          "lang": ""
+        }
+      ],
+      "annotations": []
+    },
+    {
+      "id": "oliveSample",
+      "label": "橄榄样例",
+      "comment": "演示与往返测试用的合成样例个体，不是真实门店数据；数值仅用于验证字面量与数据类型，不代表真实价格、热量或配方。",
+      "types": [
+        "OliveTopping"
+      ],
+      "assertions": [
+        {
+          "property": "isToppingOf",
+          "value": "sohoPizzaSample",
+          "value_type": "iri",
+          "datatype": "",
+          "lang": ""
+        }
+      ],
+      "annotations": []
+    }
+  ],
+  "axioms": []
+}

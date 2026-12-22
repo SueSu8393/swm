@@ -36,6 +36,12 @@
       <span class="ga-context__text" id="ga-context-text">正在读取当前模块…</span>
       <span class="ga-mode" id="ga-mode">…</span>
     </div>
+    <div class="ga-skillchip" id="ga-skillchip" hidden>
+      <span class="ga-skillchip__tag">SKILL</span>
+      <strong id="ga-skillchip-name"></strong>
+      <span class="ga-skillchip__desc" id="ga-skillchip-desc"></span>
+      <span class="ga-skillchip__on"><i></i>生效中</span>
+    </div>
 
     <section class="ga-settings" id="ga-settings" hidden aria-label="模型设置">
       <div class="ga-settings__head">
@@ -62,7 +68,15 @@
     <div class="ga-messages" id="ga-messages" aria-live="polite"></div>
 
     <footer class="ga-foot">
-      <div class="ga-presets" id="ga-presets" aria-label="本模块预设问题"></div>
+      <div class="ga-presets" id="ga-presets" aria-label="本模块预设问题">
+        {% if request.url.path == '/module/swm-ontology' %}
+        <button type="button" class="ga-preset ga-tutorial-entry" id="ga-tutorial-open" data-ga-tutorial-open aria-haspopup="dialog" aria-controls="ga-tutorial-modal" title="播放视频教程：从新建本体库到 doc-review-loop 审阅交付">
+          <span class="ga-tutorial-entry__play" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3.3 1.9 10 6l-6.7 4.1V1.9Z" fill="currentColor"/></svg></span>
+          <span>查看本体库怎么使用</span>
+        </button>
+        {% endif %}
+        <div class="ga-preset-list" id="ga-preset-list"></div>
+      </div>
       <div class="ga-composer">
         <textarea id="ga-input" rows="1" maxlength="4000" placeholder="向智能体提问…" aria-label="输入消息" autocomplete="off"></textarea>
         <button type="button" class="ga-send" id="ga-send" aria-label="发送" title="发送（Enter）">
@@ -72,4 +86,47 @@
       <div class="ga-foot__hint"><span>Enter 发送 · Shift + Enter 换行</span><span>本模块独立记忆 · 切换不串线</span></div>
     </footer>
   </aside>
+
+  {% if request.url.path == '/module/swm-ontology' %}
+  <!-- 本体库视频教程：从新建本体库、构建实体，到 doc-review-loop 审阅交付。入口位于快捷问题行。 -->
+  <div class="ga-tutorial" id="ga-tutorial-modal" role="dialog" aria-modal="true" aria-labelledby="ga-tutorial-title" aria-describedby="ga-tutorial-desc" hidden>
+    <div class="ga-tutorial__backdrop" data-ga-tutorial-close aria-hidden="true"></div>
+    <section class="ga-tutorial__dialog" tabindex="-1">
+      <header class="ga-tutorial__head">
+        <span class="ga-tutorial__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M8.2 5.6v12.8L19 12 8.2 5.6Z" fill="currentColor"/></svg>
+        </span>
+        <div class="ga-tutorial__heading">
+          <span class="ga-tutorial__eyebrow">SWM ONTOLOGY · VIDEO GUIDE</span>
+          <h2 id="ga-tutorial-title">本体库怎么使用 <em>从空白库到双检交付</em></h2>
+        </div>
+        <span class="ga-tutorial__duration"><small>视频时长</small><b id="ga-tutorial-duration">--:--</b></span>
+        <button type="button" class="ga-tutorial__close" data-ga-tutorial-close aria-label="关闭视频教程" title="关闭（Esc）">
+          <svg viewBox="0 0 18 18" aria-hidden="true"><path d="m4.5 4.5 9 9m0-9-9 9" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div class="ga-tutorial__stage">
+        <video id="ga-tutorial-video" class="ga-tutorial__video" controls playsinline preload="metadata" poster="{{ url_for('static', path='video/ontology-tutorial-poster.jpg') }}">
+          <source src="{{ url_for('static', path='video/ontology-tutorial.mp4') }}" type="video/mp4">
+          您的浏览器不支持 HTML5 视频播放，请<a href="{{ url_for('static', path='video/ontology-tutorial.mp4') }}">下载视频教程</a>后观看。
+        </video>
+      </div>
+      <p class="ga-tutorial__desc" id="ga-tutorial-desc">跟随真实录屏，从新建「智慧图书馆借阅本体」开始：概念类、关系、数据属性、个体、公理、浏览编辑、导入导出，再用 doc-review-loop 完成审阅、修订、双检与干净交付。</p>
+      <footer class="ga-tutorial__foot">
+        <div class="ga-tutorial__chapters" id="ga-tutorial-chapters" role="group" aria-label="视频章节">
+          <button type="button" class="ga-tutorial__chapter" data-ga-tutorial-seek="0.0"><em>01</em><span>建库与总览</span></button>
+          <button type="button" class="ga-tutorial__chapter" data-ga-tutorial-seek="43.89"><em>02</em><span>新建概念类</span></button>
+          <button type="button" class="ga-tutorial__chapter" data-ga-tutorial-seek="140.259"><em>03</em><span>关系与数据属性</span></button>
+          <button type="button" class="ga-tutorial__chapter" data-ga-tutorial-seek="222.527"><em>04</em><span>个体与保存</span></button>
+          <button type="button" class="ga-tutorial__chapter" data-ga-tutorial-seek="286.254"><em>05</em><span>浏览检索与画布</span></button>
+          <button type="button" class="ga-tutorial__chapter" data-ga-tutorial-seek="344.218"><em>06</em><span>公理与库设置</span></button>
+          <button type="button" class="ga-tutorial__chapter" data-ga-tutorial-seek="390.665"><em>07</em><span>导出预览与导入</span></button>
+          <button type="button" class="ga-tutorial__chapter" data-ga-tutorial-seek="433.257"><em>08</em><span>Skill 审阅批注</span></button>
+          <button type="button" class="ga-tutorial__chapter" data-ga-tutorial-seek="500.243"><em>09</em><span>修订双检与交付</span></button>
+        </div>
+        <span class="ga-tutorial__hint"><kbd>Esc</kbd> 关闭 · 点击章节跳转</span>
+      </footer>
+    </section>
+  </div>
+  {% endif %}
 </div>

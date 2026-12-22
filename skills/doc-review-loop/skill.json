@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "slug": "doc-review-loop",
+  "name": "doc-review-loop · 本体建模审阅闭环",
+  "description": "把 doc-review-loop 的「渲染 → 批注 → 修订 → 双检交付」方法落地到 SWM 本体工作台：把当前本体解析为可定位的建模审阅稿，建模人员可逐段批注；Skill 只按批注授权逐条修订，原版 scripts/check_coverage.py 机械覆盖门禁与内容四项自检均通过后，才交付干净的新版本修订副本和改动对照。原本体库永不覆盖，每轮批注独立作废、重新开始。",
+  "version": "1.1.0",
+  "source": "用户提供的 doc-review-loop Skill（SKILL.md、references、scripts、assets 原样内嵌）· SWM 社会世界模型适配",
+  "tags": [
+    "doc-review-loop",
+    "SWM",
+    "社会世界模型",
+    "本体建模",
+    "审阅闭环",
+    "质量门禁"
+  ],
+  "icon": "shield",
+  "accent": "violet",
+  "stages": [
+    {
+      "key": "render",
+      "title": "解析 · 渲染建模审阅稿",
+      "english": "RENDER",
+      "summary": "把当前本体快照渲染为可批注、可定位的建模审阅稿。",
+      "objective": "固定原库快照，生成模型总览、SWM 社会世界模型分支、关系、数据属性、个体与公理等建模块；建模人员看到的每一段都能回溯到真实的本体元素。",
+      "instructions": [
+        "打开 SWM 本体工作台右下角的公共 SWM 智能体，直接说「用 doc-review-loop 审阅当前本体」，或点输入框上方的同名预设；回答会用同一套建模审阅模板显示在这个智能体里，不再有单独的顶部入口或第二套问答窗口。",
+        "解析只读当前已保存的本体；不会覆盖原库，也不会在其他页面改动数据。",
+        "确认审阅稿中的模型范围、规模与 SWM 分支；本轮批注只绑定此快照。"
+      ],
+      "deliverables": [
+        "建模审阅稿（带稳定建模块定位）",
+        "审阅前建模就绪度基线",
+        "Skill 预检批注候选"
+      ],
+      "sections": [
+        {
+          "key": "snapshot",
+          "label": "快照范围",
+          "type": "textarea",
+          "required": true,
+          "placeholder": "本轮审阅所依据的本体库与版本快照。",
+          "help": "每轮从最新版本重新解析，旧轮次批注不得复用。"
+        }
+      ]
+    },
+    {
+      "key": "annotate",
+      "title": "批注 · 标出要改的地方",
+      "english": "ANNOTATE",
+      "summary": "批注是唯一的修改授权，只对点到的地方提要求。",
+      "objective": "建模人员审阅建模稿，对具体建模块提出 问题 / 修改 / 补充 / 提问，或给出整篇意见；可以修订或移除 Skill 预检建议。",
+      "instructions": [
+        "在建模审阅稿中选择语句或点击段落 ＋，写下修改要求；整篇意见作用于跨段一致性调整。",
+        "批注类型只有四种：问题（issue）、修改（revise）、补充（add）、提问（question）；提问只回答，不改模型。",
+        "没被批注点到的地方不是修改授权；发现的其他建议只说明，不顺手改动。"
+      ],
+      "deliverables": [
+        "本轮批注清单（只绑定当前轮次）",
+        "每条批注的定位、类型与修改要求"
+      ],
+      "sections": [
+        {
+          "key": "annotations",
+          "label": "批注清单",
+          "type": "rows",
+          "required": false,
+          "placeholder": "",
+        "help": "在公共智能体的建模审阅模板里选句/整段添加，或直接对智能体说「补充批注：…」。批注按正文出现顺序混排。",
+          "columns": [
+            {"key": "id", "label": "编号", "placeholder": "1"},
+            {"key": "type", "label": "类型", "placeholder": "revise"},
+            {"key": "where", "label": "位置", "placeholder": "第 12 段"},
+            {"key": "requirement", "label": "要求", "placeholder": "写清要改什么"}
+          ]
+        }
+      ]
+    },
+    {
+      "key": "revise",
+      "title": "修订 · 逐条执行并记账",
+      "english": "REVISE",
+      "summary": "只改批注授权处，逐条给出 before → after 证据。",
+      "objective": "对每条批注逐条定位、逐条修订、逐条写台账；定位失败标 blocked，不采纳标 rejected 并写清理由，绝不猜测修改。",
+      "instructions": [
+        "点「开始逐条修订与双检」：Skill 读取当前快照与批注，输出受控的本体修订操作。",
+        "服务端逐条校验标识、字段范围、引用与逆属性；不合格的操作整条回滚并如实标 blocked。",
+        "每条批注必须对应一条台账记录：done 要有真实 before/after 改动，rejected / blocked 必须写明原因。"
+      ],
+      "deliverables": [
+        "逐条修订台账（before / after / note）",
+        "规范化后的修订候选本体"
+      ],
+      "sections": [
+        {
+          "key": "ledger",
+          "label": "修订台账",
+          "type": "textarea",
+          "required": true,
+        "placeholder": "在模板点「开始逐条修订与双检」，或对公共智能体说「开始修订」；由受控引擎写入，不转嫁给用户看 JSON。",
+          "help": "台账只留审阅台，不写入干净终稿。"
+        }
+      ]
+    },
+    {
+      "key": "deliver",
+      "title": "双检 · 合格才交付",
+      "english": "VERIFY & DELIVER",
+      "summary": "机械核覆盖、内容四项自检全部 PASS，才生成干净修订副本与对照。",
+      "objective": "先跑原技能的 check_coverage.py 机械门禁，再做 facts / format / consistency / scope 四项内容自检；不过按失败项返工，最多 3 轮，仍不过就如实报卡点、不交付。通过后原库保持不变，另存干净的修订副本 vN 与改动对照。",
+      "instructions": [
+        "交付前双检：机械核（覆盖、证据、原脚本退出码）＋ 内容四项（事实、格式、一致、范围）。",
+        "任一项 FAIL 自动返工，最多 3 轮；不粉饰未通过的结果。",
+        "通过后生成新的自建本体库「原名 · Skill 修订 vN」作为干净终稿；改动对照留在审阅台。"
+      ],
+      "deliverables": [
+        "建模就绪度前后对比",
+        "双检证据与返工记录",
+        "干净的修订本体副本 vN",
+        "改动对照（新增 / 修改）"
+      ],
+      "sections": [
+        {
+          "key": "verification",
+          "label": "双检结论",
+          "type": "textarea",
+          "required": true,
+          "placeholder": "机械检与内容四项的状态及依据。",
+          "help": "双检是交付门禁；任一项未通过都不能宣称已交付。"
+        }
+      ]
+    }
+  ]
+}

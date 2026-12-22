@@ -1,0 +1,461 @@
+{
+  "id": "or-fd7a7ba7b824",
+  "ontology_id": "pizza",
+  "ontology_name": "pizza",
+  "revision_no": 1,
+  "status": "draft",
+  "blocks": [
+    {
+      "id": "b1",
+      "kind": "cover",
+      "kicker": "审阅稿",
+      "title": "《pizza》本体建模审阅稿",
+      "text": "doc-review-loop · 第 1 轮 · 由当前本体库已保存的快照渲染。本稿只用于审阅与修订定位，原件不会被覆盖；只有批注点到的地方才进入修订范围。",
+      "anchor": "",
+      "scope": []
+    },
+    {
+      "id": "b2",
+      "kind": "overview",
+      "kicker": "模型总览",
+      "title": "一、模型总览",
+      "text": "本模型登记 31 个概念类、6 个对象属性、0 个数据属性、0 个个体、0 条自定义公理。模型说明：（未填写模型说明）",
+      "anchor": "",
+      "scope": []
+    },
+    {
+      "id": "b3",
+      "kind": "pillar",
+      "kicker": "顶层分支",
+      "title": "分支 · Pizza",
+      "text": "「Pizza」（Pizza）是本模型的顶层分支。（未填写定义） 该分支共覆盖 4 个概念类，直属下位概念 1 个：NamedPizza。",
+      "anchor": "Pizza",
+      "scope": [
+        "Pizza",
+        "NamedPizza",
+        "AmericanHotPizza",
+        "MargheritaPizza",
+        "SohoPizza"
+      ]
+    },
+    {
+      "id": "b4",
+      "kind": "pillar",
+      "kicker": "顶层分支",
+      "title": "分支 · PizzaBase",
+      "text": "「PizzaBase」（PizzaBase）是本模型的顶层分支。（未填写定义） 该分支共覆盖 2 个概念类，直属下位概念 2 个：DeepPanBase、ThinAndCrispyBase。",
+      "anchor": "PizzaBase",
+      "scope": [
+        "PizzaBase",
+        "DeepPanBase",
+        "ThinAndCrispyBase"
+      ]
+    },
+    {
+      "id": "b5",
+      "kind": "pillar",
+      "kicker": "顶层分支",
+      "title": "分支 · PIzzaTopping",
+      "text": "「PIzzaTopping」（PIzzaTopping）是本模型的顶层分支。（未填写定义） 该分支共覆盖 22 个概念类，直属下位概念 4 个：CheeseTopping、MeatTopping、SeafoodTopping、VegetableTopping。",
+      "anchor": "PIzzaTopping",
+      "scope": [
+        "PIzzaTopping",
+        "CheeseTopping",
+        "MeatTopping",
+        "SeafoodTopping",
+        "VegetableTopping",
+        "MozzarellaTopping",
+        "ParmezanTopping",
+        "HamTopping",
+        "PepperoniTopping",
+        "SalamiTopping",
+        "SpicyBeefTopping",
+        "AnchovyTopping",
+        "PrawnTopping",
+        "TunaTopping",
+        "CaperTopping",
+        "MushroomTopping",
+        "OliveTopping",
+        "OnionTopping",
+        "PapperTopping",
+        "TomatoTopping",
+        "GreenPepperTopping",
+        "JalapenoPepperTopping",
+        "RedPepperTopping"
+      ]
+    },
+    {
+      "id": "b6",
+      "kind": "relation",
+      "kicker": "对象关系",
+      "title": "关系 1 · hasBase",
+      "text": "对象属性「hasBase」（hasBase）表达 （未声明） → （未声明） 的关系。（未填写定义） 逆属性为「isBaseOf」（isBaseOf）。",
+      "anchor": "hasBase",
+      "scope": [
+        "hasBase"
+      ]
+    },
+    {
+      "id": "b7",
+      "kind": "relation",
+      "kicker": "对象关系",
+      "title": "关系 2 · hasIngredient",
+      "text": "对象属性「hasIngredient」（hasIngredient）表达 （未声明） → （未声明） 的关系。（未填写定义） 尚未声明逆属性。",
+      "anchor": "hasIngredient",
+      "scope": [
+        "hasIngredient"
+      ]
+    },
+    {
+      "id": "b8",
+      "kind": "relation",
+      "kicker": "对象关系",
+      "title": "关系 3 · hasTopping",
+      "text": "对象属性「hasTopping」（hasTopping）表达 （未声明） → （未声明） 的关系。（未填写定义） 逆属性为「isToppingOf」（isToppingOf）。",
+      "anchor": "hasTopping",
+      "scope": [
+        "hasTopping"
+      ]
+    },
+    {
+      "id": "b9",
+      "kind": "relation",
+      "kicker": "对象关系",
+      "title": "关系 4 · isBaseOf",
+      "text": "对象属性「isBaseOf」（isBaseOf）表达 （未声明） → （未声明） 的关系。（未填写定义） 逆属性为「hasBase」（hasBase）。",
+      "anchor": "isBaseOf",
+      "scope": [
+        "isBaseOf"
+      ]
+    },
+    {
+      "id": "b10",
+      "kind": "relation",
+      "kicker": "对象关系",
+      "title": "关系 5 · isIngredientOf",
+      "text": "对象属性「isIngredientOf」（isIngredientOf）表达 （未声明） → （未声明） 的关系。（未填写定义） 尚未声明逆属性。",
+      "anchor": "isIngredientOf",
+      "scope": [
+        "isIngredientOf"
+      ]
+    },
+    {
+      "id": "b11",
+      "kind": "relation",
+      "kicker": "对象关系",
+      "title": "关系 6 · isToppingOf",
+      "text": "对象属性「isToppingOf」（isToppingOf）表达 （未声明） → （未声明） 的关系。（未填写定义） 逆属性为「hasTopping」（hasTopping）。",
+      "anchor": "isToppingOf",
+      "scope": [
+        "isToppingOf"
+      ]
+    },
+    {
+      "id": "b12",
+      "kind": "axioms",
+      "kicker": "公理约束",
+      "title": "公理与约束",
+      "text": "本库可推导 47 条公理，其中自定义公理 0 条。 目前没有自定义公理；约束与业务规则尚未显式化。",
+      "anchor": "",
+      "scope": []
+    }
+  ],
+  "annotations": [
+    {
+      "id": 1,
+      "type": "revise",
+      "block": "b3",
+      "quote": "",
+      "requirement": "请为下列缺少中文标签的概念类逐一补充简洁、准确的中文 rdfs:label。只补标签，不改变标识、层级、定义或已有标签；不要翻译错原意，也不要合并概念。",
+      "origin": "skill",
+      "rule": "missing_class_label",
+      "affected": [
+        "AmericanHotPizza",
+        "AnchovyTopping",
+        "CaperTopping",
+        "CheeseTopping",
+        "DeepPanBase",
+        "GreenPepperTopping",
+        "HamTopping",
+        "JalapenoPepperTopping",
+        "MargheritaPizza",
+        "MeatTopping",
+        "MozzarellaTopping",
+        "MushroomTopping",
+        "NamedPizza",
+        "OliveTopping",
+        "OnionTopping",
+        "PapperTopping",
+        "ParmezanTopping",
+        "PepperoniTopping",
+        "Pizza",
+        "PizzaBase",
+        "PIzzaTopping",
+        "PrawnTopping",
+        "RedPepperTopping",
+        "SalamiTopping",
+        "SeafoodTopping",
+        "SohoPizza",
+        "SpicyBeefTopping",
+        "ThinAndCrispyBase",
+        "TomatoTopping",
+        "TunaTopping",
+        "VegetableTopping"
+      ],
+      "allowed_fields": [
+        "label"
+      ],
+      "where": "第 3 段 · 分支 · Pizza",
+      "created_at": "2026-12-21 21:10:44"
+    },
+    {
+      "id": 2,
+      "type": "add",
+      "block": "b3",
+      "quote": "",
+      "requirement": "请为下列缺少定义的概念类补充一句中文 rdfs:comment：说明它代表什么、与上下位概念的区别。仅补定义，不改变标识、标签、层级或其他字段；不得编造来源、数字或标准号。",
+      "origin": "skill",
+      "rule": "missing_class_comment",
+      "affected": [
+        "AmericanHotPizza",
+        "AnchovyTopping",
+        "CaperTopping",
+        "CheeseTopping",
+        "DeepPanBase",
+        "GreenPepperTopping",
+        "HamTopping",
+        "JalapenoPepperTopping",
+        "MargheritaPizza",
+        "MeatTopping",
+        "MozzarellaTopping",
+        "MushroomTopping",
+        "NamedPizza",
+        "OliveTopping",
+        "OnionTopping",
+        "PapperTopping",
+        "ParmezanTopping",
+        "PepperoniTopping",
+        "Pizza",
+        "PizzaBase",
+        "PIzzaTopping",
+        "PrawnTopping",
+        "RedPepperTopping",
+        "SalamiTopping",
+        "SeafoodTopping",
+        "SohoPizza",
+        "SpicyBeefTopping",
+        "ThinAndCrispyBase",
+        "TomatoTopping",
+        "TunaTopping",
+        "VegetableTopping"
+      ],
+      "allowed_fields": [
+        "comment"
+      ],
+      "where": "第 3 段 · 分支 · Pizza",
+      "created_at": "2026-12-21 21:10:44"
+    },
+    {
+      "id": 3,
+      "type": "revise",
+      "block": "b6",
+      "quote": "",
+      "requirement": "请为下列缺少中文标签的对象属性逐一补充准确的中文 rdfs:label（通常用简洁动词或动宾短语）。只补标签，不改标识、定义域、值域或定义。",
+      "origin": "skill",
+      "rule": "missing_relation_label",
+      "affected": [
+        "hasBase",
+        "hasIngredient",
+        "hasTopping",
+        "isBaseOf",
+        "isIngredientOf",
+        "isToppingOf"
+      ],
+      "allowed_fields": [
+        "label"
+      ],
+      "where": "第 6 段 · 关系 1 · hasBase",
+      "created_at": "2026-12-21 21:10:44"
+    },
+    {
+      "id": 4,
+      "type": "add",
+      "block": "b6",
+      "quote": "",
+      "requirement": "请为下列缺少定义的对象属性补充一句中文 rdfs:comment，基于其标识、标签、定义域与值域说明关系的语义。只补定义，不改其他字段；证据不足就不要臆造。",
+      "origin": "skill",
+      "rule": "missing_relation_comment",
+      "affected": [
+        "hasBase",
+        "hasIngredient",
+        "hasTopping",
+        "isBaseOf",
+        "isIngredientOf",
+        "isToppingOf"
+      ],
+      "allowed_fields": [
+        "comment"
+      ],
+      "where": "第 6 段 · 关系 1 · hasBase",
+      "created_at": "2026-12-21 21:10:44"
+    },
+    {
+      "id": 5,
+      "type": "revise",
+      "block": "b6",
+      "quote": "",
+      "requirement": "请根据对象属性的标识、标签、定义与值域，为下列缺少定义域的对象属性补充其定义域（概念类 id 数组）。定义域必须引用已有或本次新增的合法概念类；无法从现有模型推断时把该条标 blocked 并说明，不要猜测。",
+      "origin": "skill",
+      "rule": "missing_relation_domain",
+      "affected": [
+        "hasBase",
+        "hasIngredient",
+        "hasTopping",
+        "isBaseOf",
+        "isIngredientOf",
+        "isToppingOf"
+      ],
+      "allowed_fields": [
+        "domain"
+      ],
+      "where": "第 6 段 · 关系 1 · hasBase",
+      "created_at": "2026-12-21 21:10:44"
+    },
+    {
+      "id": 6,
+      "type": "revise",
+      "block": "b6",
+      "quote": "",
+      "requirement": "请根据对象属性的标识、标签、定义与定义域，为下列缺少值域的对象属性补充其值域（概念类 id 数组）。值域必须引用已有或本次新增的合法概念类；无法从现有模型推断时把该条标 blocked 并说明，不要猜测。",
+      "origin": "skill",
+      "rule": "missing_relation_range",
+      "affected": [
+        "hasBase",
+        "hasIngredient",
+        "hasTopping",
+        "isBaseOf",
+        "isIngredientOf",
+        "isToppingOf"
+      ],
+      "allowed_fields": [
+        "range"
+      ],
+      "where": "第 6 段 · 关系 1 · hasBase",
+      "created_at": "2026-12-21 21:10:44"
+    },
+    {
+      "id": 7,
+      "type": "add",
+      "block": "b7",
+      "quote": "",
+      "requirement": "以下对象属性尚未声明逆属性。请逐一判断并补充语义准确、命名规范、双向互指的逆属性：可以为原关系新增一个逆属性（新属性的定义域=原关系的值域、值域=原关系的定义域、inverse=原属性 id，并把原属性的 inverse 指向新属性），也可以在已有对象属性确实互为逆关系时把两者双向关联。新增属性必须有中文标签与中文定义。确实不需要逆属性的关系，请把该条标 rejected 并说明理由。",
+      "origin": "skill",
+      "rule": "missing_inverse",
+      "affected": [
+        "hasIngredient",
+        "isIngredientOf"
+      ],
+      "allowed_fields": [
+        "inverse"
+      ],
+      "where": "第 7 段 · 关系 2 · hasIngredient",
+      "created_at": "2026-12-21 21:10:44"
+    }
+  ],
+  "ledger": [],
+  "checks": {},
+  "health_before": {
+    "score": 26,
+    "grade": "待完善",
+    "basis": "百分制启发式建模就绪度：定义清晰度 25 + 关系完备度 25 + 属性规范度 15 + 层次连通度 20 + 公理与一致性 15；用于定位短板与对比修订前后，不等同于描述逻辑推理或形式化正确性证明。",
+    "dimensions": [
+      {
+        "key": "clarity",
+        "label": "定义清晰度",
+        "score": 0,
+        "max": 25,
+        "ratio": 0,
+        "detail": "概念类中文标签 0%（0/31）· 定义 0%（0/31）· 唯一标签 0% · 无同名标签",
+        "advice": "优先补齐概念类中文标签、定义，并消歧同名概念"
+      },
+      {
+        "key": "relation",
+        "label": "关系完备度",
+        "score": 4,
+        "max": 25,
+        "ratio": 0.16,
+        "detail": "对象属性 6 个 · 中文标签 0% · 定义域 0% · 值域 0% · 定义 0% · 逆属性 67%（4/6）",
+        "advice": "建议补充语义准确且双向互指的逆属性"
+      },
+      {
+        "key": "attribute",
+        "label": "属性规范度",
+        "score": 0,
+        "max": 15,
+        "ratio": 0,
+        "detail": "数据属性 0 个 · 中文标签 0% · 定义域 0% · 定义 0% · 值域 0%",
+        "advice": ""
+      },
+      {
+        "key": "hierarchy",
+        "label": "层次连通度",
+        "score": 14,
+        "max": 20,
+        "ratio": 0.7,
+        "detail": "已接入层次的概念类 31/31（100%）· 参与关系的概念类 0/31（0%）· 层级环 无",
+        "advice": "建议为孤立概念类找到合适的父类或关系端点"
+      },
+      {
+        "key": "formal",
+        "label": "公理与一致性",
+        "score": 8,
+        "max": 15,
+        "ratio": 0.5333,
+        "detail": "自动校验提示 37 条 · 可推导公理 47 条 · 自定义公理 0 条",
+        "advice": "建议先处理基础校验提示，再补充约束公理"
+      }
+    ],
+    "metrics": {
+      "classes": 31,
+      "object_properties": 6,
+      "data_properties": 0,
+      "individuals": 0,
+      "axioms": 47,
+      "custom_axioms": 0,
+      "warnings": 37,
+      "duplicate_labels": 0,
+      "missing_labels": 37,
+      "missing_comments": 37,
+      "missing_inverses": 2
+    }
+  },
+  "health_after": {},
+  "comparison": {},
+  "attempts": [],
+  "rework_count": 0,
+  "engine": "",
+  "error": "",
+  "result_ontology_id": "",
+  "created_at": "2026-12-21 21:10:44",
+  "updated_at": "2026-12-21 21:10:44",
+  "status_label": "待确认批注",
+  "annotation_types": {
+    "issue": {
+      "label": "问题",
+      "color": "amber"
+    },
+    "revise": {
+      "label": "修改",
+      "color": "blue"
+    },
+    "add": {
+      "label": "补充",
+      "color": "green"
+    },
+    "question": {
+      "label": "提问",
+      "color": "orange"
+    }
+  },
+  "delta": null
+}

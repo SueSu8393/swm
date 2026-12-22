@@ -105,6 +105,35 @@ CREATE TABLE IF NOT EXISTS skill_projects (
 
 CREATE INDEX IF NOT EXISTS idx_skill_projects_skill ON skill_projects(skill_id, updated_at DESC);
 
+-- doc-review-loop × SWM 本体建模：每轮审阅独立快照、批注、台账与双检证据。
+-- 原始本体库仅作为只读快照来源；交付时另建修订副本，绝不覆盖原库。
+CREATE TABLE IF NOT EXISTS ontology_review_sessions (
+    id                  TEXT PRIMARY KEY,
+    ontology_id         TEXT NOT NULL,
+    ontology_name       TEXT NOT NULL DEFAULT '',
+    revision_no         INTEGER NOT NULL DEFAULT 1,
+    status              TEXT NOT NULL DEFAULT 'draft',
+    base_json           TEXT NOT NULL,
+    blocks_json         TEXT NOT NULL DEFAULT '[]',
+    annotations_json    TEXT NOT NULL DEFAULT '[]',
+    ledger_json         TEXT NOT NULL DEFAULT '[]',
+    checks_json         TEXT NOT NULL DEFAULT '{}',
+    health_before_json  TEXT NOT NULL DEFAULT '{}',
+    health_after_json   TEXT NOT NULL DEFAULT '{}',
+    revised_json        TEXT,
+    comparison_json     TEXT NOT NULL DEFAULT '[]',
+    attempts_json       TEXT NOT NULL DEFAULT '[]',
+    rework_count        INTEGER NOT NULL DEFAULT 0,
+    engine              TEXT NOT NULL DEFAULT '',
+    error               TEXT NOT NULL DEFAULT '',
+    result_ontology_id  TEXT NOT NULL DEFAULT '',
+    created_at          TEXT NOT NULL DEFAULT '',
+    updated_at          TEXT NOT NULL DEFAULT ''
+);
+
+CREATE INDEX IF NOT EXISTS idx_ontology_reviews_ontology
+    ON ontology_review_sessions(ontology_id, updated_at DESC);
+
 -- ---------------------------------------------------------------------------
 -- 全局智能体：每个访客在每个模块各有一条独立线程；切模块隐藏而不丢失。
 -- ---------------------------------------------------------------------------

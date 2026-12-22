@@ -65,6 +65,15 @@
     }
   }
 
+  function currentOntologyId() {
+    try {
+      const current = window.SwmOntology?.current?.();
+      return current && current.id ? current.id : null;
+    } catch {
+      return null;
+    }
+  }
+
   async function api(url, options = {}) {
     const opts = { ...options, headers: { Accept: 'application/json', ...(options.headers || {}) } };
     if (opts.body && typeof opts.body !== 'string') {
@@ -208,7 +217,10 @@
     const module = meta.module || {};
     const modelMode = meta.mode === 'model';
     $('#ga-sub').textContent = `当前：${module.title} · ${modelMode ? '模型模式' : '本地导览'}`;
-    $('#ga-context-text').textContent = `已进入「${module.title}」 · 切换模块后面板收起，返回时恢复本模块对话`;
+    if (!state.panel?.classList.contains('is-skill-rich')) {
+      $('#ga-context-text').textContent = `已进入「${module.title}」 · 切换模块后面板收起，返回时恢复本模块对话`;
+      $('#ga-context-text').removeAttribute('title');
+    }
     const mode = $('#ga-mode');
     mode.textContent = modelMode ? '模型就绪' : '本地导览';
     mode.dataset.mode = modelMode ? 'model' : 'guide';
@@ -218,12 +230,26 @@
     $('#ga-orb').title = `${meta.name} · ${module.title}`;
     $('#ga-orb').setAttribute('aria-label', `打开${meta.name}（${module.title}）`);
     $('#ga-orb-tip').textContent = `${meta.name} · ${module.title}`;
+    const skillChip = $('#ga-skillchip');
+    if (skillChip) {
+      const skill = module.skill;
+      if (skill && skill.active) {
+        skillChip.hidden = false;
+        $('#ga-skillchip-name').textContent = skill.display_name || skill.code || 'Skill';
+        $('#ga-skillchip-desc').textContent = skill.subtitle || skill.name || '已启用';
+        skillChip.title = `${skill.badge || skill.name || skill.code} 已启用：回答将按该 Skill 的方法组织。`;
+      } else {
+        skillChip.hidden = true;
+        skillChip.removeAttribute('title');
+      }
+    }
     renderPresets();
     if (!state.messages.length) renderMessages();
   }
 
   function renderPresets() {
-    const wrap = $('#ga-presets');
+    // 本体库教程入口是静态按钮，与动态预设问题共用快捷行；只重绘预设列表，避免把教程入口冲掉。
+    const wrap = $('#ga-preset-list') || $('#ga-presets');
     const presets = state.meta?.module?.presets || [];
     wrap.innerHTML = presets
       .map((prompt) => `<button type="button" class="ga-preset" data-ga-preset="${esc(prompt)}" title="${esc(prompt)}"${state.sending ? ' disabled' : ''}>${esc(prompt)}</button>`)
@@ -243,10 +269,15 @@
   function assistantMeta(msg) {
     const meta = msg.metadata || {};
     if (msg.pending) return state.pendingStage || '正在思考';
-    if (meta.welcome) return `${state.meta?.model?.label || 'SWM'} · 当前模块`;
+    if (meta.welcome) {
+      const skill = state.meta?.module?.skill;
+      return skill && skill.active
+        ? `${skill.display_name || 'Skill'} · ${skill.subtitle || '已启用'}`
+        : `${state.meta?.model?.label || 'SWM'} · 当前模块`;
+    }
     if (msg.error || meta.mode === 'error') return '未能回答';
-    if (meta.mode === 'guide') return '本地导览 · 未调用模型';
-    return `${meta.model || state.meta?.model?.model || '模型'} · ${meta.runtime || state.meta?.model?.label || 'DeepSeek Harness'}`;
+    if (meta.mode === 'skill') return 'doc-review-loop · 统一建模审阅模板';
+    return meta.mode === 'guide' ? '本地导览 · 未调用模型' : `${meta.model || state.meta?.model?.model || '模型'} · ${meta.runtime || state.meta?.model?.label || 'DeepSeek Harness'}`;
   }
 
   function messageMarkup(msg) {
@@ -263,11 +294,14 @@
     }
     const time = msg.pending ? '' : formatTime(msg.created_at || msg.metadata?.created_at);
     const meta = `${assistantMeta(msg)}${time ? ` · ${time}` : ''}`;
+    const skillBadge = !isUser && !msg.pending && msg.metadata?.skill
+      ? `<span class="ga-msg__skill">SKILL · ${esc(msg.metadata.skill.display_name || msg.metadata.skill.code || '已启用')}</span>`
+      : '';
     return `<div class="ga-msg ${isUser ? 'is-user' : 'is-assistant'}${msg.error ? ' is-error' : ''}">
       ${avatar}
       <div class="ga-msg__body">
         <div class="ga-bubble">${content}</div>
-        <div class="ga-msg__meta">${esc(meta)}</div>
+        <div class="ga-msg__meta">${skillBadge}<span>${esc(meta)}</span></div>
       </div>
     </div>`;
   }
@@ -293,6 +327,31 @@
       return;
     }
     wrap.innerHTML = state.messages.map(messageMarkup).join('');
+  }
+
+  // ------------------------------------------------------------------------
+  // doc-review-loop：技能问答仍属于这个公共智能体，只是回答区域换成建模审阅模板。
+  // 模板控制器在 ontology-skill.js 中，通过下面很窄的接口挂载/收起。
+  // ------------------------------------------------------------------------
+  function latestAssistantMessage() {
+    for (let i = state.messages.length - 1; i >= 0; i -= 1) {
+      if (state.messages[i].role === 'assistant' && !state.messages[i].pending) return state.messages[i];
+    }
+    return null;
+  }
+
+  function restoreAgentTemplate() {
+    const skill = window.SwmOntologySkill;
+    if (!skill || typeof skill.openFromAgent !== 'function') return false;
+    // 面板已收起时不要复活 Skill 模板：is-skill-rich 会再次隐藏右下角悬浮入口。
+    if (!state.root.classList.contains('is-open')) return false;
+    const last = latestAssistantMessage();
+    const template = last && !last.error ? last.metadata?.template : null;
+    if (template && template.kind === 'doc-review-loop' && template.session) {
+      return skill.openFromAgent(template.session, last.content || '');
+    }
+    if (typeof skill.isActive === 'function' && skill.isActive()) skill.hideFromAgent();
+    return false;
   }
 
   function scrollBottom() {
@@ -352,6 +411,7 @@
         renderMessages();
         renderPresets();
         scrollBottom();
+        if (!state.sending) restoreAgentTemplate();
       }
     })();
     await state.opening;
@@ -363,6 +423,9 @@
     state.root.classList.remove('is-open');
     state.panel.setAttribute('aria-hidden', 'true');
     state.orb.setAttribute('aria-expanded', 'false');
+    // 收起面板时一并退出 doc-review-loop 等内嵌 Skill 模板；否则根部残留
+    // is-skill-rich，.ga-orb 会保持 opacity:0 / pointer-events:none，入口再也点不开。
+    window.SwmOntologySkill?.hideFromAgent?.();
     closeSettings();
   }
 
@@ -379,6 +442,7 @@
       const params = new URLSearchParams({ visitor_id: state.visitorId, path: window.location.pathname });
       await api(`/api/agent/history?${params.toString()}`, { method: 'DELETE' });
       state.messages = [];
+      window.SwmOntologySkill?.hideFromAgent?.();
       renderMessages();
       scrollBottom();
     } catch (error) {
@@ -418,6 +482,9 @@
     }
     state.input.value = '';
     autoResize();
+    // 新的提问先让位给普通会话中的“正在思考”；若回答的是 Skill 动作，
+    // done 事件会带回 template，再把同一个面板展开成建模审阅模板。
+    if (window.SwmOntologySkill?.isActive?.()) window.SwmOntologySkill.hideFromAgent();
     const now = new Date();
     const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
     const userMessage = { role: 'user', content: text, created_at: stamp, metadata: {} };
@@ -436,6 +503,7 @@
           path: window.location.pathname,
           message: text,
           project_id: designProjectId(),
+          ontology_id: currentOntologyId(),
         }),
       });
       if (!response.ok) {
@@ -472,6 +540,8 @@
           if (event.reply) assistant.content = event.reply;
           assistant.created_at = event.created_at || stamp;
           assistant.metadata = { mode: event.mode, model: event.model, created_at: event.created_at };
+          if (event.skill) assistant.metadata.skill = event.skill;
+          if (event.template) assistant.metadata.template = event.template;
         } else if (event.type === 'error') {
           failure = new Error(event.message || '智能体暂时无法回答');
         }
@@ -507,6 +577,14 @@
       updateSendButton();
       renderMessages();
       scrollBottom();
+      const template = !assistant.error ? assistant.metadata?.template : null;
+      if (
+        state.root.classList.contains('is-open')
+        && template && template.kind === 'doc-review-loop' && template.session
+        && window.SwmOntologySkill?.openFromAgent
+      ) {
+        window.SwmOntologySkill.openFromAgent(template.session, assistant.content || '');
+      }
       state.input.focus({ preventScroll: true });
     }
   }
@@ -744,6 +822,7 @@
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape') return;
       if (document.querySelector('dialog[open]')) return;
+      if (document.querySelector('#ga-tutorial-modal:not([hidden])')) return;
       if (state.root.classList.contains('is-open')) closePanel();
     });
     window.addEventListener('resize', () => {
@@ -757,6 +836,29 @@
       state.metaStale = true;
       if (state.root.classList.contains('is-open')) loadMeta(true).catch(() => {});
     });
+    window.addEventListener('swm:skill-view-sync', (event) => {
+      const detail = event.detail || {};
+      if (!detail.session) return;
+      const last = latestAssistantMessage();
+      if (!last) return;
+      last.metadata = last.metadata || {};
+      last.metadata.template = { kind: 'doc-review-loop', session: detail.session };
+      if (state.meta?.module?.skill?.active) last.metadata.skill = state.meta.module.skill;
+      if (detail.reply) last.content = detail.reply;
+    });
+    window.addEventListener('swm:skill-view-closed', () => {
+      if (!state.meta) return;
+      const target = $('#ga-context-text');
+      if (target) {
+        target.textContent = `已进入「${state.meta.module.title}」 · 切换模块后面板收起，返回时恢复本模块对话`;
+        target.removeAttribute('title');
+      }
+      // 在模板内完成批注 / 修订后回到普通会话时，让气泡摘要立即反映最新状态。
+      if (state.messages.length && !state.sending) {
+        renderMessages();
+        scrollBottom();
+      }
+    });
   }
 
   function init() {
@@ -766,6 +868,14 @@
     state.input = $('#ga-input');
     if (!state.root || !state.orb || !state.panel || !state.input) return;
     state.visitorId = getVisitorId();
+    // 公共智能体是唯一入口：模板内的“开始新一轮”仍通过同一问答发送。
+    window.SwmGlobalAgent = Object.freeze({
+      send(text) {
+        const value = String(text || '').trim();
+        if (value) sendMessage(value);
+      },
+      isOpen() { return state.root.classList.contains('is-open'); },
+    });
     loadPosition();
     bindEvents();
     updateSendButton();

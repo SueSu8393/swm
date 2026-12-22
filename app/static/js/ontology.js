@@ -288,6 +288,9 @@
       if (graphSearch) graphSearch.value = '';
       renderAll();
       setLoading(false);
+      window.dispatchEvent(new CustomEvent('swm:ontology-loaded', {
+        detail: { id, name: data.ontology && data.ontology.meta ? data.ontology.meta.name : '' },
+      }));
       return true;
     } catch (error) {
       if (token !== state.loadToken) return false;
@@ -303,6 +306,7 @@
       const data = await api(`${API}/list`);
       state.list = data.items || [];
       renderLibraryList();
+      window.dispatchEvent(new CustomEvent('swm:ontology-list-updated', { detail: { total: state.list.length } }));
       return true;
     } catch (error) {
       if (showError) toast(`本体库列表刷新失败：${error.message}`, 'warn');
@@ -384,7 +388,8 @@
   }
 
   async function switchLibrary(nextId) {
-    if (!nextId || nextId === state.currentId) return;
+    if (!nextId) return false;
+    if (nextId === state.currentId) return true;
     if (state.dirty) {
       const ok = await askConfirm({
         title: '切换本体库',
@@ -392,9 +397,9 @@
         confirmLabel: '放弃并切换',
         danger: true,
       });
-      if (!ok) return;
+      if (!ok) return false;
     }
-    await loadOntology(nextId);
+    return await loadOntology(nextId);
   }
 
   function showTreeMessage(message) {
@@ -3355,6 +3360,22 @@
   /* ------------------------------------------------------------------------
      启动
      ------------------------------------------------------------------------ */
+  // 供同页的 Skill 审阅台使用的窄桥：只暴露打开修订副本与提示，不暴露可写内部状态。
+  window.SwmOntology = Object.freeze({
+    async openLibrary(id) {
+      if (!id) return false;
+      await refreshList();
+      const ok = await switchLibrary(id);
+      return !!ok && state.currentId === id;
+    },
+    current() {
+      return state.current && state.current.meta
+        ? { id: state.currentId, name: state.current.meta.name || '', dirty: !!state.dirty }
+        : null;
+    },
+    toast,
+  });
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init, { once: true });
   } else {

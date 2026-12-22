@@ -1,0 +1,355 @@
+@prefix : <https://ontology.kingsware.cn/pizza#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://ontology.kingsware.cn/pizza> a owl:Ontology ;
+    rdfs:label "Pizza 披萨本体"@zh ;
+    rdfs:comment "披萨领域的示例本体：以披萨、披萨饼底、披萨顶料及其细分类组成分类层次，并补充了对象属性、数据属性、命名个体样例、属性限制与不相交公理。用于验证 SWM 本体工作台的建模、保存、导出与 Skill 审阅闭环。"@zh ;
+    owl:versionInfo "1.1.0" .
+
+:AmericanHotPizza a owl:Class ;
+    rdfs:label "美式辣味披萨"@zh ;
+    rdfs:comment "具名披萨中的辣味品种，模型要求其使用披萨饼底，并至少包含墨西哥辣椒、莫扎里拉奶酪、意式辣香肠和番茄四种顶料；原文件缺少饼底与意式辣香肠约束，本次已补充。"@zh ;
+    rdfs:subClassOf :NamedPizza ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :hasBase ; owl:someValuesFrom :PizzaBase ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :hasTopping ; owl:someValuesFrom :JalapenoPepperTopping ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :hasTopping ; owl:someValuesFrom :MozzarellaTopping ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :hasTopping ; owl:someValuesFrom :PepperoniTopping ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :hasTopping ; owl:someValuesFrom :TomatoTopping ] .
+
+:AnchovyTopping a owl:Class ;
+    rdfs:label "凤尾鱼配料"@zh ;
+    rdfs:comment "一种海鲜类披萨配料，属于海鲜配料的下位概念，指用凤尾鱼制成的配料。"@zh ;
+    rdfs:subClassOf :SeafoodTopping .
+
+:CaperTopping a owl:Class ;
+    rdfs:label "酸豆配料"@zh ;
+    rdfs:comment "一种蔬菜类披萨配料，属于蔬菜配料的下位概念，指用酸豆制成的配料。"@zh ;
+    rdfs:subClassOf :VegetableTopping .
+
+:CheeseTopping a owl:Class ;
+    rdfs:label "奶酪配料"@zh ;
+    rdfs:comment "一种披萨配料，属于披萨配料的下位概念，指奶酪类配料，与肉类、蔬菜、海鲜等配料并列。"@zh ;
+    rdfs:subClassOf :PizzaTopping ;
+    owl:disjointWith :MeatTopping ;
+    owl:disjointWith :SeafoodTopping ;
+    owl:disjointWith :VegetableTopping .
+
+:DeepPanBase a owl:Class ;
+    rdfs:label "厚底饼底"@zh ;
+    rdfs:comment "一种厚实、松软的披萨饼底，与薄脆饼底并列，同属披萨饼底的直接子类。"@zh ;
+    rdfs:subClassOf :PizzaBase .
+
+:GreenPepperTopping a owl:Class ;
+    rdfs:label "青椒配料"@zh ;
+    rdfs:comment "一种椒类披萨配料，属于椒类配料的下位概念，指用青椒制成的配料。"@zh ;
+    rdfs:subClassOf :PepperTopping .
+
+:HamTopping a owl:Class ;
+    rdfs:label "火腿配料"@zh ;
+    rdfs:comment "一种肉类披萨配料，属于肉类配料的下位概念，指用火腿制成的配料。"@zh ;
+    rdfs:subClassOf :MeatTopping .
+
+:JalapenoPepperTopping a owl:Class ;
+    rdfs:label "墨西哥辣椒配料"@zh ;
+    rdfs:comment "一种椒类披萨配料，属于椒类配料的下位概念，指用墨西哥辣椒制成的配料。"@zh ;
+    rdfs:subClassOf :PepperTopping .
+
+:MargheritaPizza a owl:Class ;
+    rdfs:label "玛格丽特披萨"@zh ;
+    rdfs:comment "具名披萨的一种经典品种，模型要求其使用披萨饼底，并至少包含莫扎里拉奶酪和番茄两种顶料。"@zh ;
+    rdfs:subClassOf :NamedPizza ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :hasBase ; owl:someValuesFrom :PizzaBase ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :hasTopping ; owl:someValuesFrom :MozzarellaTopping ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :hasTopping ; owl:someValuesFrom :TomatoTopping ] .
+
+:MeatTopping a owl:Class ;
+    rdfs:label "肉类配料"@zh ;
+    rdfs:comment "披萨顶料中肉类配料的上位概念，下位概念包括火腿、意式辣香肠、萨拉米香肠和香辣牛肉等肉类配料。"@zh ;
+    rdfs:subClassOf :PizzaTopping ;
+    owl:disjointWith :CheeseTopping ;
+    owl:disjointWith :SeafoodTopping ;
+    owl:disjointWith :VegetableTopping .
+
+:MozzarellaTopping a owl:Class ;
+    rdfs:label "莫扎里拉奶酪配料"@zh ;
+    rdfs:comment "一种奶酪类披萨配料，属于奶酪配料的下位概念，指用莫扎里拉奶酪制成的配料。"@zh ;
+    rdfs:subClassOf :CheeseTopping .
+
+:MushroomTopping a owl:Class ;
+    rdfs:label "蘑菇配料"@zh ;
+    rdfs:comment "一种蔬菜类披萨配料，属于蔬菜配料的下位概念，指用蘑菇制成的配料。"@zh ;
+    rdfs:subClassOf :VegetableTopping .
+
+:NamedPizza a owl:Class ;
+    rdfs:label "具名披萨"@zh ;
+    rdfs:comment "具有明确品种名称的披萨，是披萨的直接子类，也是美式辣味披萨、玛格丽特披萨、苏豪披萨等具体品种的上位概念。"@zh ;
+    rdfs:subClassOf :Pizza .
+
+:OliveTopping a owl:Class ;
+    rdfs:label "橄榄配料"@zh ;
+    rdfs:comment "一种蔬菜类披萨配料，属于蔬菜配料的下位概念，指用橄榄制成的配料。"@zh ;
+    rdfs:subClassOf :VegetableTopping .
+
+:OnionTopping a owl:Class ;
+    rdfs:label "洋葱配料"@zh ;
+    rdfs:comment "一种蔬菜类披萨配料，属于蔬菜配料的下位概念，指用洋葱制成的配料。"@zh ;
+    rdfs:subClassOf :VegetableTopping .
+
+:PepperTopping a owl:Class ;
+    rdfs:label "椒类配料"@zh ;
+    rdfs:comment "蔬菜类披萨配料中椒类配料的上位概念，下位概念包括青椒、红椒和墨西哥辣椒配料。"@zh ;
+    rdfs:subClassOf :VegetableTopping .
+
+:ParmesanTopping a owl:Class ;
+    rdfs:label "帕尔玛奶酪配料"@zh ;
+    rdfs:comment "一种奶酪类披萨配料，属于奶酪配料的下位概念，指用帕尔玛奶酪制成的配料。"@zh ;
+    rdfs:subClassOf :CheeseTopping .
+
+:PepperoniTopping a owl:Class ;
+    rdfs:label "意式辣香肠配料"@zh ;
+    rdfs:comment "一种肉类披萨配料，属于肉类配料的下位概念，指用意式辣香肠制成的配料。"@zh ;
+    rdfs:subClassOf :MeatTopping .
+
+:Pizza a owl:Class ;
+    rdfs:label "披萨"@zh ;
+    rdfs:comment "本体的核心领域概念，指以饼底和顶料组成的餐品。它是具名披萨的上位概念，与披萨组成要素互斥；模型要求每个披萨恰有一个饼底并至少有一种顶料。"@zh ;
+    owl:disjointWith :PizzaComponent ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :hasBase ; owl:cardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :PizzaBase ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :hasTopping ; owl:someValuesFrom :PizzaTopping ] .
+
+:PizzaBase a owl:Class ;
+    rdfs:label "披萨饼底"@zh ;
+    rdfs:comment "披萨所用的饼底，属于披萨组成要素，是厚底饼底与薄脆饼底的直接父类。"@zh ;
+    rdfs:subClassOf :PizzaComponent ;
+    owl:disjointWith :PizzaTopping .
+
+:PizzaTopping a owl:Class ;
+    rdfs:label "披萨顶料"@zh ;
+    rdfs:comment "铺在披萨上的顶料（广义配料）的总类，属于披萨组成要素，与披萨饼底并列；下位概念包括奶酪、肉类、海鲜和蔬菜四类顶料。"@zh ;
+    rdfs:subClassOf :PizzaComponent ;
+    owl:disjointWith :PizzaBase .
+
+:PrawnTopping a owl:Class ;
+    rdfs:label "虾仁配料"@zh ;
+    rdfs:comment "一种海鲜类披萨配料，属于海鲜配料的下位概念，指用虾仁制成的配料。"@zh ;
+    rdfs:subClassOf :SeafoodTopping .
+
+:RedPepperTopping a owl:Class ;
+    rdfs:label "红椒配料"@zh ;
+    rdfs:comment "一种椒类披萨配料，属于椒类配料的下位概念，指用红椒制成的配料。"@zh ;
+    rdfs:subClassOf :PepperTopping .
+
+:SalamiTopping a owl:Class ;
+    rdfs:label "萨拉米香肠配料"@zh ;
+    rdfs:comment "一种肉类披萨配料，属于肉类配料的下位概念，指用萨拉米香肠制成的配料。"@zh ;
+    rdfs:subClassOf :MeatTopping .
+
+:SeafoodTopping a owl:Class ;
+    rdfs:label "海鲜配料"@zh ;
+    rdfs:comment "一种披萨配料，属于披萨配料的下位概念，指海鲜类配料，是凤尾鱼、虾仁和金枪鱼配料的上位概念。"@zh ;
+    rdfs:subClassOf :PizzaTopping ;
+    owl:disjointWith :CheeseTopping ;
+    owl:disjointWith :MeatTopping ;
+    owl:disjointWith :VegetableTopping .
+
+:SohoPizza a owl:Class ;
+    rdfs:label "苏豪披萨"@zh ;
+    rdfs:comment "具名披萨的一种特色品种，模型要求其使用披萨饼底，并至少包含莫扎里拉奶酪、橄榄和番茄三种顶料；原文件缺少饼底约束，本次已补充。"@zh ;
+    rdfs:subClassOf :NamedPizza ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :hasBase ; owl:someValuesFrom :PizzaBase ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :hasTopping ; owl:someValuesFrom :MozzarellaTopping ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :hasTopping ; owl:someValuesFrom :OliveTopping ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :hasTopping ; owl:someValuesFrom :TomatoTopping ] .
+
+:SpicyBeefTopping a owl:Class ;
+    rdfs:label "香辣牛肉配料"@zh ;
+    rdfs:comment "一种肉类披萨配料，属于肉类配料的下位概念，指用香辣牛肉制成的配料。"@zh ;
+    rdfs:subClassOf :MeatTopping .
+
+:ThinAndCrispyBase a owl:Class ;
+    rdfs:label "薄脆饼底"@zh ;
+    rdfs:comment "一种薄而酥脆的披萨饼底，与厚底饼底并列，同属披萨饼底的直接子类。"@zh ;
+    rdfs:subClassOf :PizzaBase .
+
+:TomatoTopping a owl:Class ;
+    rdfs:label "番茄配料"@zh ;
+    rdfs:comment "一种蔬菜类披萨配料，属于蔬菜配料的下位概念，指用番茄制成的配料。"@zh ;
+    rdfs:subClassOf :VegetableTopping .
+
+:TunaTopping a owl:Class ;
+    rdfs:label "金枪鱼配料"@zh ;
+    rdfs:comment "一种海鲜类披萨配料，属于海鲜配料的下位概念，指用金枪鱼制成的配料。"@zh ;
+    rdfs:subClassOf :SeafoodTopping .
+
+:VegetableTopping a owl:Class ;
+    rdfs:label "蔬菜配料"@zh ;
+    rdfs:comment "一种披萨配料，属于披萨配料的下位概念，指蔬菜类配料，是酸豆、蘑菇、橄榄、洋葱、椒类和番茄配料的上位概念。"@zh ;
+    rdfs:subClassOf :PizzaTopping ;
+    owl:disjointWith :CheeseTopping ;
+    owl:disjointWith :MeatTopping ;
+    owl:disjointWith :SeafoodTopping .
+
+:PizzaComponent a owl:Class ;
+    rdfs:label "披萨组成要素"@zh ;
+    rdfs:comment "可组成披萨的实体总类，是披萨饼底与披萨顶料的共同父类；它使通用关系 hasIngredient 的值域同时覆盖饼底与顶料，并与披萨本身互斥。"@zh ;
+    owl:disjointWith :Pizza .
+
+:hasBase a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "使用饼底"@zh ;
+    rdfs:comment "披萨与其饼底之间的关系，表示某披萨使用某个披萨饼底；它是 hasIngredient 的子属性，逆属性为 isBaseOf。每个披萨在该模型中恰有一个饼底。"@zh ;
+    rdfs:domain :Pizza ;
+    rdfs:range :PizzaBase ;
+    rdfs:subPropertyOf :hasIngredient ;
+    owl:inverseOf :isBaseOf .
+
+:hasIngredient a owl:ObjectProperty ;
+    rdfs:label "含食材"@zh ;
+    rdfs:comment "披萨与其所用食材之间的通用关系，表示某披萨含有某个披萨组成要素（饼底或顶料）。它是 hasBase 与 hasTopping 的上位属性，逆属性为 isIngredientOf。"@zh ;
+    rdfs:domain :Pizza ;
+    rdfs:range :PizzaComponent ;
+    owl:inverseOf :isIngredientOf .
+
+:hasTopping a owl:ObjectProperty ;
+    rdfs:label "含顶料"@zh ;
+    rdfs:comment "披萨与其顶料之间的关系，表示某披萨使用某种披萨顶料作为配料；它是 hasIngredient 的子属性，逆属性为 isToppingOf。"@zh ;
+    rdfs:domain :Pizza ;
+    rdfs:range :PizzaTopping ;
+    rdfs:subPropertyOf :hasIngredient ;
+    owl:inverseOf :isToppingOf .
+
+:isBaseOf a owl:ObjectProperty, owl:InverseFunctionalProperty ;
+    rdfs:label "是……的饼底"@zh ;
+    rdfs:comment "披萨饼底与使用它的披萨之间的关系，表示某披萨饼底被某披萨使用；它是 isIngredientOf 的子属性，逆属性为 hasBase。"@zh ;
+    rdfs:domain :PizzaBase ;
+    rdfs:range :Pizza ;
+    rdfs:subPropertyOf :isIngredientOf ;
+    owl:inverseOf :hasBase .
+
+:isIngredientOf a owl:ObjectProperty ;
+    rdfs:label "是……的食材"@zh ;
+    rdfs:comment "披萨组成要素与使用它的披萨之间的通用关系，表示某披萨饼底或顶料被某披萨使用。它是 isBaseOf 与 isToppingOf 的上位属性，逆属性为 hasIngredient。"@zh ;
+    rdfs:domain :PizzaComponent ;
+    rdfs:range :Pizza ;
+    owl:inverseOf :hasIngredient .
+
+:isToppingOf a owl:ObjectProperty ;
+    rdfs:label "是……的顶料"@zh ;
+    rdfs:comment "披萨顶料与使用它的披萨之间的关系，表示某披萨顶料被某披萨使用；它是 isIngredientOf 的子属性，逆属性为 hasTopping。"@zh ;
+    rdfs:domain :PizzaTopping ;
+    rdfs:range :Pizza ;
+    rdfs:subPropertyOf :isIngredientOf ;
+    owl:inverseOf :hasTopping .
+
+:hasName a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "名称"@zh ;
+    rdfs:comment "披萨在菜单或配方中展示的名称，取值为字符串。"@zh ;
+    rdfs:domain :Pizza ;
+    rdfs:range xsd:string .
+
+:hasMenuPrice a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "菜单价格"@zh ;
+    rdfs:comment "一份披萨的菜单标价，取值为十进制数值。本模型只记录数值，不绑定币种，也不预设任何具体价格。"@zh ;
+    rdfs:domain :Pizza ;
+    rdfs:range xsd:decimal .
+
+:hasCalorieValue a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "热量值"@zh ;
+    rdfs:comment "一份披萨所含能量的整数数值字段，约定单位为千卡。本模型只声明计量字段，不对具体披萨作营养事实断言。"@zh ;
+    rdfs:domain :Pizza ;
+    rdfs:range xsd:integer .
+
+:isVegetarian a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "是否素食"@zh ;
+    rdfs:comment "表示披萨配方是否符合素食要求的布尔值字段；true 表示建模者认定为素食，false 表示非素食。"@zh ;
+    rdfs:domain :Pizza ;
+    rdfs:range xsd:boolean .
+
+:hasSpicinessLevel a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "辣度等级"@zh ;
+    rdfs:comment "表示披萨辣度等级的整数建模字段，数值越大表示越辣，具体等级尺度由使用方约定。"@zh ;
+    rdfs:domain :Pizza ;
+    rdfs:range xsd:integer .
+
+:margheritaPizzaSample a owl:NamedIndividual, :MargheritaPizza ;
+    rdfs:label "玛格丽特披萨样例"@zh ;
+    rdfs:comment "演示与往返测试用的合成样例个体，不是真实门店数据；数值仅用于验证字面量与数据类型，不代表真实价格、热量或配方。"@zh ;
+    :hasName "玛格丽特披萨（样例）"^^xsd:string ;
+    :hasMenuPrice "68.00"^^xsd:decimal ;
+    :hasCalorieValue "780"^^xsd:integer ;
+    :isVegetarian "true"^^xsd:boolean ;
+    :hasSpicinessLevel "0"^^xsd:integer ;
+    :hasBase :thinAndCrispyBaseSample ;
+    :hasTopping :mozzarellaSample ;
+    :hasTopping :tomatoSample .
+
+:americanHotPizzaSample a owl:NamedIndividual, :AmericanHotPizza ;
+    rdfs:label "美式辣味披萨样例"@zh ;
+    rdfs:comment "演示与往返测试用的合成样例个体，不是真实门店数据；数值仅用于验证字面量与数据类型，不代表真实价格、热量或配方。"@zh ;
+    :hasName "美式辣味披萨（样例）"^^xsd:string ;
+    :hasMenuPrice "78.00"^^xsd:decimal ;
+    :hasCalorieValue "980"^^xsd:integer ;
+    :isVegetarian "false"^^xsd:boolean ;
+    :hasSpicinessLevel "3"^^xsd:integer ;
+    :hasBase :deepPanBaseSample ;
+    :hasTopping :jalapenoSample ;
+    :hasTopping :mozzarellaSample ;
+    :hasTopping :pepperoniSample ;
+    :hasTopping :tomatoSample .
+
+:sohoPizzaSample a owl:NamedIndividual, :SohoPizza ;
+    rdfs:label "苏豪披萨样例"@zh ;
+    rdfs:comment "演示与往返测试用的合成样例个体，不是真实门店数据；数值仅用于验证字面量与数据类型，不代表真实价格、热量或配方。"@zh ;
+    :hasName "苏豪披萨（样例）"^^xsd:string ;
+    :hasMenuPrice "82.00"^^xsd:decimal ;
+    :hasCalorieValue "890"^^xsd:integer ;
+    :isVegetarian "true"^^xsd:boolean ;
+    :hasSpicinessLevel "0"^^xsd:integer ;
+    :hasBase :thinAndCrispyBaseSample ;
+    :hasTopping :mozzarellaSample ;
+    :hasTopping :oliveSample ;
+    :hasTopping :tomatoSample .
+
+:thinAndCrispyBaseSample a owl:NamedIndividual, :ThinAndCrispyBase ;
+    rdfs:label "薄脆饼底样例"@zh ;
+    rdfs:comment "演示与往返测试用的合成样例个体，不是真实门店数据；数值仅用于验证字面量与数据类型，不代表真实价格、热量或配方。"@zh ;
+    :isBaseOf :margheritaPizzaSample ;
+    :isBaseOf :sohoPizzaSample .
+
+:deepPanBaseSample a owl:NamedIndividual, :DeepPanBase ;
+    rdfs:label "厚底饼底样例"@zh ;
+    rdfs:comment "演示与往返测试用的合成样例个体，不是真实门店数据；数值仅用于验证字面量与数据类型，不代表真实价格、热量或配方。"@zh ;
+    :isBaseOf :americanHotPizzaSample .
+
+:mozzarellaSample a owl:NamedIndividual, :MozzarellaTopping ;
+    rdfs:label "莫扎里拉奶酪样例"@zh ;
+    rdfs:comment "演示与往返测试用的合成样例个体，不是真实门店数据；数值仅用于验证字面量与数据类型，不代表真实价格、热量或配方。"@zh ;
+    :isToppingOf :margheritaPizzaSample ;
+    :isToppingOf :americanHotPizzaSample ;
+    :isToppingOf :sohoPizzaSample .
+
+:tomatoSample a owl:NamedIndividual, :TomatoTopping ;
+    rdfs:label "番茄样例"@zh ;
+    rdfs:comment "演示与往返测试用的合成样例个体，不是真实门店数据；数值仅用于验证字面量与数据类型，不代表真实价格、热量或配方。"@zh ;
+    :isToppingOf :margheritaPizzaSample ;
+    :isToppingOf :americanHotPizzaSample ;
+    :isToppingOf :sohoPizzaSample .
+
+:jalapenoSample a owl:NamedIndividual, :JalapenoPepperTopping ;
+    rdfs:label "墨西哥辣椒样例"@zh ;
+    rdfs:comment "演示与往返测试用的合成样例个体，不是真实门店数据；数值仅用于验证字面量与数据类型，不代表真实价格、热量或配方。"@zh ;
+    :isToppingOf :americanHotPizzaSample .
+
+:pepperoniSample a owl:NamedIndividual, :PepperoniTopping ;
+    rdfs:label "意式辣香肠样例"@zh ;
+    rdfs:comment "演示与往返测试用的合成样例个体，不是真实门店数据；数值仅用于验证字面量与数据类型，不代表真实价格、热量或配方。"@zh ;
+    :isToppingOf :americanHotPizzaSample .
+
+:oliveSample a owl:NamedIndividual, :OliveTopping ;
+    rdfs:label "橄榄样例"@zh ;
+    rdfs:comment "演示与往返测试用的合成样例个体，不是真实门店数据；数值仅用于验证字面量与数据类型，不代表真实价格、热量或配方。"@zh ;
+    :isToppingOf :sohoPizzaSample .

@@ -1,0 +1,427 @@
+/* ==========================================================================
+   SWM 本体工作台 · 视频教程入口与影院式播放层
+   入口与预设问题同处快捷行；点击后在同一页面居中播放真实录屏。
+   ========================================================================== */
+
+.ga-preset-list {
+  display: contents;
+}
+
+/* 教程入口与 Agent 预设同排，视觉上更亮，作为可点击的视频入口。 */
+.ga-tutorial-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-color: rgba(103, 232, 249, 0.44);
+  background:
+    linear-gradient(135deg, rgba(34, 211, 238, 0.16), rgba(167, 139, 250, 0.13)),
+    rgba(7, 25, 44, 0.72);
+  color: #e8fcff;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  box-shadow:
+    0 0 0 1px rgba(165, 243, 252, 0.04) inset,
+    0 6px 18px -12px rgba(34, 211, 238, 0.95);
+}
+
+.ga-tutorial-entry:hover {
+  border-color: rgba(165, 243, 252, 0.86);
+  background:
+    linear-gradient(135deg, rgba(34, 211, 238, 0.25), rgba(167, 139, 250, 0.22)),
+    rgba(7, 25, 44, 0.82);
+  color: #ffffff;
+  box-shadow:
+    0 0 0 1px rgba(165, 243, 252, 0.08) inset,
+    0 7px 22px -11px rgba(34, 211, 238, 0.95);
+}
+
+.ga-tutorial-entry__play {
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #67e8f9, #5eead4 58%, #c4b5fd);
+  color: #031722;
+  box-shadow: 0 0 10px -2px rgba(103, 232, 249, 0.8);
+  flex: none;
+}
+
+.ga-tutorial-entry__play svg {
+  width: 8px;
+  height: 8px;
+  margin-left: 1px;
+}
+
+.ga-tutorial-entry:focus-visible {
+  outline: 2px solid #a5f3fc;
+  outline-offset: 2px;
+}
+
+.page-onto .ga-presets {
+  max-height: 119px;
+}
+
+body.ga-tutorial-lock {
+  overflow: hidden;
+}
+
+.ga-tutorial {
+  position: fixed;
+  inset: 0;
+  z-index: 600;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.ga-tutorial.is-open {
+  opacity: 1;
+}
+
+.ga-tutorial__backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 22%, rgba(34, 211, 238, 0.12), transparent 48%),
+    radial-gradient(ellipse at 80% 90%, rgba(139, 92, 246, 0.12), transparent 45%),
+    rgba(1, 6, 14, 0.88);
+  -webkit-backdrop-filter: blur(15px) saturate(1.05);
+  backdrop-filter: blur(15px) saturate(1.05);
+}
+
+.ga-tutorial__dialog {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(1180px, calc(100vw - 40px));
+  max-height: calc(100vh - 32px);
+  overflow: hidden;
+  border: 1px solid rgba(103, 232, 249, 0.31);
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(34, 211, 238, 0.13), transparent 36%),
+    radial-gradient(ellipse at 100% 0%, rgba(167, 139, 250, 0.12), transparent 38%),
+    linear-gradient(160deg, rgba(8, 23, 41, 0.99), rgba(4, 12, 25, 0.995) 72%);
+  box-shadow:
+    0 46px 120px -24px rgba(0, 0, 0, 0.95),
+    0 0 0 1px rgba(255, 255, 255, 0.035) inset,
+    0 0 84px -34px rgba(34, 211, 238, 0.7);
+  color: #e9f5ff;
+  outline: none;
+  opacity: 0;
+  transform: translateY(14px) scale(0.975);
+  transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.ga-tutorial.is-open .ga-tutorial__dialog {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.ga-tutorial__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px 12px 18px;
+  border-bottom: 1px solid rgba(125, 196, 235, 0.1);
+  background: linear-gradient(180deg, rgba(16, 32, 54, 0.4), rgba(7, 17, 35, 0.12));
+}
+
+.ga-tutorial__mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(103, 232, 249, 0.42);
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 32% 24%, rgba(103, 232, 249, 0.28), transparent 52%),
+    linear-gradient(145deg, rgba(34, 211, 238, 0.15), rgba(139, 92, 246, 0.2));
+  color: #d9fbff;
+  box-shadow: 0 8px 24px -12px rgba(34, 211, 238, 0.9);
+  flex: none;
+}
+
+.ga-tutorial__mark svg {
+  width: 21px;
+  height: 21px;
+}
+
+.ga-tutorial__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ga-tutorial__eyebrow {
+  color: #6ddcef;
+  font-family: var(--mono, Consolas, monospace);
+  font-size: 9px;
+  line-height: 1.2;
+  letter-spacing: 0.18em;
+}
+
+.ga-tutorial__heading h2 {
+  margin: 0;
+  color: #f2fcff;
+  font-size: 17px;
+  font-weight: 680;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+
+.ga-tutorial__heading h2 em {
+  margin-left: 9px;
+  color: #91b2cb;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.ga-tutorial__duration {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 6px 10px;
+  border: 1px solid rgba(125, 196, 235, 0.14);
+  border-radius: 9px;
+  background: rgba(5, 17, 32, 0.62);
+  flex: none;
+}
+
+.ga-tutorial__duration small {
+  color: #7894af;
+  font-size: 9.5px;
+}
+
+.ga-tutorial__duration b {
+  color: #bdf5ff;
+  font-family: var(--mono, Consolas, monospace);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.ga-tutorial__close {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: #9ab8d1;
+  cursor: pointer;
+  flex: none;
+  transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.ga-tutorial__close:hover {
+  border-color: rgba(125, 196, 235, 0.18);
+  background: rgba(125, 196, 235, 0.09);
+  color: #f0fbff;
+}
+
+.ga-tutorial__close:focus-visible,
+.ga-tutorial__chapter:focus-visible {
+  outline: 2px solid #67e8f9;
+  outline-offset: 2px;
+}
+
+.ga-tutorial__close svg {
+  width: 17px;
+  height: 17px;
+}
+
+.ga-tutorial__stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #01050c;
+  box-shadow: 0 1px 0 rgba(125, 196, 235, 0.13), 0 -1px 0 rgba(125, 196, 235, 0.06);
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+.ga-tutorial__video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100vh - 214px);
+  aspect-ratio: 1722 / 996;
+  object-fit: contain;
+  background: #01050c;
+  outline: none;
+}
+
+.ga-tutorial__video:focus-visible {
+  box-shadow: 0 0 0 2px #67e8f9 inset;
+}
+
+.ga-tutorial__desc {
+  margin: 0;
+  padding: 10px 20px 7px;
+  color: #8faac2;
+  font-size: 11.5px;
+  line-height: 1.65;
+  flex: none;
+}
+
+.ga-tutorial__foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 18px 13px 20px;
+  flex: none;
+}
+
+.ga-tutorial__chapters {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 3px 1px 5px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(103, 232, 249, 0.22) transparent;
+  flex: 1;
+}
+
+.ga-tutorial__chapter {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 8px;
+  border: 1px solid rgba(125, 196, 235, 0.14);
+  border-radius: 8px;
+  background: rgba(10, 26, 45, 0.54);
+  color: #8faec7;
+  font: inherit;
+  font-size: 10px;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.ga-tutorial__chapter em {
+  color: #5e8fa7;
+  font-family: var(--mono, Consolas, monospace);
+  font-size: 8.5px;
+  font-style: normal;
+  letter-spacing: 0.02em;
+  transition: color 0.16s ease;
+}
+
+.ga-tutorial__chapter:hover {
+  border-color: rgba(103, 232, 249, 0.32);
+  background: rgba(34, 211, 238, 0.08);
+  color: #dff9ff;
+}
+
+.ga-tutorial__chapter.is-active {
+  border-color: rgba(103, 232, 249, 0.5);
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.17), rgba(167, 139, 250, 0.1));
+  color: #effdff;
+}
+
+.ga-tutorial__chapter.is-active em {
+  color: #67e8f9;
+}
+
+.ga-tutorial__hint {
+  color: #6e8aa6;
+  font-size: 9.5px;
+  white-space: nowrap;
+  flex: none;
+}
+
+.ga-tutorial__hint kbd {
+  padding: 1px 5px;
+  border: 1px solid rgba(125, 196, 235, 0.22);
+  border-radius: 4px;
+  background: rgba(9, 23, 41, 0.8);
+  color: #a5c1d7;
+  font-family: var(--mono, Consolas, monospace);
+  font-size: 8.5px;
+}
+
+@media (max-height: 780px) {
+  .ga-tutorial__desc {
+    display: none;
+  }
+
+  .ga-tutorial__video {
+    max-height: calc(100vh - 172px);
+  }
+}
+
+@media (max-width: 760px) {
+  .ga-tutorial {
+    padding: 10px;
+  }
+
+  .ga-tutorial__dialog {
+    width: calc(100vw - 20px);
+    max-height: calc(100vh - 20px);
+    border-radius: 18px;
+  }
+
+  .ga-tutorial__head {
+    gap: 8px;
+    padding: 10px 9px 10px 12px;
+  }
+
+  .ga-tutorial__mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+
+  .ga-tutorial__eyebrow,
+  .ga-tutorial__duration {
+    display: none;
+  }
+
+  .ga-tutorial__heading h2 {
+    font-size: 14px;
+  }
+
+  .ga-tutorial__heading h2 em {
+    display: block;
+    margin: 1px 0 0;
+    font-size: 10.5px;
+  }
+
+  .ga-tutorial__video {
+    max-height: calc(100vh - 214px);
+  }
+
+  .ga-tutorial__desc {
+    display: none;
+  }
+
+  .ga-tutorial__foot {
+    display: block;
+    padding: 7px 10px 10px;
+  }
+
+  .ga-tutorial__hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ga-tutorial,
+  .ga-tutorial__dialog {
+    transition-duration: 0.001ms !important;
+  }
+}

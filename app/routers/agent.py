@@ -30,6 +30,7 @@ class ChatRequest(BaseModel):
     path: str = Field(default="/", max_length=500)
     message: str = Field(min_length=1, max_length=8000)
     project_id: str | None = Field(default=None, max_length=80)
+    ontology_id: str | None = Field(default=None, max_length=200)
 
 
 def _raise(exc: Exception) -> None:
@@ -100,6 +101,7 @@ def agent_chat(body: ChatRequest) -> dict[str, Any]:
             path=body.path,
             message=body.message,
             project_id=body.project_id,
+            ontology_id=body.ontology_id,
         )
     except Exception as exc:  # noqa: BLE001
         _raise(exc)
@@ -118,6 +120,7 @@ async def agent_chat_stream(body: ChatRequest) -> StreamingResponse:
                     path=body.path,
                     message=body.message,
                     project_id=body.project_id,
+                    ontology_id=body.ontology_id,
                 )
             )
         except global_agent.GlobalAgentError as exc:

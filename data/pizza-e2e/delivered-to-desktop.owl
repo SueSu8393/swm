@@ -1,0 +1,439 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#" xmlns:owl="http://www.w3.org/2002/07/owl#" xmlns:xsd="http://www.w3.org/2001/XMLSchema#" xmlns:skos="http://www.w3.org/2004/02/skos/core#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:swm="https://ontology.kingsware.cn/pizza#">
+  <owl:Ontology rdf:about="https://ontology.kingsware.cn/pizza">
+    <rdfs:label xml:lang="zh">Pizza 披萨本体</rdfs:label>
+    <rdfs:comment xml:lang="zh">披萨领域的示例本体：以披萨、披萨饼底、披萨顶料及其细分类组成分类层次，并补充了对象属性、数据属性、命名个体样例、属性限制与不相交公理。用于验证 SWM 本体工作台的建模、保存、导出与 Skill 审阅闭环。</rdfs:comment>
+    <owl:versionInfo>1.1.0</owl:versionInfo>
+  </owl:Ontology>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#AmericanHotPizza">
+    <rdfs:label xml:lang="zh">美式辣味披萨</rdfs:label>
+    <rdfs:comment xml:lang="zh">具名披萨中的辣味品种，模型要求其使用披萨饼底，并至少包含墨西哥辣椒、莫扎里拉奶酪、意式辣香肠和番茄四种顶料；原文件缺少饼底与意式辣香肠约束，本次已补充。</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://ontology.kingsware.cn/pizza#NamedPizza"/>
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://ontology.kingsware.cn/pizza#hasBase"/>
+        <owl:someValuesFrom rdf:resource="https://ontology.kingsware.cn/pizza#PizzaBase"/>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://ontology.kingsware.cn/pizza#hasTopping"/>
+        <owl:someValuesFrom rdf:resource="https://ontology.kingsware.cn/pizza#JalapenoPepperTopping"/>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://ontology.kingsware.cn/pizza#hasTopping"/>
+        <owl:someValuesFrom rdf:resource="https://ontology.kingsware.cn/pizza#MozzarellaTopping"/>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://ontology.kingsware.cn/pizza#hasTopping"/>
+        <owl:someValuesFrom rdf:resource="https://ontology.kingsware.cn/pizza#PepperoniTopping"/>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://ontology.kingsware.cn/pizza#hasTopping"/>
+        <owl:someValuesFrom rdf:resource="https://ontology.kingsware.cn/pizza#TomatoTopping"/>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#AnchovyTopping">
+    <rdfs:label xml:lang="zh">凤尾鱼配料</rdfs:label>
+    <rdfs:comment xml:lang="zh">一种海鲜类披萨配料，属于海鲜配料的下位概念，指用凤尾鱼制成的配料。</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://ontology.kingsware.cn/pizza#SeafoodTopping"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#CaperTopping">
+    <rdfs:label xml:lang="zh">酸豆配料</rdfs:label>
+    <rdfs:comment xml:lang="zh">一种蔬菜类披萨配料，属于蔬菜配料的下位概念，指用酸豆制成的配料。</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://ontology.kingsware.cn/pizza#VegetableTopping"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#CheeseTopping">
+    <rdfs:label xml:lang="zh">奶酪配料</rdfs:label>
+    <rdfs:comment xml:lang="zh">一种披萨配料，属于披萨配料的下位概念，指奶酪类配料，与肉类、蔬菜、海鲜等配料并列。</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://ontology.kingsware.cn/pizza#PizzaTopping"/>
+    <owl:disjointWith rdf:resource="https://ontology.kingsware.cn/pizza#MeatTopping"/>
+    <owl:disjointWith rdf:resource="https://ontology.kingsware.cn/pizza#SeafoodTopping"/>
+    <owl:disjointWith rdf:resource="https://ontology.kingsware.cn/pizza#VegetableTopping"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#DeepPanBase">
+    <rdfs:label xml:lang="zh">厚底饼底</rdfs:label>
+    <rdfs:comment xml:lang="zh">一种厚实、松软的披萨饼底，与薄脆饼底并列，同属披萨饼底的直接子类。</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://ontology.kingsware.cn/pizza#PizzaBase"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#GreenPepperTopping">
+    <rdfs:label xml:lang="zh">青椒配料</rdfs:label>
+    <rdfs:comment xml:lang="zh">一种椒类披萨配料，属于椒类配料的下位概念，指用青椒制成的配料。</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://ontology.kingsware.cn/pizza#PepperTopping"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#HamTopping">
+    <rdfs:label xml:lang="zh">火腿配料</rdfs:label>
+    <rdfs:comment xml:lang="zh">一种肉类披萨配料，属于肉类配料的下位概念，指用火腿制成的配料。</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://ontology.kingsware.cn/pizza#MeatTopping"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#JalapenoPepperTopping">
+    <rdfs:label xml:lang="zh">墨西哥辣椒配料</rdfs:label>
+    <rdfs:comment xml:lang="zh">一种椒类披萨配料，属于椒类配料的下位概念，指用墨西哥辣椒制成的配料。</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://ontology.kingsware.cn/pizza#PepperTopping"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#MargheritaPizza">
+    <rdfs:label xml:lang="zh">玛格丽特披萨</rdfs:label>
+    <rdfs:comment xml:lang="zh">具名披萨的一种经典品种，模型要求其使用披萨饼底，并至少包含莫扎里拉奶酪和番茄两种顶料。</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://ontology.kingsware.cn/pizza#NamedPizza"/>
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://ontology.kingsware.cn/pizza#hasBase"/>
+        <owl:someValuesFrom rdf:resource="https://ontology.kingsware.cn/pizza#PizzaBase"/>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://ontology.kingsware.cn/pizza#hasTopping"/>
+        <owl:someValuesFrom rdf:resource="https://ontology.kingsware.cn/pizza#MozzarellaTopping"/>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://ontology.kingsware.cn/pizza#hasTopping"/>
+        <owl:someValuesFrom rdf:resource="https://ontology.kingsware.cn/pizza#TomatoTopping"/>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#MeatTopping">
+    <rdfs:label xml:lang="zh">肉类配料</rdfs:label>
+    <rdfs:comment xml:lang="zh">披萨顶料中肉类配料的上位概念，下位概念包括火腿、意式辣香肠、萨拉米香肠和香辣牛肉等肉类配料。</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://ontology.kingsware.cn/pizza#PizzaTopping"/>
+    <owl:disjointWith rdf:resource="https://ontology.kingsware.cn/pizza#CheeseTopping"/>
+    <owl:disjointWith rdf:resource="https://ontology.kingsware.cn/pizza#SeafoodTopping"/>
+    <owl:disjointWith rdf:resource="https://ontology.kingsware.cn/pizza#VegetableTopping"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#MozzarellaTopping">
+    <rdfs:label xml:lang="zh">莫扎里拉奶酪配料</rdfs:label>
+    <rdfs:comment xml:lang="zh">一种奶酪类披萨配料，属于奶酪配料的下位概念，指用莫扎里拉奶酪制成的配料。</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://ontology.kingsware.cn/pizza#CheeseTopping"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#MushroomTopping">
+    <rdfs:label xml:lang="zh">蘑菇配料</rdfs:label>
+    <rdfs:comment xml:lang="zh">一种蔬菜类披萨配料，属于蔬菜配料的下位概念，指用蘑菇制成的配料。</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://ontology.kingsware.cn/pizza#VegetableTopping"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#NamedPizza">
+    <rdfs:label xml:lang="zh">具名披萨</rdfs:label>
+    <rdfs:comment xml:lang="zh">具有明确品种名称的披萨，是披萨的直接子类，也是美式辣味披萨、玛格丽特披萨、苏豪披萨等具体品种的上位概念。</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://ontology.kingsware.cn/pizza#Pizza"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#OliveTopping">
+    <rdfs:label xml:lang="zh">橄榄配料</rdfs:label>
+    <rdfs:comment xml:lang="zh">一种蔬菜类披萨配料，属于蔬菜配料的下位概念，指用橄榄制成的配料。</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://ontology.kingsware.cn/pizza#VegetableTopping"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#OnionTopping">
+    <rdfs:label xml:lang="zh">洋葱配料</rdfs:label>
+    <rdfs:comment xml:lang="zh">一种蔬菜类披萨配料，属于蔬菜配料的下位概念，指用洋葱制成的配料。</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://ontology.kingsware.cn/pizza#VegetableTopping"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#PepperTopping">
+    <rdfs:label xml:lang="zh">椒类配料</rdfs:label>
+    <rdfs:comment xml:lang="zh">蔬菜类披萨配料中椒类配料的上位概念，下位概念包括青椒、红椒和墨西哥辣椒配料。</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://ontology.kingsware.cn/pizza#VegetableTopping"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#ParmesanTopping">
+    <rdfs:label xml:lang="zh">帕尔玛奶酪配料</rdfs:label>
+    <rdfs:comment xml:lang="zh">一种奶酪类披萨配料，属于奶酪配料的下位概念，指用帕尔玛奶酪制成的配料。</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://ontology.kingsware.cn/pizza#CheeseTopping"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#PepperoniTopping">
+    <rdfs:label xml:lang="zh">意式辣香肠配料</rdfs:label>
+    <rdfs:comment xml:lang="zh">一种肉类披萨配料，属于肉类配料的下位概念，指用意式辣香肠制成的配料。</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://ontology.kingsware.cn/pizza#MeatTopping"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#Pizza">
+    <rdfs:label xml:lang="zh">披萨</rdfs:label>
+    <rdfs:comment xml:lang="zh">本体的核心领域概念，指以饼底和顶料组成的餐品。它是具名披萨的上位概念，与披萨组成要素互斥；模型要求每个披萨恰有一个饼底并至少有一种顶料。</rdfs:comment>
+    <owl:disjointWith rdf:resource="https://ontology.kingsware.cn/pizza#PizzaComponent"/>
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://ontology.kingsware.cn/pizza#hasBase"/>
+        <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+        <owl:onClass rdf:resource="https://ontology.kingsware.cn/pizza#PizzaBase"/>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://ontology.kingsware.cn/pizza#hasTopping"/>
+        <owl:someValuesFrom rdf:resource="https://ontology.kingsware.cn/pizza#PizzaTopping"/>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#PizzaBase">
+    <rdfs:label xml:lang="zh">披萨饼底</rdfs:label>
+    <rdfs:comment xml:lang="zh">披萨所用的饼底，属于披萨组成要素，是厚底饼底与薄脆饼底的直接父类。</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://ontology.kingsware.cn/pizza#PizzaComponent"/>
+    <owl:disjointWith rdf:resource="https://ontology.kingsware.cn/pizza#PizzaTopping"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#PizzaTopping">
+    <rdfs:label xml:lang="zh">披萨顶料</rdfs:label>
+    <rdfs:comment xml:lang="zh">铺在披萨上的顶料（广义配料）的总类，属于披萨组成要素，与披萨饼底并列；下位概念包括奶酪、肉类、海鲜和蔬菜四类顶料。</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://ontology.kingsware.cn/pizza#PizzaComponent"/>
+    <owl:disjointWith rdf:resource="https://ontology.kingsware.cn/pizza#PizzaBase"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#PrawnTopping">
+    <rdfs:label xml:lang="zh">虾仁配料</rdfs:label>
+    <rdfs:comment xml:lang="zh">一种海鲜类披萨配料，属于海鲜配料的下位概念，指用虾仁制成的配料。</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://ontology.kingsware.cn/pizza#SeafoodTopping"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#RedPepperTopping">
+    <rdfs:label xml:lang="zh">红椒配料</rdfs:label>
+    <rdfs:comment xml:lang="zh">一种椒类披萨配料，属于椒类配料的下位概念，指用红椒制成的配料。</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://ontology.kingsware.cn/pizza#PepperTopping"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#SalamiTopping">
+    <rdfs:label xml:lang="zh">萨拉米香肠配料</rdfs:label>
+    <rdfs:comment xml:lang="zh">一种肉类披萨配料，属于肉类配料的下位概念，指用萨拉米香肠制成的配料。</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://ontology.kingsware.cn/pizza#MeatTopping"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#SeafoodTopping">
+    <rdfs:label xml:lang="zh">海鲜配料</rdfs:label>
+    <rdfs:comment xml:lang="zh">一种披萨配料，属于披萨配料的下位概念，指海鲜类配料，是凤尾鱼、虾仁和金枪鱼配料的上位概念。</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://ontology.kingsware.cn/pizza#PizzaTopping"/>
+    <owl:disjointWith rdf:resource="https://ontology.kingsware.cn/pizza#CheeseTopping"/>
+    <owl:disjointWith rdf:resource="https://ontology.kingsware.cn/pizza#MeatTopping"/>
+    <owl:disjointWith rdf:resource="https://ontology.kingsware.cn/pizza#VegetableTopping"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#SohoPizza">
+    <rdfs:label xml:lang="zh">苏豪披萨</rdfs:label>
+    <rdfs:comment xml:lang="zh">具名披萨的一种特色品种，模型要求其使用披萨饼底，并至少包含莫扎里拉奶酪、橄榄和番茄三种顶料；原文件缺少饼底约束，本次已补充。</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://ontology.kingsware.cn/pizza#NamedPizza"/>
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://ontology.kingsware.cn/pizza#hasBase"/>
+        <owl:someValuesFrom rdf:resource="https://ontology.kingsware.cn/pizza#PizzaBase"/>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://ontology.kingsware.cn/pizza#hasTopping"/>
+        <owl:someValuesFrom rdf:resource="https://ontology.kingsware.cn/pizza#MozzarellaTopping"/>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://ontology.kingsware.cn/pizza#hasTopping"/>
+        <owl:someValuesFrom rdf:resource="https://ontology.kingsware.cn/pizza#OliveTopping"/>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://ontology.kingsware.cn/pizza#hasTopping"/>
+        <owl:someValuesFrom rdf:resource="https://ontology.kingsware.cn/pizza#TomatoTopping"/>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#SpicyBeefTopping">
+    <rdfs:label xml:lang="zh">香辣牛肉配料</rdfs:label>
+    <rdfs:comment xml:lang="zh">一种肉类披萨配料，属于肉类配料的下位概念，指用香辣牛肉制成的配料。</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://ontology.kingsware.cn/pizza#MeatTopping"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#ThinAndCrispyBase">
+    <rdfs:label xml:lang="zh">薄脆饼底</rdfs:label>
+    <rdfs:comment xml:lang="zh">一种薄而酥脆的披萨饼底，与厚底饼底并列，同属披萨饼底的直接子类。</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://ontology.kingsware.cn/pizza#PizzaBase"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#TomatoTopping">
+    <rdfs:label xml:lang="zh">番茄配料</rdfs:label>
+    <rdfs:comment xml:lang="zh">一种蔬菜类披萨配料，属于蔬菜配料的下位概念，指用番茄制成的配料。</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://ontology.kingsware.cn/pizza#VegetableTopping"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#TunaTopping">
+    <rdfs:label xml:lang="zh">金枪鱼配料</rdfs:label>
+    <rdfs:comment xml:lang="zh">一种海鲜类披萨配料，属于海鲜配料的下位概念，指用金枪鱼制成的配料。</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://ontology.kingsware.cn/pizza#SeafoodTopping"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#VegetableTopping">
+    <rdfs:label xml:lang="zh">蔬菜配料</rdfs:label>
+    <rdfs:comment xml:lang="zh">一种披萨配料，属于披萨配料的下位概念，指蔬菜类配料，是酸豆、蘑菇、橄榄、洋葱、椒类和番茄配料的上位概念。</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://ontology.kingsware.cn/pizza#PizzaTopping"/>
+    <owl:disjointWith rdf:resource="https://ontology.kingsware.cn/pizza#CheeseTopping"/>
+    <owl:disjointWith rdf:resource="https://ontology.kingsware.cn/pizza#MeatTopping"/>
+    <owl:disjointWith rdf:resource="https://ontology.kingsware.cn/pizza#SeafoodTopping"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://ontology.kingsware.cn/pizza#PizzaComponent">
+    <rdfs:label xml:lang="zh">披萨组成要素</rdfs:label>
+    <rdfs:comment xml:lang="zh">可组成披萨的实体总类，是披萨饼底与披萨顶料的共同父类；它使通用关系 hasIngredient 的值域同时覆盖饼底与顶料，并与披萨本身互斥。</rdfs:comment>
+    <owl:disjointWith rdf:resource="https://ontology.kingsware.cn/pizza#Pizza"/>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="https://ontology.kingsware.cn/pizza#hasBase">
+    <rdfs:label xml:lang="zh">使用饼底</rdfs:label>
+    <rdfs:comment xml:lang="zh">披萨与其饼底之间的关系，表示某披萨使用某个披萨饼底；它是 hasIngredient 的子属性，逆属性为 isBaseOf。每个披萨在该模型中恰有一个饼底。</rdfs:comment>
+    <rdfs:domain rdf:resource="https://ontology.kingsware.cn/pizza#Pizza"/>
+    <rdfs:range rdf:resource="https://ontology.kingsware.cn/pizza#PizzaBase"/>
+    <rdfs:subPropertyOf rdf:resource="https://ontology.kingsware.cn/pizza#hasIngredient"/>
+    <owl:inverseOf rdf:resource="https://ontology.kingsware.cn/pizza#isBaseOf"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://ontology.kingsware.cn/pizza#hasIngredient">
+    <rdfs:label xml:lang="zh">含食材</rdfs:label>
+    <rdfs:comment xml:lang="zh">披萨与其所用食材之间的通用关系，表示某披萨含有某个披萨组成要素（饼底或顶料）。它是 hasBase 与 hasTopping 的上位属性，逆属性为 isIngredientOf。</rdfs:comment>
+    <rdfs:domain rdf:resource="https://ontology.kingsware.cn/pizza#Pizza"/>
+    <rdfs:range rdf:resource="https://ontology.kingsware.cn/pizza#PizzaComponent"/>
+    <owl:inverseOf rdf:resource="https://ontology.kingsware.cn/pizza#isIngredientOf"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://ontology.kingsware.cn/pizza#hasTopping">
+    <rdfs:label xml:lang="zh">含顶料</rdfs:label>
+    <rdfs:comment xml:lang="zh">披萨与其顶料之间的关系，表示某披萨使用某种披萨顶料作为配料；它是 hasIngredient 的子属性，逆属性为 isToppingOf。</rdfs:comment>
+    <rdfs:domain rdf:resource="https://ontology.kingsware.cn/pizza#Pizza"/>
+    <rdfs:range rdf:resource="https://ontology.kingsware.cn/pizza#PizzaTopping"/>
+    <rdfs:subPropertyOf rdf:resource="https://ontology.kingsware.cn/pizza#hasIngredient"/>
+    <owl:inverseOf rdf:resource="https://ontology.kingsware.cn/pizza#isToppingOf"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://ontology.kingsware.cn/pizza#isBaseOf">
+    <rdfs:label xml:lang="zh">是……的饼底</rdfs:label>
+    <rdfs:comment xml:lang="zh">披萨饼底与使用它的披萨之间的关系，表示某披萨饼底被某披萨使用；它是 isIngredientOf 的子属性，逆属性为 hasBase。</rdfs:comment>
+    <rdfs:domain rdf:resource="https://ontology.kingsware.cn/pizza#PizzaBase"/>
+    <rdfs:range rdf:resource="https://ontology.kingsware.cn/pizza#Pizza"/>
+    <rdfs:subPropertyOf rdf:resource="https://ontology.kingsware.cn/pizza#isIngredientOf"/>
+    <owl:inverseOf rdf:resource="https://ontology.kingsware.cn/pizza#hasBase"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#InverseFunctionalProperty"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://ontology.kingsware.cn/pizza#isIngredientOf">
+    <rdfs:label xml:lang="zh">是……的食材</rdfs:label>
+    <rdfs:comment xml:lang="zh">披萨组成要素与使用它的披萨之间的通用关系，表示某披萨饼底或顶料被某披萨使用。它是 isBaseOf 与 isToppingOf 的上位属性，逆属性为 hasIngredient。</rdfs:comment>
+    <rdfs:domain rdf:resource="https://ontology.kingsware.cn/pizza#PizzaComponent"/>
+    <rdfs:range rdf:resource="https://ontology.kingsware.cn/pizza#Pizza"/>
+    <owl:inverseOf rdf:resource="https://ontology.kingsware.cn/pizza#hasIngredient"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://ontology.kingsware.cn/pizza#isToppingOf">
+    <rdfs:label xml:lang="zh">是……的顶料</rdfs:label>
+    <rdfs:comment xml:lang="zh">披萨顶料与使用它的披萨之间的关系，表示某披萨顶料被某披萨使用；它是 isIngredientOf 的子属性，逆属性为 hasTopping。</rdfs:comment>
+    <rdfs:domain rdf:resource="https://ontology.kingsware.cn/pizza#PizzaTopping"/>
+    <rdfs:range rdf:resource="https://ontology.kingsware.cn/pizza#Pizza"/>
+    <rdfs:subPropertyOf rdf:resource="https://ontology.kingsware.cn/pizza#isIngredientOf"/>
+    <owl:inverseOf rdf:resource="https://ontology.kingsware.cn/pizza#hasTopping"/>
+  </owl:ObjectProperty>
+  <owl:DatatypeProperty rdf:about="https://ontology.kingsware.cn/pizza#hasName">
+    <rdfs:label xml:lang="zh">名称</rdfs:label>
+    <rdfs:comment xml:lang="zh">披萨在菜单或配方中展示的名称，取值为字符串。</rdfs:comment>
+    <rdfs:domain rdf:resource="https://ontology.kingsware.cn/pizza#Pizza"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://ontology.kingsware.cn/pizza#hasMenuPrice">
+    <rdfs:label xml:lang="zh">菜单价格</rdfs:label>
+    <rdfs:comment xml:lang="zh">一份披萨的菜单标价，取值为十进制数值。本模型只记录数值，不绑定币种，也不预设任何具体价格。</rdfs:comment>
+    <rdfs:domain rdf:resource="https://ontology.kingsware.cn/pizza#Pizza"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://ontology.kingsware.cn/pizza#hasCalorieValue">
+    <rdfs:label xml:lang="zh">热量值</rdfs:label>
+    <rdfs:comment xml:lang="zh">一份披萨所含能量的整数数值字段，约定单位为千卡。本模型只声明计量字段，不对具体披萨作营养事实断言。</rdfs:comment>
+    <rdfs:domain rdf:resource="https://ontology.kingsware.cn/pizza#Pizza"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://ontology.kingsware.cn/pizza#isVegetarian">
+    <rdfs:label xml:lang="zh">是否素食</rdfs:label>
+    <rdfs:comment xml:lang="zh">表示披萨配方是否符合素食要求的布尔值字段；true 表示建模者认定为素食，false 表示非素食。</rdfs:comment>
+    <rdfs:domain rdf:resource="https://ontology.kingsware.cn/pizza#Pizza"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://ontology.kingsware.cn/pizza#hasSpicinessLevel">
+    <rdfs:label xml:lang="zh">辣度等级</rdfs:label>
+    <rdfs:comment xml:lang="zh">表示披萨辣度等级的整数建模字段，数值越大表示越辣，具体等级尺度由使用方约定。</rdfs:comment>
+    <rdfs:domain rdf:resource="https://ontology.kingsware.cn/pizza#Pizza"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  </owl:DatatypeProperty>
+  <owl:NamedIndividual rdf:about="https://ontology.kingsware.cn/pizza#margheritaPizzaSample">
+    <rdfs:label xml:lang="zh">玛格丽特披萨样例</rdfs:label>
+    <rdfs:comment xml:lang="zh">演示与往返测试用的合成样例个体，不是真实门店数据；数值仅用于验证字面量与数据类型，不代表真实价格、热量或配方。</rdfs:comment>
+    <rdf:type rdf:resource="https://ontology.kingsware.cn/pizza#MargheritaPizza"/>
+    <swm:hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">玛格丽特披萨（样例）</swm:hasName>
+    <swm:hasMenuPrice rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">68.00</swm:hasMenuPrice>
+    <swm:hasCalorieValue rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">780</swm:hasCalorieValue>
+    <swm:isVegetarian rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</swm:isVegetarian>
+    <swm:hasSpicinessLevel rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">0</swm:hasSpicinessLevel>
+    <swm:hasBase rdf:resource="https://ontology.kingsware.cn/pizza#thinAndCrispyBaseSample"/>
+    <swm:hasTopping rdf:resource="https://ontology.kingsware.cn/pizza#mozzarellaSample"/>
+    <swm:hasTopping rdf:resource="https://ontology.kingsware.cn/pizza#tomatoSample"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://ontology.kingsware.cn/pizza#americanHotPizzaSample">
+    <rdfs:label xml:lang="zh">美式辣味披萨样例</rdfs:label>
+    <rdfs:comment xml:lang="zh">演示与往返测试用的合成样例个体，不是真实门店数据；数值仅用于验证字面量与数据类型，不代表真实价格、热量或配方。</rdfs:comment>
+    <rdf:type rdf:resource="https://ontology.kingsware.cn/pizza#AmericanHotPizza"/>
+    <swm:hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">美式辣味披萨（样例）</swm:hasName>
+    <swm:hasMenuPrice rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">78.00</swm:hasMenuPrice>
+    <swm:hasCalorieValue rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">980</swm:hasCalorieValue>
+    <swm:isVegetarian rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</swm:isVegetarian>
+    <swm:hasSpicinessLevel rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</swm:hasSpicinessLevel>
+    <swm:hasBase rdf:resource="https://ontology.kingsware.cn/pizza#deepPanBaseSample"/>
+    <swm:hasTopping rdf:resource="https://ontology.kingsware.cn/pizza#jalapenoSample"/>
+    <swm:hasTopping rdf:resource="https://ontology.kingsware.cn/pizza#mozzarellaSample"/>
+    <swm:hasTopping rdf:resource="https://ontology.kingsware.cn/pizza#pepperoniSample"/>
+    <swm:hasTopping rdf:resource="https://ontology.kingsware.cn/pizza#tomatoSample"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://ontology.kingsware.cn/pizza#sohoPizzaSample">
+    <rdfs:label xml:lang="zh">苏豪披萨样例</rdfs:label>
+    <rdfs:comment xml:lang="zh">演示与往返测试用的合成样例个体，不是真实门店数据；数值仅用于验证字面量与数据类型，不代表真实价格、热量或配方。</rdfs:comment>
+    <rdf:type rdf:resource="https://ontology.kingsware.cn/pizza#SohoPizza"/>
+    <swm:hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">苏豪披萨（样例）</swm:hasName>
+    <swm:hasMenuPrice rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">82.00</swm:hasMenuPrice>
+    <swm:hasCalorieValue rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">890</swm:hasCalorieValue>
+    <swm:isVegetarian rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</swm:isVegetarian>
+    <swm:hasSpicinessLevel rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">0</swm:hasSpicinessLevel>
+    <swm:hasBase rdf:resource="https://ontology.kingsware.cn/pizza#thinAndCrispyBaseSample"/>
+    <swm:hasTopping rdf:resource="https://ontology.kingsware.cn/pizza#mozzarellaSample"/>
+    <swm:hasTopping rdf:resource="https://ontology.kingsware.cn/pizza#oliveSample"/>
+    <swm:hasTopping rdf:resource="https://ontology.kingsware.cn/pizza#tomatoSample"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://ontology.kingsware.cn/pizza#thinAndCrispyBaseSample">
+    <rdfs:label xml:lang="zh">薄脆饼底样例</rdfs:label>
+    <rdfs:comment xml:lang="zh">演示与往返测试用的合成样例个体，不是真实门店数据；数值仅用于验证字面量与数据类型，不代表真实价格、热量或配方。</rdfs:comment>
+    <rdf:type rdf:resource="https://ontology.kingsware.cn/pizza#ThinAndCrispyBase"/>
+    <swm:isBaseOf rdf:resource="https://ontology.kingsware.cn/pizza#margheritaPizzaSample"/>
+    <swm:isBaseOf rdf:resource="https://ontology.kingsware.cn/pizza#sohoPizzaSample"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://ontology.kingsware.cn/pizza#deepPanBaseSample">
+    <rdfs:label xml:lang="zh">厚底饼底样例</rdfs:label>
+    <rdfs:comment xml:lang="zh">演示与往返测试用的合成样例个体，不是真实门店数据；数值仅用于验证字面量与数据类型，不代表真实价格、热量或配方。</rdfs:comment>
+    <rdf:type rdf:resource="https://ontology.kingsware.cn/pizza#DeepPanBase"/>
+    <swm:isBaseOf rdf:resource="https://ontology.kingsware.cn/pizza#americanHotPizzaSample"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://ontology.kingsware.cn/pizza#mozzarellaSample">
+    <rdfs:label xml:lang="zh">莫扎里拉奶酪样例</rdfs:label>
+    <rdfs:comment xml:lang="zh">演示与往返测试用的合成样例个体，不是真实门店数据；数值仅用于验证字面量与数据类型，不代表真实价格、热量或配方。</rdfs:comment>
+    <rdf:type rdf:resource="https://ontology.kingsware.cn/pizza#MozzarellaTopping"/>
+    <swm:isToppingOf rdf:resource="https://ontology.kingsware.cn/pizza#margheritaPizzaSample"/>
+    <swm:isToppingOf rdf:resource="https://ontology.kingsware.cn/pizza#americanHotPizzaSample"/>
+    <swm:isToppingOf rdf:resource="https://ontology.kingsware.cn/pizza#sohoPizzaSample"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://ontology.kingsware.cn/pizza#tomatoSample">
+    <rdfs:label xml:lang="zh">番茄样例</rdfs:label>
+    <rdfs:comment xml:lang="zh">演示与往返测试用的合成样例个体，不是真实门店数据；数值仅用于验证字面量与数据类型，不代表真实价格、热量或配方。</rdfs:comment>
+    <rdf:type rdf:resource="https://ontology.kingsware.cn/pizza#TomatoTopping"/>
+    <swm:isToppingOf rdf:resource="https://ontology.kingsware.cn/pizza#margheritaPizzaSample"/>
+    <swm:isToppingOf rdf:resource="https://ontology.kingsware.cn/pizza#americanHotPizzaSample"/>
+    <swm:isToppingOf rdf:resource="https://ontology.kingsware.cn/pizza#sohoPizzaSample"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://ontology.kingsware.cn/pizza#jalapenoSample">
+    <rdfs:label xml:lang="zh">墨西哥辣椒样例</rdfs:label>
+    <rdfs:comment xml:lang="zh">演示与往返测试用的合成样例个体，不是真实门店数据；数值仅用于验证字面量与数据类型，不代表真实价格、热量或配方。</rdfs:comment>
+    <rdf:type rdf:resource="https://ontology.kingsware.cn/pizza#JalapenoPepperTopping"/>
+    <swm:isToppingOf rdf:resource="https://ontology.kingsware.cn/pizza#americanHotPizzaSample"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://ontology.kingsware.cn/pizza#pepperoniSample">
+    <rdfs:label xml:lang="zh">意式辣香肠样例</rdfs:label>
+    <rdfs:comment xml:lang="zh">演示与往返测试用的合成样例个体，不是真实门店数据；数值仅用于验证字面量与数据类型，不代表真实价格、热量或配方。</rdfs:comment>
+    <rdf:type rdf:resource="https://ontology.kingsware.cn/pizza#PepperoniTopping"/>
+    <swm:isToppingOf rdf:resource="https://ontology.kingsware.cn/pizza#americanHotPizzaSample"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://ontology.kingsware.cn/pizza#oliveSample">
+    <rdfs:label xml:lang="zh">橄榄样例</rdfs:label>
+    <rdfs:comment xml:lang="zh">演示与往返测试用的合成样例个体，不是真实门店数据；数值仅用于验证字面量与数据类型，不代表真实价格、热量或配方。</rdfs:comment>
+    <rdf:type rdf:resource="https://ontology.kingsware.cn/pizza#OliveTopping"/>
+    <swm:isToppingOf rdf:resource="https://ontology.kingsware.cn/pizza#sohoPizzaSample"/>
+  </owl:NamedIndividual>
+</rdf:RDF>

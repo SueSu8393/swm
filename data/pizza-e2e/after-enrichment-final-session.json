@@ -1,0 +1,326 @@
+{
+  "id": "or-555b81f1eff0",
+  "ontology_id": "pizza",
+  "ontology_name": "Pizza 披萨本体",
+  "revision_no": 2,
+  "status": "draft",
+  "blocks": [
+    {
+      "id": "b1",
+      "kind": "cover",
+      "kicker": "审阅稿",
+      "title": "《Pizza 披萨本体》本体建模审阅稿",
+      "text": "doc-review-loop · 第 2 轮 · 由当前本体库已保存的快照渲染。本稿只用于审阅与修订定位，原件不会被覆盖；只有批注点到的地方才进入修订范围。",
+      "anchor": "",
+      "scope": []
+    },
+    {
+      "id": "b2",
+      "kind": "overview",
+      "kicker": "模型总览",
+      "title": "一、模型总览",
+      "text": "本模型登记 32 个概念类、6 个对象属性、5 个数据属性、10 个个体、0 条自定义公理。模型说明：披萨领域的示例本体：以披萨、披萨饼底、披萨顶料及其细分类组成分类层次，并补充了对象属性、数据属性、命名个体样例、属性限制与不相交公理。用于验证 SWM 本体工作台的建模、保存、导出与 Skill 审阅闭环。",
+      "anchor": "",
+      "scope": []
+    },
+    {
+      "id": "b3",
+      "kind": "pillar",
+      "kicker": "顶层分支",
+      "title": "分支 · 披萨",
+      "text": "「披萨」（Pizza）是本模型的顶层分支。本体的核心领域概念，指以饼底和顶料组成的餐品。它是具名披萨的上位概念，与披萨组成要素互斥；模型要求每个披萨恰有一个饼底并至少有一种顶料。 该分支共覆盖 4 个概念类，直属下位概念 1 个：具名披萨（NamedPizza）。",
+      "anchor": "Pizza",
+      "scope": [
+        "Pizza",
+        "NamedPizza",
+        "AmericanHotPizza",
+        "MargheritaPizza",
+        "SohoPizza"
+      ]
+    },
+    {
+      "id": "b4",
+      "kind": "pillar",
+      "kicker": "顶层分支",
+      "title": "分支 · 披萨组成要素",
+      "text": "「披萨组成要素」（PizzaComponent）是本模型的顶层分支。可组成披萨的实体总类，是披萨饼底与披萨顶料的共同父类；它使通用关系 hasIngredient 的值域同时覆盖饼底与顶料，并与披萨本身互斥。 该分支共覆盖 26 个概念类，直属下位概念 2 个：披萨饼底（PizzaBase）、披萨顶料（PizzaTopping）。",
+      "anchor": "PizzaComponent",
+      "scope": [
+        "PizzaComponent",
+        "PizzaBase",
+        "PizzaTopping",
+        "DeepPanBase",
+        "ThinAndCrispyBase",
+        "CheeseTopping",
+        "MeatTopping",
+        "SeafoodTopping",
+        "VegetableTopping",
+        "MozzarellaTopping",
+        "ParmesanTopping",
+        "HamTopping",
+        "PepperoniTopping",
+        "SalamiTopping",
+        "SpicyBeefTopping",
+        "AnchovyTopping",
+        "PrawnTopping",
+        "TunaTopping",
+        "CaperTopping",
+        "MushroomTopping",
+        "OliveTopping",
+        "OnionTopping",
+        "PepperTopping",
+        "TomatoTopping",
+        "GreenPepperTopping",
+        "JalapenoPepperTopping",
+        "RedPepperTopping"
+      ]
+    },
+    {
+      "id": "b5",
+      "kind": "relation",
+      "kicker": "对象关系",
+      "title": "关系 1 · 使用饼底",
+      "text": "对象属性「使用饼底」（hasBase）表达 披萨（Pizza） → 披萨饼底（PizzaBase） 的关系。披萨与其饼底之间的关系，表示某披萨使用某个披萨饼底；它是 hasIngredient 的子属性，逆属性为 isBaseOf。每个披萨在该模型中恰有一个饼底。 逆属性为「是……的饼底」（isBaseOf）。",
+      "anchor": "hasBase",
+      "scope": [
+        "hasBase"
+      ]
+    },
+    {
+      "id": "b6",
+      "kind": "relation",
+      "kicker": "对象关系",
+      "title": "关系 2 · 含食材",
+      "text": "对象属性「含食材」（hasIngredient）表达 披萨（Pizza） → 披萨组成要素（PizzaComponent） 的关系。披萨与其所用食材之间的通用关系，表示某披萨含有某个披萨组成要素（饼底或顶料）。它是 hasBase 与 hasTopping 的上位属性，逆属性为 isIngredientOf。 逆属性为「是……的食材」（isIngredientOf）。",
+      "anchor": "hasIngredient",
+      "scope": [
+        "hasIngredient"
+      ]
+    },
+    {
+      "id": "b7",
+      "kind": "relation",
+      "kicker": "对象关系",
+      "title": "关系 3 · 含顶料",
+      "text": "对象属性「含顶料」（hasTopping）表达 披萨（Pizza） → 披萨顶料（PizzaTopping） 的关系。披萨与其顶料之间的关系，表示某披萨使用某种披萨顶料作为配料；它是 hasIngredient 的子属性，逆属性为 isToppingOf。 逆属性为「是……的顶料」（isToppingOf）。",
+      "anchor": "hasTopping",
+      "scope": [
+        "hasTopping"
+      ]
+    },
+    {
+      "id": "b8",
+      "kind": "relation",
+      "kicker": "对象关系",
+      "title": "关系 4 · 是……的饼底",
+      "text": "对象属性「是……的饼底」（isBaseOf）表达 披萨饼底（PizzaBase） → 披萨（Pizza） 的关系。披萨饼底与使用它的披萨之间的关系，表示某披萨饼底被某披萨使用；它是 isIngredientOf 的子属性，逆属性为 hasBase。 逆属性为「使用饼底」（hasBase）。",
+      "anchor": "isBaseOf",
+      "scope": [
+        "isBaseOf"
+      ]
+    },
+    {
+      "id": "b9",
+      "kind": "relation",
+      "kicker": "对象关系",
+      "title": "关系 5 · 是……的食材",
+      "text": "对象属性「是……的食材」（isIngredientOf）表达 披萨组成要素（PizzaComponent） → 披萨（Pizza） 的关系。披萨组成要素与使用它的披萨之间的通用关系，表示某披萨饼底或顶料被某披萨使用。它是 isBaseOf 与 isToppingOf 的上位属性，逆属性为 hasIngredient。 逆属性为「含食材」（hasIngredient）。",
+      "anchor": "isIngredientOf",
+      "scope": [
+        "isIngredientOf"
+      ]
+    },
+    {
+      "id": "b10",
+      "kind": "relation",
+      "kicker": "对象关系",
+      "title": "关系 6 · 是……的顶料",
+      "text": "对象属性「是……的顶料」（isToppingOf）表达 披萨顶料（PizzaTopping） → 披萨（Pizza） 的关系。披萨顶料与使用它的披萨之间的关系，表示某披萨顶料被某披萨使用；它是 isIngredientOf 的子属性，逆属性为 hasTopping。 逆属性为「含顶料」（hasTopping）。",
+      "anchor": "isToppingOf",
+      "scope": [
+        "isToppingOf"
+      ]
+    },
+    {
+      "id": "b11",
+      "kind": "attributes",
+      "kicker": "数据属性",
+      "title": "数据属性 · 名称",
+      "text": "数据属性「名称」（hasName）定义在 披萨（Pizza） 上，值域为 xsd:string。披萨在菜单或配方中展示的名称，取值为字符串。 该属性为函数式。",
+      "anchor": "hasName",
+      "scope": [
+        "hasName"
+      ]
+    },
+    {
+      "id": "b12",
+      "kind": "attributes",
+      "kicker": "数据属性",
+      "title": "数据属性 · 菜单价格",
+      "text": "数据属性「菜单价格」（hasMenuPrice）定义在 披萨（Pizza） 上，值域为 xsd:decimal。一份披萨的菜单标价，取值为十进制数值。本模型只记录数值，不绑定币种，也不预设任何具体价格。 该属性为函数式。",
+      "anchor": "hasMenuPrice",
+      "scope": [
+        "hasMenuPrice"
+      ]
+    },
+    {
+      "id": "b13",
+      "kind": "attributes",
+      "kicker": "数据属性",
+      "title": "数据属性 · 热量值",
+      "text": "数据属性「热量值」（hasCalorieValue）定义在 披萨（Pizza） 上，值域为 xsd:integer。一份披萨所含能量的整数数值字段，约定单位为千卡。本模型只声明计量字段，不对具体披萨作营养事实断言。 该属性为函数式。",
+      "anchor": "hasCalorieValue",
+      "scope": [
+        "hasCalorieValue"
+      ]
+    },
+    {
+      "id": "b14",
+      "kind": "attributes",
+      "kicker": "数据属性",
+      "title": "数据属性 · 是否素食",
+      "text": "数据属性「是否素食」（isVegetarian）定义在 披萨（Pizza） 上，值域为 xsd:boolean。表示披萨配方是否符合素食要求的布尔值字段；true 表示建模者认定为素食，false 表示非素食。 该属性为函数式。",
+      "anchor": "isVegetarian",
+      "scope": [
+        "isVegetarian"
+      ]
+    },
+    {
+      "id": "b15",
+      "kind": "attributes",
+      "kicker": "数据属性",
+      "title": "数据属性 · 辣度等级",
+      "text": "数据属性「辣度等级」（hasSpicinessLevel）定义在 披萨（Pizza） 上，值域为 xsd:integer。表示披萨辣度等级的整数建模字段，数值越大表示越辣，具体等级尺度由使用方约定。 该属性为函数式。",
+      "anchor": "hasSpicinessLevel",
+      "scope": [
+        "hasSpicinessLevel"
+      ]
+    },
+    {
+      "id": "b16",
+      "kind": "individuals",
+      "kicker": "个体实例",
+      "title": "个体实例",
+      "text": "本库登记 10 个个体实例：玛格丽特披萨样例、美式辣味披萨样例、苏豪披萨样例、薄脆饼底样例、厚底饼底样例、莫扎里拉奶酪样例、番茄样例、墨西哥辣椒样例、意式辣香肠样例、橄榄样例。个体用于承载分类数据与断言；审阅时不要把概念类误改为个体，也不要为凑数虚构实例。",
+      "anchor": "margheritaPizzaSample",
+      "scope": [
+        "margheritaPizzaSample",
+        "americanHotPizzaSample",
+        "sohoPizzaSample",
+        "thinAndCrispyBaseSample",
+        "deepPanBaseSample",
+        "mozzarellaSample",
+        "tomatoSample",
+        "jalapenoSample",
+        "pepperoniSample",
+        "oliveSample"
+      ]
+    },
+    {
+      "id": "b17",
+      "kind": "axioms",
+      "kicker": "公理约束",
+      "title": "公理与约束",
+      "text": "本库可推导 148 条公理，其中自定义公理 0 条。 目前没有自定义公理；约束与业务规则尚未显式化。",
+      "anchor": "",
+      "scope": []
+    }
+  ],
+  "annotations": [],
+  "ledger": [],
+  "checks": {},
+  "health_before": {
+    "score": 95,
+    "grade": "卓越",
+    "basis": "百分制启发式建模就绪度：定义清晰度 25 + 关系完备度 25 + 属性规范度 15 + 层次连通度 20 + 公理与一致性 15；用于定位短板与对比修订前后，不等同于描述逻辑推理或形式化正确性证明。",
+    "dimensions": [
+      {
+        "key": "clarity",
+        "label": "定义清晰度",
+        "score": 25,
+        "max": 25,
+        "ratio": 1,
+        "detail": "概念类中文标签 100%（32/32）· 定义 100%（32/32）· 唯一标签 100% · 无同名标签",
+        "advice": "概念命名与定义覆盖良好，可继续消歧同名标签"
+      },
+      {
+        "key": "relation",
+        "label": "关系完备度",
+        "score": 25,
+        "max": 25,
+        "ratio": 1,
+        "detail": "对象属性 6 个 · 中文标签 100% · 定义域 100% · 值域 100% · 定义 100% · 逆属性 100%（6/6）",
+        "advice": "关系端点完整、可逆关系清晰，可继续补全定义"
+      },
+      {
+        "key": "attribute",
+        "label": "属性规范度",
+        "score": 15,
+        "max": 15,
+        "ratio": 1,
+        "detail": "数据属性 5 个 · 中文标签 100% · 定义域 100% · 定义 100% · 值域 100%",
+        "advice": "数据属性声明完整"
+      },
+      {
+        "key": "hierarchy",
+        "label": "层次连通度",
+        "score": 14.8,
+        "max": 20,
+        "ratio": 0.74,
+        "detail": "已接入层次的概念类 32/32（100%）· 参与关系的概念类 4/32（12%）· 层级环 无",
+        "advice": "建议为孤立概念类找到合适的父类或关系端点"
+      },
+      {
+        "key": "formal",
+        "label": "公理与一致性",
+        "score": 15,
+        "max": 15,
+        "ratio": 1,
+        "detail": "自动校验提示 0 条 · 可推导公理 148 条 · 自定义公理 0 条",
+        "advice": ""
+      }
+    ],
+    "metrics": {
+      "classes": 32,
+      "object_properties": 6,
+      "data_properties": 5,
+      "individuals": 10,
+      "axioms": 148,
+      "custom_axioms": 0,
+      "warnings": 0,
+      "duplicate_labels": 0,
+      "missing_labels": 0,
+      "missing_comments": 0,
+      "missing_inverses": 0
+    }
+  },
+  "health_after": {},
+  "comparison": {},
+  "attempts": [],
+  "rework_count": 0,
+  "engine": "",
+  "error": "",
+  "result_ontology_id": "",
+  "created_at": "2026-12-21 21:13:50",
+  "updated_at": "2026-12-21 21:13:50",
+  "status_label": "待确认批注",
+  "annotation_types": {
+    "issue": {
+      "label": "问题",
+      "color": "amber"
+    },
+    "revise": {
+      "label": "修改",
+      "color": "blue"
+    },
+    "add": {
+      "label": "补充",
+      "color": "green"
+    },
+    "question": {
+      "label": "提问",
+      "color": "orange"
+    }
+  },
+  "delta": null
+}

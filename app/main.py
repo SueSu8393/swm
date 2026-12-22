@@ -31,6 +31,7 @@ from .routers import (
     m08,
     ontology,
     ontology_agent,
+    ontology_review,
     pages,
     settings as settings_router,
     skills as skills_router,
@@ -50,8 +51,9 @@ async def lifespan(app: FastAPI):
         logger.info("初始化就绪：已写入示例试点项目（不含任何伪造证据）")
     if design_workbench.seed_demo():
         logger.info("产品设计工作台：已写入演示样例与评审台账（全部为虚构示例）")
-    if skills.seed_builtin():
-        logger.info("Skill 管理：已载入内置应用智能体产品设计 Skill")
+    seeded_skills = skills.seed_builtin()
+    if seeded_skills:
+        logger.info("Skill 管理：已载入 %s 个内置 Skill（产品设计 / 本体建模审阅闭环）", seeded_skills)
     if design_studio.seed_demo():
         logger.info("Skill 设计工作区：已写入示例设计（对公信贷贷后风险监测，虚构示例）")
     yield
@@ -99,6 +101,7 @@ app.include_router(m06.router)
 app.include_router(m07.router)
 app.include_router(m08.router)
 app.include_router(ontology_agent.router)
+app.include_router(ontology_review.router)
 app.include_router(ontology.router)
 app.include_router(info_entity.router)
 app.include_router(info_ontology.router)
